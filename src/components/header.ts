@@ -1,26 +1,16 @@
 import { hasAbout } from '../data/about';
 import type { Site } from '../data/types';
 import { h } from '../dom';
+import { reveal } from '../reveal';
 import { parseHash } from '../router';
 import { themeSwitch } from './theme-switch';
 
 const onHome = (): boolean => parseHash(window.location.hash).name === 'home';
 
-function prefersReducedMotion(): boolean {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
-}
-
-/** Scrolls to a section of the home view and moves focus there; does nothing if it is not on the page. */
-function reveal(id: string, smooth: boolean): void {
+/** Reveals a section of the home view; does nothing if it is not on the page. */
+function revealSection(id: string, smooth: boolean): void {
   const target = document.getElementById(id);
-  if (!target) return;
-  target.scrollIntoView({ behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto', block: 'start' });
-  if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
-  target.focus({ preventScroll: true });
+  if (target) reveal(target, smooth);
 }
 
 /**
@@ -30,10 +20,10 @@ function reveal(id: string, smooth: boolean): void {
  */
 function goToSection(id: string): void {
   if (onHome()) {
-    reveal(id, true);
+    revealSection(id, true);
     return;
   }
-  window.addEventListener('hashchange', () => reveal(id, false), { once: true });
+  window.addEventListener('hashchange', () => revealSection(id, false), { once: true });
   window.location.hash = '#/';
 }
 

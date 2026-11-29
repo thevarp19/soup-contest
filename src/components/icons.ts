@@ -32,6 +32,7 @@ const ICONS = {
   // interface
   'arrow-right': ['M5 12h14', 'M13.5 6.5L19 12l-5.5 5.5'],
   'arrow-left': ['M19 12H5', 'M10.5 6.5L5 12l5.5 5.5'],
+  'arrow-down': ['M12 5v14', 'M6.5 13.5L12 19l5.5-5.5'],
   copy: ['M9.5 8.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z', 'M15.5 8.5v-3a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
@@ -71,10 +72,10 @@ export function icon(name: IconName): SVGElement {
 }
 
 const LINK_KINDS: ReadonlySet<string> = new Set(
-  ['site', 'docs', 'github', 'download', 'paper', 'video', 'community', 'social'] satisfies IconName[],
+  ['site', 'docs', 'github', 'download', 'paper', 'video', 'community', 'social', 'mail'] satisfies IconName[],
 );
 
-/** The icon for a link kind from the data; a generic link icon for any other kind. */
+/** The icon for a link kind from the data (or `mail`, the contact address); a generic link icon for any other kind. */
 export function linkIcon(kind: string): SVGElement {
   const k = kind.toLowerCase();
   return icon(LINK_KINDS.has(k) ? (k as IconName) : 'link');

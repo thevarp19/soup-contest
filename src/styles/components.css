@@ -197,13 +197,6 @@
   letter-spacing: -0.01em;
 }
 
-.site-footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
-  max-width: 100%;
-}
-
 /* ---------- Links and buttons ---------- */
 
 /* Icon + label; an <a> when it leads somewhere, a <span> when it is only text. */
@@ -231,9 +224,22 @@ a.link-icon:hover > .icon {
   color: inherit;
 }
 
-/* The written-out address of a link, shown next to its label. */
+/* The kind of a link and its written-out address, shown after its label. */
+.link-icon__kind,
 .link-icon__address {
   color: var(--ink-3);
+}
+
+/* <ul class="link-list"> of .link-icon items: a wrapping row; --detailed puts one link per line. */
+.link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  max-width: 100%;
+}
+
+.link-list--detailed {
+  flex-direction: column;
 }
 
 .btn {
@@ -356,6 +362,7 @@ a.link-icon:hover > .icon {
 /* ---------- Cards ---------- */
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -364,6 +371,7 @@ a.link-icon:hover > .icon {
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
   background: var(--surface);
+  transition: border-color 0.12s;
 }
 
 .card > * {
@@ -385,25 +393,330 @@ a.link-icon:hover > .icon {
   text-decoration-line: underline;
 }
 
-/* Pushed to the bottom so the last rows of neighbouring cards line up. */
-.card__footer {
-  margin-block-start: auto;
-  padding-block-start: var(--space-2);
+/* The two blocks of a project card: what it is (name, status, tagline) and what it does (summary, audience). */
+.card__head,
+.card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  align-self: stretch;
 }
 
-/* Featured: an accent border, lifted off the page, roomier, with a display-size title. */
+.card__head > *,
+.card__body > * {
+  max-width: 100%;
+}
+
+/* Title row of a featured card: the name, and the featured marker at the far end. */
+.card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  align-self: stretch;
+}
+
+/* The project's own one-line statement, in the voice of the page. */
+.card__tagline {
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  line-height: 1.45;
+}
+
+.card__audience {
+  color: var(--ink-2);
+}
+
+/* Pushed to the bottom so the last rows of neighbouring cards line up. */
+.card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  align-self: stretch;
+  margin-block-start: auto;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.card__more {
+  padding-block: var(--space-1);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/*
+ * A card whose title is a link can be pressed anywhere: the link is stretched over the card
+ * (which is position: relative). The other links sit above that layer and keep their own targets.
+ */
+.card__title > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-l);
+}
+
+.card__footer a {
+  position: relative;
+  z-index: 1;
+}
+
+.card:has(.card__title > a:hover) {
+  border-color: var(--line-strong);
+}
+
+.card--featured:has(.card__title > a:hover) {
+  border-color: var(--accent-hover);
+}
+
+/* Keyboard focus on the title rings the whole card, which is what the link covers. */
+.card__title > a:focus-visible {
+  outline: none;
+}
+
+.card:has(.card__title > a:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/*
+ * Featured: an accent border, lifted off the page, taller, with a display-size title.
+ * The side padding stays that of a plain card so the text of both lines up.
+ */
 .card--featured {
   gap: var(--space-4);
-  padding: clamp(var(--space-5), 0.9rem + 2.6vw, var(--space-6));
+  padding-block: clamp(var(--space-5), 0.9rem + 2.6vw, var(--space-6));
   border-color: var(--accent);
   box-shadow: var(--shadow-1);
 }
 
-.card--featured > .card__title {
+.card--featured .card__title {
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: 560;
   line-height: 1.2;
+}
+
+/*
+ * From 48rem a project card is a row: what it is on the left, what it does on the right,
+ * so names, statuses and summaries line up down the page. A card with no summary or
+ * audience has nothing for the right side and stays one block.
+ */
+@media (min-width: 48rem) {
+  .card:has(> .card__body) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .card:has(> .card__body) > .card__body {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .card:has(> .card__body) > .card__footer {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+
+  .card--featured .card__tagline {
+    font-size: var(--text-lg);
+  }
+}
+
+/* ---------- Home: hero ---------- */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding-block: clamp(var(--space-6), 1.33rem + 2.96vw, var(--space-8)) var(--space-7);
+}
+
+.hero__intro,
+.hero__summary {
+  max-width: 100%;
+}
+
+.hero > .lead {
+  font-size: clamp(var(--text-md), 0.897rem + 0.735vw, var(--text-lg));
+}
+
+/*
+ * The company name and, under it in a lighter voice, its tagline: one statement in two tones.
+ * data-scale (l, m, s) is chosen from the length of the two strings.
+ */
+.hero__intro {
+  --hero-size: var(--text-4xl);
+  --hero-leading: 1.05;
+}
+
+.hero__intro[data-scale="m"] {
+  --hero-size: var(--text-3xl);
+  --hero-leading: 1.1;
+}
+
+.hero__intro[data-scale="s"] {
+  --hero-size: var(--text-2xl);
+  --hero-leading: 1.18;
+}
+
+.hero__name,
+.hero__statement {
+  font-family: var(--font-display);
+  font-size: var(--hero-size);
+  line-height: var(--hero-leading);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hero__name {
+  font-weight: 640;
+}
+
+.hero__statement {
+  color: var(--ink-2);
+  font-weight: 460;
+}
+
+/* "4 projects" and one button per status that has any. */
+.hero__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.hero__total {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.hero__jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.hero__jumps > li {
+  display: flex;
+  max-width: 100%;
+}
+
+/* A count in the colours of its status (data-status); pressing it scrolls to that group. */
+.status-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-block-size: var(--control-height);
+  padding: var(--space-2) 0.625rem;
+  border: 1px solid var(--status-line);
+  border-radius: var(--radius-m);
+  background: var(--status-bg);
+  color: var(--status-fg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: start;
+  transition: border-color 0.12s;
+}
+
+.status-jump:hover {
+  border-color: var(--status-fg);
+}
+
+.status-jump strong {
+  font-weight: 700;
+}
+
+.status-jump > .icon:last-child {
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+/* ---------- Home: status groups and about ---------- */
+
+/*
+ * Below the hero the page is a list of ruled rows: one per status, then the company.
+ * From 64rem each row is split (layout.css): its heading is a left rail that stays
+ * in view while the row scrolls, so the status of the cards beside it is always on screen.
+ * A scroll to a row stops with its heading where the rail sticks.
+ */
+.projects,
+.group,
+.about {
+  scroll-margin-block-start: calc(var(--space-5) - var(--space-7));
+}
+
+.group,
+.about,
+.projects-empty {
+  padding-block-start: var(--space-7);
+  border-block-start: 1px solid var(--line);
+}
+
+.group {
+  padding-block-end: var(--space-7);
+}
+
+/* The projects of a group, one under another. */
+.group__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.group__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.group__title > .icon {
+  inline-size: 1em;
+  block-size: 1em;
+  margin-block-start: 0.09em;
+  color: var(--status-fg);
+}
+
+@media (min-width: 64rem) {
+  .group > .section__head {
+    position: sticky;
+    inset-block-start: var(--space-5);
+  }
+
+  .group__title,
+  .about h2 {
+    font-size: var(--text-xl);
+    line-height: 1.22;
+  }
+
+  .group .section__note {
+    margin-block-start: var(--space-2);
+  }
+}
+
+.projects-empty {
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+}
+
+.about__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Contact address and company links in aligned columns. */
+.about .link-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
 }
 
 /* ---------- Definition list ---------- */
