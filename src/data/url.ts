@@ -38,7 +38,9 @@ export function resolveImage(raw: unknown, baseUrl: string): ProjectImage | unde
   try {
     const u = new URL(s, baseUrl);
     if (u.protocol === 'http:' || u.protocol === 'https:') {
-      return u.origin === new URL(baseUrl).origin ? { kind: 'local', src: u.href } : { kind: 'external', href: u.href };
+      return u.origin === new URL(baseUrl).origin
+        ? { kind: 'local', src: u.href, raw: s }
+        : { kind: 'external', href: u.href, raw: s };
     }
   } catch { /* fall through to text */ }
   return { kind: 'text', text: s };

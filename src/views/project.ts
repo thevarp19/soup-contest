@@ -31,43 +31,51 @@ function row(id: string, heading: string, body: HTMLElement, note?: string): HTM
   );
 }
 
+/** The image value exactly as the data gives it, in words: `Image: <value>`. */
+function imageValue(tag: 'p' | 'figcaption', cls: string, raw: string): HTMLElement {
+  return h(tag, { class: cls }, h('span', { class: 'label' }, 'Image:'), ' ', h('span', { dir: 'auto' }, raw));
+}
+
 /**
- * The picture of a project that is a file of this site. Its box has a fixed shape, so the page
- * does not move when the picture arrives; if it cannot be loaded the whole figure goes away.
+ * The picture of a project that is a file of this site, captioned with its value as given.
+ * The mat has a fixed shape, so the page does not move when the picture arrives. If it cannot
+ * be loaded the figure goes away and the value stays, as text, at the end of the intro.
  */
-function figure(src: string, name: string): HTMLElement {
+function figure(image: Extract<ProjectImage, { kind: 'local' }>, name: string, intro: HTMLElement): HTMLElement {
   const box = h('figure', { class: 'project__figure' });
-  box.appendChild(h('img', {
-    attrs: { loading: 'lazy', decoding: 'async', alt: `Project image: ${name}`, src },
-    on: { error: () => box.remove() },
-  }));
+  const img = h('img', {
+    attrs: { decoding: 'async', alt: `Project image: ${name}`, src: image.src },
+    on: {
+      error: () => {
+        box.remove();
+        intro.appendChild(imageValue('p', 'project__image-text', image.raw));
+      },
+    },
+  });
+  box.append(h('div', { class: 'project__mat' }, img), imageValue('figcaption', 'project__caption', image.raw));
   return box;
 }
 
 /** An image that is not a file of this site is never loaded: an address elsewhere is a link, anything else is text. */
 function imageNote(image: Exclude<ProjectImage, { kind: 'local' }>): HTMLElement | undefined {
-  if (image.kind === 'external') {
-    const { href } = image;
-    return linkList([{ kind: 'link', kindLabel: 'Image', label: 'Open image', href, address: href }], { showAddress: true });
-  }
-  return h('p', { class: 'project__image-text' }, h('span', { class: 'label' }, 'Image:'), ' ', h('span', { dir: 'auto' }, image.text));
+  if (image.kind === 'text') return imageValue('p', 'project__image-text', image.text);
+  const { href, raw } = image;
+  return linkList([{ kind: 'link', kindLabel: 'Image', label: 'Open image', href, address: raw }], { showAddress: true });
 }
 
 /** What it is, whether it can be used today, and what it does. */
 function head(project: Project): HTMLElement {
   const { name, tagline, summary, image } = project;
-  return h('header', { class: 'project__head' },
-    h('div', { class: 'project__intro' },
-      h('h1', { class: 'project__name', tabIndex: -1, dir: 'auto', dataset: { scale: nameScale(name) } }, name),
-      h('div', { class: 'project__status' }, statusBadge(project.status), project.featured && featuredMarker()),
-      tagline !== undefined && h('p', {
-        class: 'project__tagline', dir: 'auto', dataset: { scale: tagline.length > 80 ? 's' : 'l' },
-      }, tagline),
-      summary !== undefined && text('p', 'lead', summary),
-      image !== undefined && image.kind !== 'local' && imageNote(image),
-    ),
-    image?.kind === 'local' && figure(image.src, name),
+  const intro = h('div', { class: 'project__intro' },
+    h('h1', { class: 'project__name', tabIndex: -1, dir: 'auto', dataset: { scale: nameScale(name) } }, name),
+    h('div', { class: 'project__status' }, statusBadge(project.status), project.featured && featuredMarker()),
+    tagline !== undefined && h('p', {
+      class: 'project__tagline', dir: 'auto', dataset: { scale: tagline.length > 80 ? 's' : 'l' },
+    }, tagline),
+    summary !== undefined && text('p', 'lead', summary),
+    image !== undefined && image.kind !== 'local' && imageNote(image),
   );
+  return h('header', { class: 'project__head' }, intro, image?.kind === 'local' && figure(image, name, intro));
 }
 
 const isDate = (value: string): boolean => {

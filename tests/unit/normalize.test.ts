@@ -37,6 +37,18 @@ describe('normalizeSite with fixtures', () => {
     expect(new Set(stress.projects.map((p) => p.key)).size).toBe(stress.projects.length);
     expect(JSON.stringify(stress, replacerDroppingCycles())).not.toMatch(/\bnull\b|undefined/);
   });
+  it('keeps the image value as given beside the address it resolves to', () => {
+    expect(byId('acme-img').image).toEqual(
+      { kind: 'local', src: 'http://127.0.0.1:8000/images/does-not-exist.png', raw: 'images/does-not-exist.png' });
+    expect(idOf(normalizeSite(realJson, BASE))('soup-wall').image).toEqual(
+      { kind: 'local', src: 'http://127.0.0.1:8000/images/soup-wall-mark.svg', raw: 'images/soup-wall-mark.svg' });
+    const [external, text, none] = mk([
+      { id: 'a', image: ' //cdn.example/a.png ' }, { id: 'b', image: 'ftp://files.example/a.png' }, { id: 'c', image: null },
+    ]).projects;
+    expect(external!.image).toEqual({ kind: 'external', href: 'http://cdn.example/a.png', raw: '//cdn.example/a.png' });
+    expect(text!.image).toEqual({ kind: 'text', text: 'ftp://files.example/a.png' });
+    expect(none!.image).toBeUndefined();
+  });
   it('resolves parents and children', () => {
     expect(byId('acme-orphan').parent).toEqual({ id: 'no-such-project' });
     expect(byId('acme-01').children.map((p) => p.id)).toContain('acme-child');

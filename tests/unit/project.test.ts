@@ -44,7 +44,7 @@ const items = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter((x): x is Raw 
 /** Every value the raw project holds that the page has to show, each as the text it must contain. */
 function expectedTexts(raw: Raw): string[] {
   const out: string[] = [];
-  for (const k of ['name', 'tagline', 'summary', 'audience', 'status_note', 'category', 'license', 'install', 'updated', 'id']) {
+  for (const k of ['name', 'tagline', 'summary', 'audience', 'status_note', 'category', 'license', 'install', 'updated', 'id', 'image']) {
     out.push(...shown(raw[k]));
   }
   for (const tag of Array.isArray(raw.tags) ? raw.tags : []) out.push(...shown(tag));
@@ -223,28 +223,44 @@ describe('projectView: links', () => {
 describe('projectView: image', () => {
   const imageOf = (image: string): HTMLElement => page({ id: 'a', name: 'Alpha', image });
 
-  it('a file of the site is an image in a figure, loaded lazily and named after the project', () => {
-    const node = imageOf('images/a.png');
-    const img = node.querySelector('figure > img')!;
+  it('a file of the site is an image in a figure, named after the project and captioned with the value as given', () => {
+    const node = imageOf(' ./images/a.png ');
+    const img = node.querySelector('figure img')!;
     expect(img.getAttribute('src')).toBe('http://127.0.0.1:8000/images/a.png');
-    expect(img.getAttribute('loading')).toBe('lazy');
     expect(img.getAttribute('decoding')).toBe('async');
     expect(img.getAttribute('alt')).toBe('Project image: Alpha');
+    expect(node.querySelector('figure > figcaption')!.textContent).toBe('Image: ./images/a.png');
   });
 
-  it('the figure removes itself when the image fails to load', () => {
+  it('the image at the top of the page is not loaded lazily', () => {
+    expect(imageOf('images/a.png').querySelector('img')!.hasAttribute('loading')).toBe(false);
+  });
+
+  it('when the image fails to load, the figure gives way to the value as plain text', () => {
     const node = imageOf('images/missing.png');
     node.querySelector('img')!.dispatchEvent(new Event('error'));
-    expect(node.querySelector('figure, img')).toBeNull();
-    expect(node.textContent).toBe('All projectsAlphaStatus unknownDetailsProject IDa');
+    expect(node.querySelector('figure, figcaption, img')).toBeNull();
+    expect(node.textContent).toBe('All projectsAlphaStatus unknownImage: images/missing.pngDetailsProject IDa');
+    expect(texts(node, '.project__intro > .project__image-text')).toEqual(['Image: images/missing.png']);
   });
 
-  it('an image on another site is never loaded: it is a link to open', () => {
+  it('a failed image leaves no empty element behind, beside a summary or without one', () => {
+    for (const node of [imageOf('images/missing.png'), viewOf(stress, 'acme-img')]) {
+      node.querySelector('img')!.dispatchEvent(new Event('error'));
+      expect(node.querySelectorAll('.project__image-text')).toHaveLength(1);
+      for (const el of node.querySelectorAll('header, div, p, span, figure')) expect(el.textContent!.trim(), el.outerHTML.slice(0, 80)).not.toBe('');
+    }
+  });
+
+  it('an image on another site is never loaded: it is a link to open, beside the address as given', () => {
     const node = imageOf('https://cdn.example.com/shot.png');
     expect(node.querySelector('img, figure')).toBeNull();
     const a = node.querySelector('a[href="https://cdn.example.com/shot.png"]')!;
     expect(a.textContent).toBe('Open image Image https://cdn.example.com/shot.png');
     expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+
+    const loose = imageOf('//cdn.example.com/shot.png').querySelector('a[href="http://cdn.example.com/shot.png"]')!;
+    expect(loose.textContent).toBe('Open image Image //cdn.example.com/shot.png');
   });
 
   it('anything else is shown as plain text', () => {
@@ -379,7 +395,7 @@ describe('installBlock', () => {
     document.body.replaceChildren(block);
     const { button, status } = parts(block);
     expect(() => button.click()).not.toThrow();
-    expect(status.textContent).toBe('Press Ctrl+C to copy');
+    expect(status.textContent).toBe('Press Ctrl+C or ⌘C to copy');
     expect(window.getSelection()!.toString()).toBe(COMMAND);
   });
 
@@ -402,8 +418,54 @@ describe('installBlock', () => {
     const { button, status } = parts(block);
     button.click();
     await settle();
-    expect(status.textContent).toBe('Press Ctrl+C to copy');
+    expect(status.textContent).toBe('Press Ctrl+C or ⌘C to copy');
     expect(window.getSelection()!.toString()).toBe(COMMAND);
+  });
+
+  it('"Copied" clears 4 seconds after the last press, not after an earlier one', async () => {
+    vi.useFakeTimers();
+    try {
+      setClipboard({ writeText: vi.fn().mockResolvedValue(undefined) });
+      const block = installBlock(COMMAND);
+      document.body.replaceChildren(block);
+      const { button, status } = parts(block);
+
+      button.click();
+      await vi.advanceTimersByTimeAsync(3999);
+      expect(status.textContent).toBe('Copied');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(status.textContent).toBe('');
+
+      button.click();
+      await vi.advanceTimersByTimeAsync(3000);
+      button.click();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(status.textContent).toBe('Copied');
+      await vi.advanceTimersByTimeAsync(999);
+      expect(status.textContent).toBe('Copied');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(status.textContent).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a "Copied" timer never clears the advice to copy by hand', async () => {
+    vi.useFakeTimers();
+    try {
+      setClipboard({ writeText: vi.fn().mockResolvedValue(undefined) });
+      const block = installBlock(COMMAND);
+      document.body.replaceChildren(block);
+      const { button, status } = parts(block);
+      button.click();
+      await vi.advanceTimersByTimeAsync(1000);
+      setClipboard(undefined);
+      button.click();
+      await vi.advanceTimersByTimeAsync(10000);
+      expect(status.textContent).toBe('Press Ctrl+C or ⌘C to copy');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('when the clipboard throws outright, still does not throw', () => {
@@ -412,7 +474,7 @@ describe('installBlock', () => {
     document.body.replaceChildren(block);
     const { button, status } = parts(block);
     expect(() => button.click()).not.toThrow();
-    expect(status.textContent).toBe('Press Ctrl+C to copy');
+    expect(status.textContent).toBe('Press Ctrl+C or ⌘C to copy');
   });
 
   it('the page of a project with an install command holds this block', () => {

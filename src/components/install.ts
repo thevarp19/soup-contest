@@ -2,7 +2,7 @@ import { h } from '../dom';
 import { icon } from './icons';
 
 const COPIED = 'Copied';
-const COPY_BY_HAND = 'Press Ctrl+C to copy';
+const COPY_BY_HAND = 'Press Ctrl+C or ⌘C to copy';
 const COPIED_SHOWN_MS = 4000;
 
 function select(node: Node): void {
@@ -27,13 +27,17 @@ export function installBlock(command: string): HTMLElement {
   const code = h('code', null, command);
   const status = h('span', { class: 'install__status', role: 'status', aria: { live: 'polite' } });
 
-  const copied = (): void => {
-    status.textContent = COPIED;
-    window.setTimeout(() => { if (status.textContent === COPIED) status.textContent = ''; }, COPIED_SHOWN_MS);
+  // One timer at most: every new status cancels the clearing of the one before it.
+  let clearing: ReturnType<typeof setTimeout> | undefined;
+  const say = (message: string, shownMs?: number): void => {
+    clearTimeout(clearing);
+    status.textContent = message;
+    clearing = shownMs === undefined ? undefined : setTimeout(() => { status.textContent = ''; }, shownMs);
   };
+  const copied = (): void => say(COPIED, COPIED_SHOWN_MS);
   const copyByHand = (): void => {
     select(code);
-    status.textContent = COPY_BY_HAND;
+    say(COPY_BY_HAND);
   };
   const copy = (): void => {
     try {

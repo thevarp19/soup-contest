@@ -1055,25 +1055,34 @@ a.link-icon:hover > .icon {
   font-size: clamp(var(--text-md), 0.897rem + 0.735vw, var(--text-lg));
 }
 
-.project__image-text {
+/* The image value as given: under the picture, or in the intro when there is no picture to show. */
+.project__image-text,
+.project__caption {
   color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.project__figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  inline-size: 100%;
+  max-inline-size: 30rem;
 }
 
 /*
  * The picture sits on a mat of a fixed shape, whatever its own proportions, so nothing moves
  * when it arrives. It is scaled down to fit and never enlarged.
  */
-.project__figure {
+.project__mat {
   position: relative;
-  inline-size: 100%;
-  max-inline-size: 30rem;
   aspect-ratio: 3 / 2;
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
   background: var(--surface);
 }
 
-.project__figure > img {
+.project__mat > img {
   position: absolute;
   inset: var(--space-4);
   inline-size: calc(100% - 2 * var(--space-4));
@@ -1167,15 +1176,18 @@ a.link-icon:hover > .icon {
   font-weight: 600;
 }
 
-/* A link here is a full-height target; the list is pulled up so its first line stays level with its label. */
+/* A link here is a full-height target. */
 a.related__name {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--control-height);
 }
 
-.related:has(> :first-child > a.related__name) {
-  margin-block-start: calc((1.55em - var(--control-height)) / 2);
+/* Where label and value stand side by side (the .dl columns), the list is pulled up so its first line is level with the label. */
+@media (min-width: 36rem) {
+  .related:has(> :first-child > a.related__name) {
+    margin-block-start: calc((1.55em - var(--control-height)) / 2);
+  }
 }
 
 .related__tagline {

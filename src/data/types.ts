@@ -3,8 +3,9 @@ export interface Status { kind: StatusKind; key: string; label: string; note?: s
 export interface SafeLink { kind: string; kindLabel: string; label: string; href?: string; address?: string }
 export interface Highlight { value?: string; label?: string }
 export interface Feature { title?: string; text?: string }
+/** `raw` is the value as given (trimmed); `src` / `href` is the address it resolves to. A `text` image is only its raw value. */
 export type ProjectImage =
-  | { kind: 'local'; src: string } | { kind: 'external'; href: string } | { kind: 'text'; text: string };
+  | { kind: 'local'; src: string; raw: string } | { kind: 'external'; href: string; raw: string } | { kind: 'text'; text: string };
 export interface Project {
   key: string;
   id: string; routable: boolean;

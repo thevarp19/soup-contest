@@ -39,10 +39,18 @@ describe('toLink', () => {
 
 describe('resolveImage', () => {
   it('classifies local, external and text', () => {
-    expect(resolveImage('images/a.png', BASE)).toEqual({ kind: 'local', src: 'http://127.0.0.1:8000/images/a.png' });
-    expect(resolveImage('https://cdn.example/a.png', BASE)).toEqual({ kind: 'external', href: 'https://cdn.example/a.png' });
+    expect(resolveImage('images/a.png', BASE)).toEqual({ kind: 'local', src: 'http://127.0.0.1:8000/images/a.png', raw: 'images/a.png' });
+    expect(resolveImage('https://cdn.example/a.png', BASE)).toEqual({ kind: 'external', href: 'https://cdn.example/a.png', raw: 'https://cdn.example/a.png' });
     expect(resolveImage('javascript:x', BASE)).toEqual({ kind: 'text', text: 'javascript:x' });
     expect(resolveImage('data:image/png;base64,AAAA', BASE)).toMatchObject({ kind: 'text' });
+  });
+  it('keeps the string as given, trimmed, next to the address it resolves to', () => {
+    expect(resolveImage('  ./images/../images/a b.png ', BASE)).toEqual(
+      { kind: 'local', src: 'http://127.0.0.1:8000/images/a%20b.png', raw: './images/../images/a b.png' });
+    expect(resolveImage('//cdn.example/a.png', BASE)).toEqual(
+      { kind: 'external', href: 'http://cdn.example/a.png', raw: '//cdn.example/a.png' });
+    expect(resolveImage('HTTPS://CDN.example/a.png', BASE)).toEqual(
+      { kind: 'external', href: 'https://cdn.example/a.png', raw: 'HTTPS://CDN.example/a.png' });
   });
   it('absent values give undefined', () => {
     for (const v of [undefined, null, '', '  ', 3, {}]) expect(resolveImage(v, BASE)).toBeUndefined();
