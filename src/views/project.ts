@@ -86,7 +86,7 @@ function imageFact(image: ProjectImage): HTMLElement {
 }
 
 function facts(project: Project): HTMLElement | undefined {
-  const { category, tags, license, updated, image, id } = project;
+  const { category, tags, license, updated, image, parent, id } = project;
   const rows = [
     category !== undefined && fact('Category', h('span', { dir: 'auto' }, category)),
     tags.length > 0 && fact('Tags', h('ul', { class: 'chips' }, tags.map((tag) => text('li', 'chip', tag)))),
@@ -94,6 +94,8 @@ function facts(project: Project): HTMLElement | undefined {
     updated !== undefined && fact('Last updated',
       h('time', { dir: 'auto', attrs: isDate(updated) ? { datetime: updated } : {} }, updated)),
     image !== undefined && fact('Image', imageFact(image)),
+    // The parent exactly as the data names it, whether or not a project has that id.
+    parent !== undefined && fact('Parent project', h('span', { dir: 'auto' }, parent.id)),
     id !== '' && fact('Project ID', h('span', { dir: 'auto' }, id)),
   ].filter((r): r is HTMLElement => r !== false);
   return rows.length > 0 ? h('dl', { class: 'dl project__facts' }, rows) : undefined;
@@ -111,12 +113,13 @@ function related(projects: Project[]): HTMLElement {
   )));
 }
 
+/** The projects this one is tied to: the one it is part of, when the data set has it, and the ones it includes. */
 function relations(project: Project): HTMLElement | undefined {
-  const { parent, children } = project;
+  const parent = project.parent?.project;
+  const { children } = project;
   if (parent === undefined && children.length === 0) return undefined;
   return h('dl', { class: 'dl' },
-    // A parent id that matches no project is still shown, as the plain text it is.
-    parent !== undefined && fact('Part of', parent.project ? related([parent.project]) : h('span', { dir: 'auto' }, parent.id)),
+    parent !== undefined && fact('Part of', related([parent])),
     children.length > 0 && fact('Includes', related(children)),
   );
 }

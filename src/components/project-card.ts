@@ -4,9 +4,27 @@ import { projectHref } from '../router';
 import { featuredMarker, statusBadge } from './status-badge';
 
 /**
+ * Opens the project when its card is pressed anywhere outside its own links,
+ * unless the press ends a text selection or asks for a new tab or window.
+ * Nothing is laid over the card for this, so every text on it stays a text to select and read.
+ */
+function openOnPress(href: string): (event: MouseEvent) => void {
+  return (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const { target } = event;
+    if (target instanceof Element && target.closest('a, button, input, select, label')) return;
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed) return;
+    window.location.hash = href;
+  };
+}
+
+/**
  * One project on the home page, in the order a reader asks about it:
  * what is it, can I use it, what does it do, who is it for.
  * Parts without data are not created; a project without a page of its own gets no link.
+ * Keyboard and screen reader users open the project by its title or by "Details".
  */
 export function projectCard(project: Project): HTMLElement {
   const { name, featured, tagline, summary, audience, category } = project;
@@ -38,7 +56,8 @@ export function projectCard(project: Project): HTMLElement {
   );
 
   return h('article', {
-    class: featured ? 'card card--featured' : 'card',
+    class: ['card', featured && 'card--featured', href !== undefined && 'card--link'].filter(Boolean).join(' '),
     dataset: { projectKey: project.key, status: project.status.key, category: category ?? '' },
+    on: href !== undefined ? { click: openOnPress(href) } : {},
   }, head, body, footer);
 }

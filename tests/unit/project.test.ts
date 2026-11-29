@@ -177,6 +177,22 @@ describe('projectView: order and sections', () => {
   });
 });
 
+describe('projectView: line breaks of the data', () => {
+  it('keeps a single line break inside a text, and makes paragraphs of empty lines only', () => {
+    const node = page({
+      id: 'a', name: 'A', tagline: 'First line\nsecond line', summary: 'One\ntwo', audience: 'Teams\nand people',
+      status: 'beta', status_note: 'Note\nmore', description: 'Para one, line one\nline two\n\nPara two',
+      features: [{ title: 'T', text: 'Does this\nand that' }], install: 'first --flag\nsecond',
+    });
+    expect(node.querySelector('.project__tagline')!.textContent).toBe('First line\nsecond line');
+    expect(node.querySelector('.lead')!.textContent).toBe('One\ntwo');
+    expect(node.querySelector('.status__note')!.textContent).toBe('Note\nmore');
+    expect(node.querySelector('.features__text')!.textContent).toBe('Does this\nand that');
+    expect(node.querySelector('pre code')!.textContent).toBe('first --flag\nsecond');
+    expect(texts(node, '.prose p')).toEqual(['Para one, line one\nline two', 'Para two', 'Teams\nand people']);
+  });
+});
+
 describe('projectView: status and featured', () => {
   it('shows the status badge, its note and the featured marker used on cards', () => {
     const node = viewOf(real, 'soup-cli');
@@ -338,12 +354,34 @@ describe('projectView: related projects', () => {
     expect(link.textContent).toBe(parent.name);
   });
 
-  it('shows a parent that does not exist as its id in plain text, not as a link', () => {
+  const detail = (node: HTMLElement, label: string): Element | undefined =>
+    [...node.querySelectorAll('.project__facts > .dl__row')].find((r) => r.querySelector('dt')!.textContent === label);
+
+  it('shows the parent as the data names it in Details, whether or not a project has that id', () => {
+    const child = viewOf(stress, 'acme-child');
+    expect(detail(child, 'Parent project')!.querySelector('dd')!.textContent).toBe('acme-01');
+    expect(detail(child, 'Parent project')!.querySelector('dd > span')!.getAttribute('dir')).toBe('auto');
+    expect(detail(child, 'Parent project')!.querySelector('a')).toBeNull();
+    expect(texts(child, '.project__facts dt')).toEqual(['Parent project', 'Project ID']);
+
+    const orphan = viewOf(stress, 'acme-orphan');
+    expect(detail(orphan, 'Parent project')!.querySelector('dd')!.textContent).toBe('no-such-project');
+
+    expect(detail(viewOf(stress, 'acme-01'), 'Parent project')).toBeUndefined();
+    expect(detail(viewOf(stress, 'acme-nulls'), 'Parent project')).toBeUndefined();
+  });
+
+  it('a parent that is no project of the set is only in Details: no related projects, no link', () => {
     const node = viewOf(stress, 'acme-orphan');
-    const row = [...node.querySelectorAll('.dl__row')].find((r) => r.querySelector('dt')!.textContent === 'Part of')!;
-    expect(row.querySelector('dd')!.textContent).toBe('no-such-project');
-    expect(row.querySelector('a')).toBeNull();
+    expect(headings(node)).toEqual(['Details']);
+    expect(node.textContent).not.toContain('Part of');
+    expect(node.querySelector('.related')).toBeNull();
     expect(node.querySelector(`a[href="${projectHref('no-such-project')}"]`)).toBeNull();
+
+    const s = load({ company: { name: 'Co' }, projects: [{ id: 'self', name: 'Self', parent: 'self' }] });
+    const self = projectView(s, s.projects[0]!).node;
+    expect(detail(self, 'Parent project')!.querySelector('dd')!.textContent).toBe('self');
+    expect(self.querySelector('.related')).toBeNull();
   });
 
   it('links to every project it includes, and names one without a page in plain text', () => {
@@ -415,11 +453,11 @@ describe('installBlock', () => {
     window.getSelection()?.removeAllRanges();
   });
 
-  it('shows the command in a scrollable block that the keyboard can reach, with a Copy button', () => {
+  it('shows the command whole, in a block that is not a stop for the Tab key, with a Copy button', () => {
     const block = installBlock(COMMAND);
     const { button, status, code } = parts(block);
     expect(code.textContent).toBe(COMMAND);
-    expect(block.querySelector('pre')!.tabIndex).toBe(0);
+    expect(block.querySelector('pre')!.hasAttribute('tabindex')).toBe(false);
     expect(button.textContent).toBe('Copy');
     expect(button.getAttribute('type')).toBe('button');
     expect(status.textContent).toBe('');
@@ -433,6 +471,18 @@ describe('installBlock', () => {
     expect(() => button.click()).not.toThrow();
     expect(status.textContent).toBe('Press Ctrl+C or ⌘C to copy');
     expect(window.getSelection()!.toString()).toBe(COMMAND);
+  });
+
+  it('copies a command of several lines and odd spacing exactly as the data gives it', async () => {
+    const command = 'first --flag  "two  spaces"\n\tsecond \\\n  third';
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    setClipboard({ writeText });
+    const block = installBlock(command);
+    document.body.replaceChildren(block);
+    expect(block.querySelector('pre code')!.textContent).toBe(command);
+    parts(block).button.click();
+    await settle();
+    expect(writeText).toHaveBeenCalledWith(command);
   });
 
   it('copies the command and says so', async () => {

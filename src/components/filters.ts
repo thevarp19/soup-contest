@@ -42,13 +42,17 @@ export function clearFilters(): void {
 /**
  * A toggle for one status: an icon, its label and how many projects have it.
  * While it is pressed the icon gives way to a check mark, so "on" does not rest on colour alone.
+ * On screen the count is a bare number; the name of the button says what it counts.
  */
 function statusToggle(group: StatusGroup, onPress: () => void): HTMLButtonElement {
   const n = group.projects.length;
-  return h('button', { type: 'button', class: 'btn filters__status', on: { click: onPress } },
+  return h('button', {
+    type: 'button', class: 'btn filters__status', on: { click: onPress },
+    aria: { label: `${group.label} ${n} ${n === 1 ? 'project' : 'projects'}` },
+  },
     icon(`status-${group.kind}`), icon('check'),
     h('span', { dir: 'auto' }, group.label), ' ',
-    h('span', { class: 'filters__n' }, String(n), h('span', { class: 'visually-hidden' }, n === 1 ? ' project' : ' projects')),
+    h('span', { class: 'filters__n' }, String(n)),
   );
 }
 
@@ -110,7 +114,7 @@ export function filtersBar(site: Site, onChange: (state: FilterState) => void): 
   const toggles = groups.map((group): [string, HTMLButtonElement] =>
     [group.key, statusToggle(group, () => set({ status: session.status === group.key ? null : group.key }))]);
 
-  // Always on the page so that screen readers hear it change; seen only while something is filtered.
+  // Always on the page so that screen readers hear it change; it has words only while something is filtered.
   const count = h('p', { class: 'filters__count', aria: { live: 'polite' } });
   const clear = h('button', {
     type: 'button', class: 'filters__clear',
@@ -123,8 +127,8 @@ export function filtersBar(site: Site, onChange: (state: FilterState) => void): 
     if (input.value !== session.query) input.value = session.query;
     if (select) select.value = session.category ?? '';
     for (const [key, toggle] of toggles) toggle.setAttribute('aria-pressed', String(session.status === key));
-    count.textContent = shown === 0 ? 'No projects match.' : `Showing ${shown} of ${total} projects`;
-    count.classList.toggle('visually-hidden', !active);
+    const words = shown === 0 ? 'No projects match.' : `Showing ${shown} of ${total} projects`;
+    count.textContent = active ? words : '';
     count.toggleAttribute('data-empty', shown === 0);
     clear.hidden = !active;
   }

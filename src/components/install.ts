@@ -19,7 +19,8 @@ function select(node: Node): void {
 }
 
 /**
- * An install command in a block that scrolls inside itself, with a Copy button.
+ * An install command, wrapped to the width of its block however long it is, with a Copy button
+ * that copies it exactly as the data gives it.
  * The clipboard may be missing (insecure origin) or refuse; then the command is selected
  * and the status says how to copy it. The status is a live region, so it is also announced.
  */
@@ -50,7 +51,7 @@ export function installBlock(command: string): HTMLElement {
   };
 
   return h('div', { class: 'code-block install' },
-    h('pre', { tabIndex: 0, dir: 'ltr' }, code),
+    h('pre', { dir: 'ltr' }, code),
     h('div', { class: 'install__action' },
       status,
       h('button', { type: 'button', class: 'btn', on: { click: copy } }, icon('copy'), 'Copy'),

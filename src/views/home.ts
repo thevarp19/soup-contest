@@ -52,9 +52,9 @@ function jumpButton({ group, section, cards }: GroupRow): HTMLElement {
     },
   },
     icon(`status-${group.kind}`),
-    h('span', null,
+    h('span', { class: 'status-jump__text' },
       h('strong', null, String(group.projects.length)), ' ',
-      words ?? h('span', { dir: 'auto' }, group.label)),
+      words !== undefined ? h('span', null, words) : h('span', { dir: 'auto' }, group.label)),
     icon('arrow-down'),
   );
 }

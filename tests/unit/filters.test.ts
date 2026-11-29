@@ -54,7 +54,8 @@ function mount(s: Site) {
   };
 }
 
-const visible = (el: HTMLElement): boolean => !el.hidden && !el.classList.contains('visually-hidden');
+/** A live region says something only while it holds words; idle, it is empty. */
+const visible = (el: HTMLElement): boolean => !el.hidden && el.textContent !== '';
 
 // jsdom has no scrollIntoView; every test gets a stub and the prototype is put back afterwards.
 const scrollIntoView = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
@@ -216,12 +217,22 @@ describe('the bar on the home page', () => {
   it('has one status toggle per group, with its label and count', () => {
     const page = mount(forty);
     expect(page.statusButtons.map((b) => b.textContent)).toEqual([
+      'Available now 8', 'Beta 8', 'In development 8', 'Archived 8', 'sunset_2027 8',
+    ]);
+    for (const b of page.statusButtons) expect(b.getAttribute('type')).toBe('button');
+  });
+
+  it('names each status toggle with what its number counts, in words that are not on screen', () => {
+    const page = mount(forty);
+    expect(page.statusButtons.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Available now 8 projects', 'Beta 8 projects', 'In development 8 projects', 'Archived 8 projects',
       'sunset_2027 8 projects',
     ]);
-    for (const b of page.statusButtons) expect(b.getAttribute('type')).toBe('button');
     const one = mount(site([{ name: 'A', status: 'beta' }, { name: 'B' }, { name: 'C' }, { name: 'D' }]));
-    expect(one.statusButtons.map((b) => b.textContent)).toEqual(['Beta 1 project', 'Status unknown 3 projects']);
+    expect(one.statusButtons.map((b) => b.getAttribute('aria-label'))).toEqual(['Beta 1 project', 'Status unknown 3 projects']);
+    // The name starts with the words on the button, so it can be spoken to press it.
+    for (const b of [...page.statusButtons, ...one.statusButtons]) expect(b.getAttribute('aria-label')).toContain(b.textContent!);
+    expect(page.bar!.querySelector('.visually-hidden')).toBeNull();
   });
 
   it('has no status toggles when every project has the same status', () => {
@@ -303,7 +314,8 @@ describe('the bar on the home page', () => {
     ]));
     expect(page.bar!.querySelector('b, i, img, script')).toBeNull();
     expect(page.statusButtons.map((b) => b.textContent)).toEqual(
-      ['<b>bold</b> 1 project', '<img src=x onerror=alert(1)> 1 project', 'Status unknown 2 projects']);
+      ['<b>bold</b> 1', '<img src=x onerror=alert(1)> 1', 'Status unknown 2']);
+    expect(page.statusButtons[0]!.getAttribute('aria-label')).toBe('<b>bold</b> 1 project');
     expect([...page.select!.options].map((o) => o.textContent)).toEqual(['All categories', '<i>one</i>', '<script>two</script>']);
     page.choose('<script>two</script>');
     expect(page.shown().map((p) => p.name)).toEqual(['B']);
@@ -418,9 +430,11 @@ describe('filtersBar', () => {
     expect(onChange).toHaveBeenCalledTimes(4);
   });
 
-  it('never has an element that is empty of both text and media', () => {
+  it('never has an element that is empty of both text and media, but for the live region while it is idle', () => {
     const bar = filtersBar(forty, () => {});
+    expect(bar.querySelector('[aria-live]')!.textContent).toBe('');
     for (const el of bar.querySelectorAll('div, p, span, label, button, option')) {
+      if (el.matches('[aria-live]')) continue;
       const filled = el.textContent!.trim() !== '' || el.querySelector('svg, input, select') !== null;
       expect(filled, el.outerHTML.slice(0, 120)).toBe(true);
     }

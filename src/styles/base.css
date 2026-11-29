@@ -123,10 +123,15 @@ pre {
   font-size: 0.9em;
 }
 
-/* A long line scrolls inside the block; it never widens the page. */
+/*
+ * A long line wraps inside the block, at any character if it must; nothing scrolls and nothing is cut.
+ * break-spaces also wraps the spaces at the end of a line, which pre-wrap would let hang out of the block.
+ */
 pre {
   max-width: 100%;
-  overflow-x: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  white-space: break-spaces;
 }
 
 pre code {
@@ -152,22 +157,14 @@ pre code {
   display: none !important;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
+/*
+ * The first stop of the Tab key. Until it has focus it waits above the top edge of the page,
+ * whole and unclipped; with focus it comes down over the corner of the header.
+ */
 .skip-link {
   position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-start: var(--gutter);
+  inset-block-start: 0;
+  inset-inline-start: 0;
   z-index: 10;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-4);
@@ -178,16 +175,13 @@ pre code {
   font-size: var(--text-sm);
   font-weight: 600;
   box-shadow: var(--shadow-2);
+  transform: translateY(-200%);
 }
 
-.skip-link:not(:focus) {
-  width: 1px;
-  height: 1px;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.skip-link:focus {
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--gutter);
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

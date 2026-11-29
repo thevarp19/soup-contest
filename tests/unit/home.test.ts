@@ -50,8 +50,9 @@ describe.each([['real', real], ['stress', stress]])('homeView with the %s data',
     expect(node.textContent).not.toMatch(/\bnull\b|\bundefined\b/);
   });
 
-  it('has no element that is empty of both text and media', () => {
+  it('has no element that is empty of both text and media, but for a live region while it is idle', () => {
     for (const el of node.querySelectorAll('section, article, ul, li, p, dl, div, span, a, button, h2, h3')) {
+      if (el.matches('[aria-live]')) continue;
       const filled = el.textContent!.trim() !== '' || el.querySelector('img, svg') !== null;
       expect(filled, el.outerHTML.slice(0, 120)).toBe(true);
     }
@@ -203,7 +204,7 @@ describe('projectCard', () => {
     const card = projectCard(p);
     expect(card.tagName).toBe('ARTICLE');
     expect(card.dataset).toMatchObject({ projectKey: p.key, status: 'released', category: 'Developer tool' });
-    expect(card.className).toBe('card card--featured');
+    expect(card.className).toBe('card card--featured card--link');
     const title = card.querySelector('h3 a')!;
     expect(title.textContent).toBe('Soup CLI');
     expect(title.getAttribute('href')).toBe(projectHref('soup-cli'));
@@ -219,7 +220,7 @@ describe('projectCard', () => {
 
   it('a plain card is not featured', () => {
     const card = projectCard(byId(real, 'soup-wall'));
-    expect(card.className).toBe('card');
+    expect(card.className).toBe('card card--link');
     expect(card.textContent).not.toContain('Featured');
   });
 
@@ -251,10 +252,97 @@ describe('projectCard', () => {
     expect(projectCard(s.projects[0]!).querySelectorAll('a')).toHaveLength(2);
     for (const p of s.projects.slice(1)) {
       const card = projectCard(p);
+      expect(card.className).toBe('card');
       expect(card.querySelector('a')).toBeNull();
       expect(card.querySelector('h3')!.textContent).toBe(p.name);
       expect(card.textContent).not.toContain('Details');
     }
+  });
+});
+
+describe('projectCard: a press anywhere on the card', () => {
+  const press = (target: Element, init: MouseEventInit = {}): MouseEvent => {
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init });
+    target.dispatchEvent(event);
+    return event;
+  };
+  const mount = (p: Project): HTMLElement => {
+    const card = projectCard(p);
+    document.body.replaceChildren(card);
+    return card;
+  };
+
+  beforeEach(() => {
+    window.location.hash = '#/';
+    window.getSelection()?.removeAllRanges();
+  });
+
+  it('on its text or its empty space opens the project', () => {
+    const p = byId(real, 'soup-cli');
+    const card = mount(p);
+    press(card.querySelector('.card__summary')!);
+    expect(window.location.hash).toBe(projectHref(p.id));
+
+    window.location.hash = '#/';
+    press(card);
+    expect(window.location.hash).toBe(projectHref(p.id));
+
+    window.location.hash = '#/';
+    press(card.querySelector('.badge svg')!);
+    expect(window.location.hash).toBe(projectHref(p.id));
+  });
+
+  it('on one of its links is left to the link: the card does not handle it too', () => {
+    const child = byId(stress, 'acme-child');
+    const card = mount(child);
+    for (const link of card.querySelectorAll('a')) {
+      window.location.hash = '#/';
+      // jsdom does not follow links, so whatever the hash becomes here would be the card's doing.
+      const event = press(link);
+      expect(window.location.hash).toBe('#/');
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(card.querySelectorAll('a')).toHaveLength(3);
+  });
+
+  it('that ends a text selection does nothing', () => {
+    const p = byId(real, 'soup-cli');
+    const card = mount(p);
+    const summary = card.querySelector('.card__summary')!;
+    const range = document.createRange();
+    range.selectNodeContents(summary);
+    window.getSelection()!.addRange(range);
+    press(summary);
+    expect(window.location.hash).toBe('#/');
+
+    window.getSelection()!.removeAllRanges();
+    press(summary);
+    expect(window.location.hash).toBe(projectHref(p.id));
+  });
+
+  it('with a modifier key or another mouse button does nothing', () => {
+    const card = mount(byId(real, 'soup-cli'));
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+      press(card.querySelector('.card__summary')!, init);
+      expect(window.location.hash).toBe('#/');
+    }
+  });
+
+  it('does nothing on a card of a project without a page of its own', () => {
+    const s = site({ name: 'A' }, [{ id: 'same', name: 'First' }, { id: 'same', name: 'Second', summary: 'Twin.' }, { name: 'No id' }]);
+    for (const p of s.projects.slice(1)) {
+      const card = mount(p);
+      press(card);
+      press(card.querySelector('h3')!);
+      expect(window.location.hash).toBe('#/');
+    }
+  });
+
+  it('opens a project whose id needs escaping by the same address as its title', () => {
+    const s = site({ name: 'A' }, [{ id: 'a b/ç', name: 'Odd id' }]);
+    const card = mount(s.projects[0]!);
+    press(card);
+    expect(window.location.hash).toBe(card.querySelector('h3 a')!.getAttribute('href'));
   });
 });
 

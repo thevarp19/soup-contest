@@ -224,7 +224,22 @@ a.link-icon:hover > .icon {
   color: inherit;
 }
 
-/* The kind of a link and its written-out address, shown after its label. */
+/*
+ * The label of a link, then its kind and its written-out address when they are shown.
+ * Each is a box of its own: they stand in a row while they fit and go one under another when
+ * they do not, so a long address wraps inside its own box and never around the label.
+ */
+.link-icon__text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  min-width: 0;
+}
+
+.link-icon__text > * {
+  max-width: 100%;
+}
+
 .link-icon__kind,
 .link-icon__address {
   color: var(--ink-3);
@@ -408,7 +423,6 @@ a.link-icon:hover > .icon {
 /* ---------- Cards ---------- */
 
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -471,7 +485,12 @@ a.link-icon:hover > .icon {
   line-height: 1.45;
 }
 
+/* "For:" and who it is for, as two columns: the answer wraps beside the label, not under it. */
 .card__audience {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.4em;
   color: var(--ink-2);
 }
 
@@ -494,37 +513,36 @@ a.link-icon:hover > .icon {
 }
 
 /*
- * A card whose title is a link can be pressed anywhere: the link is stretched over the card
- * (which is position: relative). The other links sit above that layer and keep their own targets.
+ * --link: a card of a project with a page of its own. A press anywhere on it opens the project
+ * (project-card.ts); nothing is laid over the card, so its text can still be selected.
+ * The title and "Details" are the links for the keyboard, each with its own focus ring.
  */
-.card__title > a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-l);
+.card--link {
+  cursor: pointer;
 }
 
-.card__footer a {
-  position: relative;
-  z-index: 1;
-}
-
-.card:has(.card__title > a:hover) {
+.card--link:hover {
   border-color: var(--line-strong);
 }
 
-.card--featured:has(.card__title > a:hover) {
+.card--featured.card--link:hover {
   border-color: var(--accent-hover);
 }
 
-/* Keyboard focus on the title rings the whole card, which is what the link covers. */
-.card__title > a:focus-visible {
-  outline: none;
+/* The title answers a pointer anywhere on the card as it answers one on itself ... */
+.card--link:hover .card__title > a {
+  color: var(--accent-text);
+  text-decoration-line: underline;
 }
 
-.card:has(.card__title > a:focus-visible) {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+/* ... except while the pointer is on another link of the card, which leads somewhere of its own. */
+.card--link:has(.card__footer a:hover) .card__title > a {
+  color: inherit;
+  text-decoration-line: none;
+}
+
+.card__title > a {
+  border-radius: var(--radius-s);
 }
 
 /*
@@ -677,7 +695,16 @@ a.link-icon:hover > .icon {
   border-color: var(--status-fg);
 }
 
+/* The number and the words it counts, as two boxes: long words wrap beside the number. */
+.status-jump__text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  min-width: 0;
+}
+
 .status-jump strong {
+  flex: none;
   font-weight: 700;
 }
 
@@ -981,11 +1008,15 @@ a.link-icon:hover > .icon {
   background: var(--fill);
 }
 
-/* <div class="code-block"><pre tabindex="0"><code>…</code></pre> + optional .btn. The pre scrolls, never the page. */
+/*
+ * <div class="code-block"><pre><code>…</code></pre> + optional .btn.
+ * The command wraps inside the block, so all of it is on screen whatever its length;
+ * the button stays level with its first line.
+ */
 .code-block {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border: 1px solid var(--line);
@@ -993,14 +1024,13 @@ a.link-icon:hover > .icon {
   background: var(--fill);
 }
 
+/* The block padding of the pre centres a one-line command on the button beside it. */
 .code-block > pre {
   flex: 1 1 16rem;
-  padding-block: var(--space-2);
-  overflow-x: auto;
+  min-width: 0;
+  padding-block: calc((var(--control-height) - 1.6em) / 2);
   font-size: var(--text-sm);
   line-height: 1.6;
-  overflow-wrap: normal;
-  white-space: pre;
 }
 
 /* The install command: a prompt sign, the command, and the Copy button with its status beside it. */
@@ -1008,9 +1038,20 @@ a.link-icon:hover > .icon {
   max-width: var(--measure);
 }
 
+/* The prompt is a column of its own: the lines of a wrapped command start level with its first. */
+.install > pre {
+  display: flex;
+  gap: 1ch;
+}
+
 .install > pre::before {
-  content: "$ ";
+  content: "$";
+  flex: none;
   color: var(--ink-3);
+}
+
+.install > pre > code {
+  min-width: 0;
 }
 
 .install__action {
@@ -1369,4 +1410,24 @@ a.related__name {
   flex-basis: 100%;
   color: var(--ink-2);
   font-size: var(--text-sm);
+}
+
+/* ---------- Line breaks of the data ---------- */
+
+/*
+ * Text blocks from the data keep their own line breaks: a single line break in a tagline, a summary,
+ * a paragraph, a feature, an audience or a status note is a new line on the page.
+ * (An empty line is a new paragraph; the data layer has already split on those.)
+ */
+.hero__statement,
+.lead,
+.prose > p,
+.card__tagline,
+.card__summary,
+.card__audience > :last-child,
+.status__note,
+.project__tagline,
+.features__text,
+.related__tagline {
+  white-space: pre-line;
 }
