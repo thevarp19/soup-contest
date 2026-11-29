@@ -222,51 +222,87 @@ describe('projectView: links', () => {
 
 describe('projectView: image', () => {
   const imageOf = (image: string): HTMLElement => page({ id: 'a', name: 'Alpha', image });
+  /** The value cell of the `Image` row of the details list. */
+  const imageCell = (node: HTMLElement): HTMLElement => {
+    const row = [...node.querySelectorAll('.project__facts > .dl__row')].find((r) => r.querySelector('dt')!.textContent === 'Image');
+    if (!row) throw new Error('no Image row');
+    return row.querySelector('dd')!;
+  };
 
-  it('a file of the site is an image in a figure, named after the project and captioned with the value as given', () => {
+  it('a file of the site is a picture in the head, named after the project, with no caption', () => {
     const node = imageOf(' ./images/a.png ');
-    const img = node.querySelector('figure img')!;
+    const img = node.querySelector('.project__head > figure > img')!;
     expect(img.getAttribute('src')).toBe('http://127.0.0.1:8000/images/a.png');
     expect(img.getAttribute('decoding')).toBe('async');
     expect(img.getAttribute('alt')).toBe('Project image: Alpha');
-    expect(node.querySelector('figure > figcaption')!.textContent).toBe('Image: ./images/a.png');
+    expect(node.querySelector('figcaption')).toBeNull();
+    expect(node.querySelector('figure')!.textContent).toBe('');
   });
 
   it('the image at the top of the page is not loaded lazily', () => {
     expect(imageOf('images/a.png').querySelector('img')!.hasAttribute('loading')).toBe(false);
   });
 
-  it('when the image fails to load, the figure gives way to the value as plain text', () => {
+  it('the value as given is a row of the details, between the date and the id', () => {
+    const node = page({ id: 'a', name: 'Alpha', image: ' ./images/a.png ', category: 'Tool', updated: '2026-01-01' });
+    expect(texts(node, '.project__facts dt')).toEqual(['Category', 'Last updated', 'Image', 'Project ID']);
+    const cell = imageCell(node);
+    expect(cell.textContent).toBe('./images/a.png');
+    expect(cell.querySelector('a')).toBeNull();
+    expect(cell.querySelector('[dir="auto"]')!.textContent).toBe('./images/a.png');
+  });
+
+  it('when the image fails to load the figure goes away and the value is still in the details', () => {
     const node = imageOf('images/missing.png');
     node.querySelector('img')!.dispatchEvent(new Event('error'));
     expect(node.querySelector('figure, figcaption, img')).toBeNull();
-    expect(node.textContent).toBe('All projectsAlphaStatus unknownImage: images/missing.pngDetailsProject IDa');
-    expect(texts(node, '.project__intro > .project__image-text')).toEqual(['Image: images/missing.png']);
+    expect(node.querySelector('.project__head')!.textContent).toBe('AlphaStatus unknown');
+    expect(imageCell(node).textContent).toBe('images/missing.png');
+    expect(node.textContent).toBe('All projectsAlphaStatus unknownDetailsImageimages/missing.pngProject IDa');
   });
 
   it('a failed image leaves no empty element behind, beside a summary or without one', () => {
     for (const node of [imageOf('images/missing.png'), viewOf(stress, 'acme-img')]) {
       node.querySelector('img')!.dispatchEvent(new Event('error'));
-      expect(node.querySelectorAll('.project__image-text')).toHaveLength(1);
-      for (const el of node.querySelectorAll('header, div, p, span, figure')) expect(el.textContent!.trim(), el.outerHTML.slice(0, 80)).not.toBe('');
+      for (const el of node.querySelectorAll('header, div, p, span, figure, dl, dd')) {
+        expect(el.textContent!.trim(), el.outerHTML.slice(0, 80)).not.toBe('');
+      }
     }
+    expect(imageCell(viewOf(stress, 'acme-img')).textContent).toBe('images/does-not-exist.png');
   });
 
-  it('an image on another site is never loaded: it is a link to open, beside the address as given', () => {
+  it('an image on another site is never loaded: the details give its address as written and a link to open it', () => {
     const node = imageOf('https://cdn.example.com/shot.png');
     expect(node.querySelector('img, figure')).toBeNull();
-    const a = node.querySelector('a[href="https://cdn.example.com/shot.png"]')!;
-    expect(a.textContent).toBe('Open image Image https://cdn.example.com/shot.png');
+    expect(node.querySelector('.project__head')!.textContent).toBe('AlphaStatus unknown');
+    expect(node.querySelector('.project__head a')).toBeNull();
+    const cell = imageCell(node);
+    expect(cell.textContent).toBe('https://cdn.example.com/shot.png Open image');
+    const a = cell.querySelector('a')!;
+    expect(a.textContent).toBe('Open image');
+    expect(a.getAttribute('href')).toBe('https://cdn.example.com/shot.png');
     expect(a.getAttribute('rel')).toBe('noopener noreferrer');
 
-    const loose = imageOf('//cdn.example.com/shot.png').querySelector('a[href="http://cdn.example.com/shot.png"]')!;
-    expect(loose.textContent).toBe('Open image Image //cdn.example.com/shot.png');
+    const loose = imageCell(imageOf('//cdn.example.com/shot.png'));
+    expect(loose.textContent).toBe('//cdn.example.com/shot.png Open image');
+    expect(loose.querySelector('a')!.getAttribute('href')).toBe('http://cdn.example.com/shot.png');
   });
 
-  it('anything else is shown as plain text', () => {
+  it('anything else is only its text, in the details', () => {
     const node = imageOf('javascript:alert(1)');
     expect(node.querySelector('img, figure, a[href^="javascript"]')).toBeNull();
-    expect(node.textContent).toContain('Image: javascript:alert(1)');
+    expect(node.querySelector('.project__head')!.textContent).toBe('AlphaStatus unknown');
+    const cell = imageCell(node);
+    expect(cell.textContent).toBe('javascript:alert(1)');
+    expect(cell.querySelector('a')).toBeNull();
+  });
+
+  it('a project whose only detail is its image still has a details section', () => {
+    const s = load({ company: { name: 'Co' }, projects: [{ name: 'No id', image: 'ftp://files.example/a.png' }] });
+    const node = projectView(s, s.projects[0]!).node;
+    expect(headings(node)).toEqual(['Details']);
+    expect(texts(node, '.project__facts dt')).toEqual(['Image']);
+    expect(imageCell(node).textContent).toBe('ftp://files.example/a.png');
   });
 });
 

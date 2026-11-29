@@ -1055,34 +1055,21 @@ a.link-icon:hover > .icon {
   font-size: clamp(var(--text-md), 0.897rem + 0.735vw, var(--text-lg));
 }
 
-/* The image value as given: under the picture, or in the intro when there is no picture to show. */
-.project__image-text,
-.project__caption {
-  color: var(--ink-2);
-  font-size: var(--text-sm);
-}
-
-.project__figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  inline-size: 100%;
-  max-inline-size: 30rem;
-}
-
 /*
  * The picture sits on a mat of a fixed shape, whatever its own proportions, so nothing moves
  * when it arrives. It is scaled down to fit and never enlarged.
  */
-.project__mat {
+.project__figure {
   position: relative;
+  inline-size: 100%;
+  max-inline-size: 30rem;
   aspect-ratio: 3 / 2;
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
   background: var(--surface);
 }
 
-.project__mat > img {
+.project__figure > img {
   position: absolute;
   inset: var(--space-4);
   inline-size: calc(100% - 2 * var(--space-4));
@@ -1156,6 +1143,13 @@ a.link-icon:hover > .icon {
 .detail .dl__row:last-child {
   padding-block-end: 0;
   border-block-end: 0;
+}
+
+/* The image row for an address on another site: the address as written, and under it the link that opens it. */
+.project__image-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 /* Other projects, each by name with its status and its own statement. */
