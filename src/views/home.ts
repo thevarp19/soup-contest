@@ -7,7 +7,7 @@ import type { View } from './types';
 export function homeView(site: Site): View {
   return {
     title: site.company.name,
-    node: h('section', null,
+    node: h('section', { class: 'container state' },
       h('h1', { tabIndex: -1 }, text('span', '', site.company.name)),
       h('ul', null, site.projects.map((p) =>
         h('li', null, p.routable ? h('a', { href: projectHref(p.id) }, text('span', '', p.name)) : text('span', '', p.name)))),

@@ -1,0 +1,447 @@
+/* Components. Class names are flat BEM: .block, .block__part, .block--variant. */
+
+/* ---------- Icons ---------- */
+
+.icon {
+  display: inline-block;
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  vertical-align: -0.25em;
+}
+
+/* ---------- Status colours ---------- */
+
+/* data-status="<kind>" publishes the colours of that status to the element and its children. */
+[data-status] {
+  --status-fg: var(--status-other-fg);
+  --status-bg: var(--status-other-bg);
+  --status-line: var(--status-other-line);
+}
+
+[data-status="released"] {
+  --status-fg: var(--status-released-fg);
+  --status-bg: var(--status-released-bg);
+  --status-line: var(--status-released-line);
+}
+
+[data-status="beta"] {
+  --status-fg: var(--status-beta-fg);
+  --status-bg: var(--status-beta-bg);
+  --status-line: var(--status-beta-line);
+}
+
+[data-status="in_development"] {
+  --status-fg: var(--status-in_development-fg);
+  --status-bg: var(--status-in_development-bg);
+  --status-line: var(--status-in_development-line);
+}
+
+[data-status="archived"] {
+  --status-fg: var(--status-archived-fg);
+  --status-bg: var(--status-archived-bg);
+  --status-line: var(--status-archived-line);
+}
+
+/* ---------- Text roles ---------- */
+
+/* The one big statement of a view. Long statements should use h1/h2 sizes instead. */
+.display {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: 540;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Supporting sentence under a heading. */
+.lead {
+  max-width: var(--measure);
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+/* Running text: paragraphs at a readable measure. */
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-block-start: 1em;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.quiet {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+/* A short interface word in front of a value, e.g. "For:". */
+.label {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  border-block-end: 1px solid var(--line);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+  padding-block: var(--space-2);
+}
+
+.wordmark {
+  max-width: 100%;
+  padding-block: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.015em;
+  text-decoration-line: none;
+}
+
+.wordmark:hover {
+  text-decoration-line: underline;
+}
+
+.site-header__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline: calc(-1 * var(--space-3));
+}
+
+.site-nav {
+  display: flex;
+}
+
+.nav-link,
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--ink-2);
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.nav-link {
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  flex: none;
+  inline-size: var(--control-height);
+}
+
+.nav-link:hover,
+.icon-btn:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+/* The switch shows the theme that is on: sun for light, moon for dark. */
+.theme-switch[aria-pressed="true"] .icon:first-child,
+.theme-switch[aria-pressed="false"] .icon:last-child {
+  display: none;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  border-block-start: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-7);
+  padding-block: var(--space-6);
+}
+
+.site-footer__name {
+  max-width: 100%;
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  max-width: 100%;
+}
+
+/* ---------- Links and buttons ---------- */
+
+/* Icon + label; an <a> when it leads somewhere, a <span> when it is only text. */
+.link-icon {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding-block: 0.6875rem;
+  line-height: 1.5;
+  text-decoration-line: none;
+}
+
+.link-icon > .icon {
+  margin-block-start: 0.125em;
+  color: var(--ink-3);
+}
+
+a.link-icon .link-icon__label {
+  text-decoration: underline 1px var(--line-strong);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.12s;
+}
+
+a.link-icon:hover .link-icon__label {
+  text-decoration-color: currentColor;
+}
+
+a.link-icon:hover > .icon {
+  color: inherit;
+}
+
+/* The written-out address of a link, shown next to its label. */
+.link-icon__address {
+  color: var(--ink-3);
+}
+
+.btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration-line: none;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.btn:hover {
+  border-color: var(--ink);
+  background: var(--fill);
+}
+
+.btn--primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.btn--primary:hover {
+  border-color: var(--ink-2);
+  background: var(--ink-2);
+}
+
+.btn--quiet {
+  border-color: transparent;
+  background: none;
+}
+
+/* ---------- Badges and status ---------- */
+
+/* Neutral by default; with data-status it takes the colours of that status. */
+.badge {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  max-width: 100%;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.badge > .icon {
+  inline-size: 1.4em;
+  block-size: 1.4em;
+}
+
+.badge[data-status] {
+  border-color: var(--status-line);
+  background: var(--status-bg);
+  color: var(--status-fg);
+}
+
+/* A status badge followed by its free-text note. */
+.status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  max-width: 100%;
+}
+
+.status__note {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Tag chips ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  max-width: 100%;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.card > * {
+  max-width: 100%;
+}
+
+.card__title {
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.015em;
+}
+
+.card__title > a {
+  text-decoration-line: none;
+}
+
+.card__title > a:hover {
+  text-decoration-line: underline;
+}
+
+/* Pushed to the bottom so the last rows of neighbouring cards line up. */
+.card__footer {
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}
+
+/* Featured: lifted off the page, roomier, with a display-size title. */
+.card--featured {
+  gap: var(--space-4);
+  padding: clamp(var(--space-5), 0.9rem + 2.6vw, var(--space-6));
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-1);
+}
+
+.card--featured > .card__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+/* ---------- Definition list ---------- */
+
+/* <dl class="dl"> of <div class="dl__row"><dt>…</dt><dd>…</dd></div>. */
+.dl {
+  border-block-start: 1px solid var(--line);
+}
+
+.dl__row {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.dl__row > dt {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+@media (min-width: 36rem) {
+  .dl__row {
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  }
+}
+
+/* ---------- Code ---------- */
+
+:not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--fill);
+}
+
+/* <div class="code-block"><pre tabindex="0"><code>…</code></pre> + optional .btn. The pre scrolls, never the page. */
+.code-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--fill);
+}
+
+.code-block > pre {
+  flex: 1 1 16rem;
+  padding-block: var(--space-2);
+  overflow-x: auto;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  overflow-wrap: normal;
+  white-space: pre;
+}

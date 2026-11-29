@@ -1,20 +1,36 @@
+import './styles/fonts.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/layout.css';
+import './styles/components.css';
+import { appShell, bareShell } from './components/shell';
+import { initTheme } from './components/theme-switch';
 import { loadSite } from './data/load';
-import type { Site } from './data/types';
+import { clear } from './dom';
 import { createRenderer, show } from './render';
 import { startRouter } from './router';
 import { loadErrorView } from './views/load-error';
 
+/** Without site data there is no company to name, so the error stands alone in a bare frame. */
+function showLoadError(app: HTMLElement): void {
+  const frame = bareShell();
+  clear(app);
+  app.appendChild(frame.root);
+  show(frame.main, loadErrorView(), false);
+}
+
 async function main(): Promise<void> {
-  const root = document.getElementById('app');
-  if (!root) return;
-  let site: Site;
+  initTheme();
+  const app = document.getElementById('app');
+  if (!app) return;
   try {
-    site = await loadSite();
+    const site = await loadSite();
+    const shell = appShell(site);
+    app.appendChild(shell.root);
+    startRouter(createRenderer(shell.main, site));
   } catch {
-    show(root, loadErrorView(), false);
-    return;
+    showLoadError(app);
   }
-  startRouter(createRenderer(root, site));
 }
 
 main().catch(() => {});

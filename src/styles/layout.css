@@ -1,0 +1,120 @@
+/* Page frame and layout primitives. Everything is left-aligned and stacks on narrow screens. */
+
+/* Frame: header, growing main, footer. */
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.site-main {
+  padding-block-end: var(--section-gap);
+}
+
+/* Centred column with side gutters. Views put it on their own sections. */
+.container {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/*
+ * A top-level block of a view. --tight is for the first block and for sub-sections.
+ * The space above a section is padding, so the negative scroll margin makes a
+ * scroll to the section stop a little above its heading, not above the gap.
+ */
+.section {
+  padding-block-start: var(--section-gap);
+  scroll-margin-block-start: calc(var(--space-6) - var(--section-gap));
+}
+
+.section--tight {
+  padding-block-start: var(--space-7);
+  scroll-margin-block-start: calc(var(--space-6) - var(--space-7));
+}
+
+/* Heading row of a section: an h2 plus an optional quiet note (count, hint). */
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  margin-block-end: var(--space-5);
+}
+
+.section__note {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+/* From 64rem the heading moves into a left rail and the content takes the rest. */
+@media (min-width: 64rem) {
+  .section--split {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: var(--space-7);
+    align-items: start;
+  }
+
+  .section--split > .section__head {
+    display: block;
+    margin-block-end: 0;
+  }
+}
+
+/* Vertical flow with one gap. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.stack--s {
+  gap: var(--space-2);
+}
+
+.stack--l {
+  gap: var(--space-6);
+}
+
+.stack > * {
+  max-width: 100%;
+}
+
+/* Inline group that wraps: badges, chips, buttons, meta. */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Card grid: one column on phones, as many 19rem columns as fit above that. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .grid__wide {
+    grid-column: span 2;
+  }
+}
+
+/* A short message that is the whole view (not found, content unavailable). */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding-block-start: var(--section-gap);
+}
+
+.state > * {
+  max-width: min(100%, var(--measure));
+}
