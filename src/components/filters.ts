@@ -40,34 +40,50 @@ export function clearFilters(): void {
 }
 
 /**
- * A toggle for one status: the icon of that status, its label and how many projects have it.
+ * A toggle for one status: an icon, its label and how many projects have it.
  * While it is pressed the icon gives way to a check mark, so "on" does not rest on colour alone.
  */
 function statusToggle(group: StatusGroup, onPress: () => void): HTMLButtonElement {
   const n = group.projects.length;
-  return h('button', {
-    type: 'button', class: 'btn filters__status', dataset: { status: group.kind }, on: { click: onPress },
-  },
+  return h('button', { type: 'button', class: 'btn filters__status', on: { click: onPress } },
     icon(`status-${group.kind}`), icon('check'),
     h('span', { dir: 'auto' }, group.label), ' ',
     h('span', { class: 'filters__n' }, String(n), h('span', { class: 'visually-hidden' }, n === 1 ? ' project' : ' projects')),
   );
 }
 
+function categorySelect(categories: string[], onChoose: (category: string | null) => void): HTMLSelectElement {
+  const select = h('select', {
+    id: 'project-category', class: 'filters__select', attrs: { autocomplete: 'off' },
+    on: { change: () => onChoose(select.value === '' ? null : select.value) },
+  },
+    h('option', { attrs: { value: '' } }, 'All categories'),
+    categories.map((category) => {
+      const option = h('option', { dir: 'auto' });
+      option.value = category;
+      option.textContent = category;
+      return option;
+    }),
+  );
+  return select;
+}
+
 /**
- * Search field, one toggle per status and, when there is more than one category, a category select.
+ * Search field and, when there is a choice to make, a category select and one toggle per status.
+ * A filter with a single option is not built: one category, or one status for every project.
  * `onChange` gets the state once when the bar is built (the one remembered from earlier in the
  * session) and again after every change; the bar itself hides nothing.
  */
 export function filtersBar(site: Site, onChange: (state: FilterState) => void): HTMLElement {
   const total = site.projects.length;
-  const hasCategories = site.categories.length > 1;
+  const categories = site.categories.length > 1 ? site.categories : [];
+  const groups = site.groups.length > 1 ? site.groups : [];
 
   // A remembered choice this page has no control for is dropped: nothing is hidden without a visible reason.
   session = {
     query: session.query,
-    status: site.groups.some((group) => group.key === session.status) ? session.status : null,
-    category: hasCategories && site.categories.some((c) => c === session.category) ? session.category : null,
+    status: groups.some((group) => group.key === session.status) ? session.status : null,
+    category: categories.some((category) => category === session.category) ? session.category : null,
   };
 
   const set = (change: Partial<FilterState>): void => {
@@ -78,7 +94,7 @@ export function filtersBar(site: Site, onChange: (state: FilterState) => void): 
 
   const input = h('input', {
     id: 'project-search', class: 'filters__input', type: 'search',
-    attrs: { placeholder: 'Name, topic or keyword', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' },
+    attrs: { placeholder: 'Name or keyword', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' },
     on: {
       input: () => set({ query: input.value }),
       keydown: (event) => {
@@ -89,55 +105,44 @@ export function filtersBar(site: Site, onChange: (state: FilterState) => void): 
     },
   });
 
-  const select = h('select', {
-    id: 'project-category', class: 'filters__select',
-    on: { change: () => set({ category: select.value === '' ? null : select.value }) },
-  },
-    h('option', { attrs: { value: '' } }, 'All categories'),
-    site.categories.map((category) => {
-      const option = h('option', { dir: 'auto' });
-      option.value = category;
-      option.textContent = category;
-      return option;
-    }),
-  );
+  const select = categories.length > 0 ? categorySelect(categories, (category) => set({ category })) : undefined;
 
-  const toggles = site.groups.map((group): [string, HTMLButtonElement] =>
+  const toggles = groups.map((group): [string, HTMLButtonElement] =>
     [group.key, statusToggle(group, () => set({ status: session.status === group.key ? null : group.key }))]);
 
   // Always on the page so that screen readers hear it change; seen only while something is filtered.
   const count = h('p', { class: 'filters__count', aria: { live: 'polite' } });
   const clear = h('button', {
-    type: 'button', class: 'btn',
+    type: 'button', class: 'filters__clear',
     on: { click: () => { set(NONE); input.focus(); } },
   }, 'Clear filters');
-  const result = h('div', { class: 'filters__result' }, count, clear);
 
   function render(): void {
     const active = isActive(session);
     const shown = site.projects.filter((project) => matches(project, session)).length;
     if (input.value !== session.query) input.value = session.query;
-    select.value = session.category ?? '';
+    if (select) select.value = session.category ?? '';
     for (const [key, toggle] of toggles) toggle.setAttribute('aria-pressed', String(session.status === key));
     count.textContent = shown === 0 ? 'No projects match.' : `Showing ${shown} of ${total} projects`;
     count.classList.toggle('visually-hidden', !active);
+    count.toggleAttribute('data-empty', shown === 0);
     clear.hidden = !active;
-    result.toggleAttribute('data-empty', active && shown === 0);
   }
 
   sync = () => set({});
   sync();
 
-  return h('div', { class: 'filters', role: 'search' },
-    h('label', { class: 'filters__label', attrs: { for: input.id } }, icon('search'), 'Find a project'),
-    h('div', { class: 'filters__controls' },
-      h('div', { class: 'filters__fields' },
-        input,
-        hasCategories && h('div', { class: 'filters__category' },
-          h('label', { class: 'label', attrs: { for: select.id } }, 'Category'), select),
-      ),
-      h('div', { class: 'filters__statuses', role: 'group', aria: { label: 'Status' } }, toggles.map(([, toggle]) => toggle)),
-      result,
+  // The count line stands with the fields, ahead of the toggles, so it is in view while the reader types.
+  return h('div', { class: 'filters', role: 'search', aria: { label: 'Find a project' } },
+    h('div', { class: 'filters__main' },
+      h('div', { class: 'filters__field filters__field--search' },
+        h('label', { class: 'label', attrs: { for: input.id } }, 'Search'), input),
+      select && h('div', { class: 'filters__field' },
+        h('label', { class: 'label', attrs: { for: select.id } }, 'Category'), select),
+      h('div', { class: 'filters__result' }, count, clear),
     ),
+    toggles.length > 0 && h('div', { class: 'filters__statuses', role: 'group', aria: { labelledby: 'project-status-label' } },
+      h('span', { id: 'project-status-label', class: 'label' }, 'Status'),
+      toggles.map(([, toggle]) => toggle)),
   );
 }

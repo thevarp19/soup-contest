@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearFilters, filtersBar, matches, type FilterState } from '../../src/components/filters';
 import { normalizeSite } from '../../src/data/normalize';
 import type { Project, Site } from '../../src/data/types';
@@ -56,9 +56,17 @@ function mount(s: Site) {
 
 const visible = (el: HTMLElement): boolean => !el.hidden && !el.classList.contains('visually-hidden');
 
+// jsdom has no scrollIntoView; every test gets a stub and the prototype is put back afterwards.
+const scrollIntoView = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+
 beforeEach(() => {
   clearFilters();
   Element.prototype.scrollIntoView = vi.fn();
+});
+
+afterEach(() => {
+  if (scrollIntoView) Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoView);
+  else delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
 });
 
 describe('matches', () => {
@@ -115,13 +123,32 @@ describe('the bar on the home page', () => {
     expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(Array(5).fill('false'));
   });
 
-  it('is the first thing in the projects section, with a labelled search field', () => {
+  it('is the first thing in the projects section: a named search region with a labelled field', () => {
     const page = mount(forty);
     expect(page.q('#projects')!.firstElementChild).toBe(page.bar);
     expect(page.bar!.getAttribute('role')).toBe('search');
+    expect(page.bar!.getAttribute('aria-label')).toBe('Find a project');
     const label = page.q<HTMLLabelElement>(`label[for="${page.input.id}"]`)!;
-    expect(label.textContent).toBe('Find a project');
+    expect(label.textContent).toBe('Search');
     expect(visible(label)).toBe(true);
+  });
+
+  it('keeps the count line next to the fields, ahead of the status toggles', () => {
+    const page = mount(forty);
+    const after = (a: Node, b: Node): boolean => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(after(page.input, page.live)).toBe(true);
+    expect(after(page.select!, page.live)).toBe(true);
+    expect(after(page.live, page.clearButton())).toBe(true);
+    expect(after(page.clearButton(), page.statusButtons[0]!)).toBe(true);
+  });
+
+  it('a query of nothing but spaces filters nothing and shows no count', () => {
+    const page = mount(forty);
+    page.type('  \t  ');
+    expect(page.shown()).toHaveLength(40);
+    expect(page.shownGroups()).toHaveLength(5);
+    expect(visible(page.live)).toBe(false);
+    expect(page.clearButton().hidden).toBe(true);
   });
 
   it('typing hides the cards that do not match and the groups left empty', () => {
@@ -172,12 +199,18 @@ describe('the bar on the home page', () => {
     expect(document.activeElement).toBe(page.input);
   });
 
-  it('Escape in the search field empties it', () => {
+  it('Escape in the search field empties it, and is left alone when the field is already empty', () => {
     const page = mount(forty);
+    const escape = (): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      page.input.dispatchEvent(event);
+      return event;
+    };
     page.type('zzzz');
-    page.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(escape().defaultPrevented).toBe(true);
     expect(page.input.value).toBe('');
     expect(page.shown()).toHaveLength(40);
+    expect(escape().defaultPrevented).toBe(false);
   });
 
   it('has one status toggle per group, with its label and count', () => {
@@ -189,6 +222,29 @@ describe('the bar on the home page', () => {
     for (const b of page.statusButtons) expect(b.getAttribute('type')).toBe('button');
     const one = mount(site([{ name: 'A', status: 'beta' }, { name: 'B' }, { name: 'C' }, { name: 'D' }]));
     expect(one.statusButtons.map((b) => b.textContent)).toEqual(['Beta 1 project', 'Status unknown 3 projects']);
+  });
+
+  it('has no status toggles when every project has the same status', () => {
+    const same = mount(site([
+      { name: 'A', status: 'beta', category: 'One' }, { name: 'B', status: 'beta', category: 'Two' },
+      { name: 'C', status: 'beta' }, { name: 'D', status: 'beta' },
+    ]));
+    expect(same.bar).not.toBeNull();
+    expect(same.statusButtons).toEqual([]);
+    expect(same.q('.filters [role="group"]')).toBeNull();
+    expect(same.bar!.textContent).not.toContain('Status');
+    expect(same.select).not.toBeNull();
+    same.type('one');
+    expect(same.shown().map((p) => p.name)).toEqual(['A']);
+  });
+
+  it('names the group of status toggles with its visible label', () => {
+    const page = mount(forty);
+    const group = page.q('.filters [role="group"]')!;
+    const label = document.getElementById(group.getAttribute('aria-labelledby')!)!;
+    expect(label.textContent).toBe('Status');
+    expect(visible(label)).toBe(true);
+    expect(group.contains(page.statusButtons[4]!)).toBe(true);
   });
 
   it('a status toggle shows only that status, one at a time, and lifts when pressed again', () => {
@@ -216,6 +272,7 @@ describe('the bar on the home page', () => {
     expect(page.q(`label[for="${select.id}"]`)!.textContent).toBe('Category');
     expect([...select.options].map((o) => o.textContent)).toEqual(['All categories', 'Research', 'Security', 'Service']);
     expect(select.value).toBe('');
+    expect(select.getAttribute('autocomplete')).toBe('off');
 
     page.choose('Security');
     expect(page.shown()).toEqual(forty.projects.filter((p) => p.category === 'Security'));
@@ -278,6 +335,21 @@ describe('the bar on the home page', () => {
     const other = mount(site([{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }]));
     expect(other.shown()).toHaveLength(4);
     expect(visible(other.live)).toBe(false);
+  });
+
+  it('drops a remembered category when the page offers other categories, and a remembered status likewise', () => {
+    const first = mount(forty);
+    first.choose('Security');
+    first.statusButtons[4]!.click();
+    const other = mount(site([
+      { name: 'A', status: 'beta', category: 'Fruit' }, { name: 'B', status: 'beta', category: 'Roots' },
+      { name: 'C', status: 'archived', category: 'Fruit' }, { name: 'D', status: 'archived' },
+    ]));
+    expect(other.select!.value).toBe('');
+    expect(other.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false']);
+    expect(other.shown()).toHaveLength(4);
+    expect(visible(other.live)).toBe(false);
+    expect(other.clearButton().hidden).toBe(true);
   });
 
   it('is there from four projects on, and not for fewer', () => {
