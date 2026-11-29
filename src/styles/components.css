@@ -765,6 +765,178 @@ a.link-icon:hover > .icon {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
 }
 
+/* ---------- Home: search and filters ---------- */
+
+/*
+ * The first of the ruled rows under the hero, and the shortest. Like the others it is split
+ * from 64rem (same rail as .section--split): the label of the search field stands in the rail,
+ * the controls take the rest. Everything wraps; nothing here can widen the page.
+ */
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  border-block-start: 1px solid var(--line);
+}
+
+/* A scroll to the projects stops at the rule above the search field, not inside the row. */
+.projects--filters {
+  scroll-margin-block-start: 0;
+}
+
+/* Reads as a quieter sibling of the group headings below it. */
+.filters__label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.filters__label > .icon {
+  inline-size: 1em;
+  block-size: 1em;
+  margin-block-start: 0.15em;
+  color: var(--ink-3);
+}
+
+.filters__fields,
+.filters__statuses {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.filters__fields {
+  gap: var(--space-3) var(--space-5);
+}
+
+.filters__statuses {
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.filters__input,
+.filters__select {
+  min-block-size: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background-color: var(--surface);
+  font-size: var(--text-md);
+  line-height: 1.3;
+  transition: border-color 0.12s;
+}
+
+.filters__input:hover,
+.filters__select:hover {
+  border-color: var(--ink);
+}
+
+.filters__input {
+  flex: 1 1 16rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.filters__input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+/* "Category" and its select, beside the search field when there is room and under it when there is not. */
+.filters__category {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.filters__category > .label {
+  flex: none;
+}
+
+/* A set width, so the longest option decides neither the size of the select nor where it stands. */
+.filters__select {
+  flex: 0 1 auto;
+  inline-size: 14rem;
+  max-inline-size: 100%;
+}
+
+/* One status: its icon in its colour (data-status), its label, its count. */
+.filters__status {
+  padding-inline: var(--space-3);
+  font-weight: 550;
+  text-align: start;
+}
+
+.filters__status > .icon {
+  color: var(--status-fg);
+}
+
+.filters__n {
+  flex: none;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pressed: the status icon gives way to a check mark, and everything takes the accent of a pressed control. */
+.filters__status[aria-pressed="false"] > .icon:nth-child(2),
+.filters__status[aria-pressed="true"] > .icon:first-child {
+  display: none;
+}
+
+.filters__status[aria-pressed="true"] > .icon,
+.filters__status[aria-pressed="true"] > .filters__n {
+  color: inherit;
+}
+
+/* How many projects are shown, and the way back to all of them. Takes no room until something is filtered. */
+.filters__result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+.filters__result > :not(.visually-hidden) {
+  margin-block-start: var(--space-3);
+}
+
+.filters__count {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* Nothing matches: the line is all there is under the controls, so it speaks up. */
+.filters__result[data-empty] > .filters__count {
+  color: var(--ink);
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 64rem) {
+  .filters {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: var(--space-7);
+    align-items: start;
+  }
+
+  /* Level with the search field beside it. */
+  .filters__label {
+    align-items: center;
+    min-block-size: var(--control-height);
+  }
+
+  .filters__label > .icon {
+    margin-block-start: 0;
+  }
+}
+
 /* ---------- Definition list ---------- */
 
 /* <dl class="dl"> of <div class="dl__row"><dt>…</dt><dd>…</dd></div>. */

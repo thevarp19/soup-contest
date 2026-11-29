@@ -1,0 +1,357 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearFilters, filtersBar, matches, type FilterState } from '../../src/components/filters';
+import { normalizeSite } from '../../src/data/normalize';
+import type { Project, Site } from '../../src/data/types';
+import { homeView } from '../../src/views/home';
+import realRaw from '../../public/site.json?raw';
+
+const BASE = 'http://127.0.0.1:8000/site.json';
+const load = (raw: unknown): Site => normalizeSite(raw, BASE);
+const site = (projects: unknown[]): Site => load({ company: { name: 'Acme' }, projects });
+const project = (raw: Record<string, unknown>): Project => site([raw]).projects[0]!;
+const state = (part: Partial<FilterState> = {}): FilterState => ({ query: '', status: null, category: null, ...part });
+
+const STATUSES = ['released', 'beta', 'in_development', 'archived', 'sunset_2027'];
+const CATEGORIES = ['Research', 'Security', 'Service', undefined];
+/** 40 projects: 8 of each of five statuses (one of them unknown), 10 in each of three categories and 10 in none. */
+const forty = site(Array.from({ length: 40 }, (_, i) => ({
+  id: `p-${i}`,
+  name: `Project ${String.fromCharCode(65 + (i % 26))}${i}`,
+  status: STATUSES[i % 5],
+  category: CATEGORIES[i % 4],
+  tagline: i % 2 === 0 ? 'Works offline' : 'Needs a network',
+  summary: `Summary of entry ${i}.`,
+  tags: [`tag${i}x`],
+})));
+
+/** The home view on the page, with handles to what a reader sees and uses. */
+function mount(s: Site) {
+  const { node } = homeView(s);
+  document.body.replaceChildren(node);
+  const q = <T extends HTMLElement>(selector: string): T | null => node.querySelector<T>(selector);
+  const all = <T extends HTMLElement>(selector: string): T[] => [...node.querySelectorAll<T>(selector)];
+  const cardOf = (p: Project): HTMLElement => q(`article[data-project-key="${p.key}"]`)!;
+  return {
+    node, q, all,
+    bar: q('.filters'),
+    input: q<HTMLInputElement>('input[type="search"]')!,
+    select: q<HTMLSelectElement>('.filters select'),
+    statusButtons: all<HTMLButtonElement>('.filters button[aria-pressed]'),
+    live: q('.filters [aria-live="polite"]')!,
+    clearButton: (): HTMLButtonElement =>
+      all<HTMLButtonElement>('.filters button').find((b) => b.textContent === 'Clear filters')!,
+    shown: (): Project[] => s.projects.filter((p) => !cardOf(p).hidden),
+    shownGroups: (): (string | undefined)[] =>
+      all('section[data-group]').filter((el) => !el.hidden).map((el) => el.dataset.group),
+    type(value: string): void {
+      this.input.value = value;
+      this.input.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    choose(value: string): void {
+      this.select!.value = value;
+      this.select!.dispatchEvent(new Event('change', { bubbles: true }));
+    },
+  };
+}
+
+const visible = (el: HTMLElement): boolean => !el.hidden && !el.classList.contains('visually-hidden');
+
+beforeEach(() => {
+  clearFilters();
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+describe('matches', () => {
+  const p = project({
+    id: 'cli', name: 'Acme CLI', status: 'beta', tagline: 'Fine-tune models', summary: 'Runs on a laptop',
+    audience: 'Researchers', category: 'Developer tool', tags: ['LoRA', 'training'], description: 'Hidden depths.',
+  });
+  const unknown = project({ id: 'old', name: 'Old', status: 'sunset_2027' });
+  const bare = project({ id: 'bare', name: 'Bare' });
+
+  it.each<[string, Project, Partial<FilterState>, boolean]>([
+    ['no filter at all', p, {}, true],
+    ['whitespace is not a query', p, { query: '  \t ' }, true],
+    ['name, in any case', p, { query: 'aCME' }, true],
+    ['tagline', p, { query: 'fine-tune' }, true],
+    ['summary', p, { query: 'LAPTOP' }, true],
+    ['audience', p, { query: 'researchers' }, true],
+    ['category words', p, { query: 'developer' }, true],
+    ['a tag', p, { query: 'lora' }, true],
+    ['the status label', p, { query: 'beta' }, true],
+    ['every term, each in a different field', p, { query: '  cli   LAPTOP lora ' }, true],
+    ['one term of two is nowhere', p, { query: 'cli desktop' }, false],
+    ['text that is not on the card or in the tags', p, { query: 'depths' }, false],
+    ['its status key', p, { status: 'beta' }, true],
+    ['another status key', p, { status: 'released' }, false],
+    ['its category', p, { category: 'Developer tool' }, true],
+    ['part of its category is not its category', p, { category: 'Developer' }, false],
+    ['query, status and category together', p, { query: 'acme train', status: 'beta', category: 'Developer tool' }, true],
+    ['together, but the status differs', p, { query: 'acme', status: 'archived', category: 'Developer tool' }, false],
+    ['together, but the category differs', p, { query: 'acme', status: 'beta', category: 'Research' }, false],
+    ['together, but the query misses', p, { query: 'nope', status: 'beta', category: 'Developer tool' }, false],
+    ['an unknown status by its raw value', unknown, { status: 'sunset_2027' }, true],
+    ['an unknown status is not the kind "other"', unknown, { status: 'other' }, false],
+    ['an unknown status by typing it', unknown, { query: 'SUNSET' }, true],
+    ['a missing status by its stand-in key', bare, { status: 'Status unknown' }, true],
+    ['no category never equals a chosen one', bare, { category: 'Research' }, false],
+    ['absent fields are not searched as "undefined"', bare, { query: 'undefined' }, false],
+  ])('%s', (_name, subject, part, expected) => {
+    expect(matches(subject, state(part))).toBe(expected);
+  });
+});
+
+describe('the bar on the home page', () => {
+  it('on load hides nothing and says nothing', () => {
+    const page = mount(forty);
+    expect(page.bar).not.toBeNull();
+    expect(page.all('article[data-project-key]')).toHaveLength(40);
+    expect(page.all('[hidden]').filter((el) => el.matches('article, section'))).toEqual([]);
+    expect(page.shown()).toHaveLength(40);
+    for (const p of forty.projects) expect(page.node.textContent).toContain(p.name);
+    expect(page.input.value).toBe('');
+    expect(visible(page.live)).toBe(false);
+    expect(page.clearButton().hidden).toBe(true);
+    expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(Array(5).fill('false'));
+  });
+
+  it('is the first thing in the projects section, with a labelled search field', () => {
+    const page = mount(forty);
+    expect(page.q('#projects')!.firstElementChild).toBe(page.bar);
+    expect(page.bar!.getAttribute('role')).toBe('search');
+    const label = page.q<HTMLLabelElement>(`label[for="${page.input.id}"]`)!;
+    expect(label.textContent).toBe('Find a project');
+    expect(visible(label)).toBe(true);
+  });
+
+  it('typing hides the cards that do not match and the groups left empty', () => {
+    const page = mount(forty);
+    page.type('TAG13X');
+    expect(page.shown().map((p) => p.id)).toEqual(['p-13']);
+    expect(page.shownGroups()).toEqual(['archived']);
+    expect(page.all('article[data-project-key]')).toHaveLength(40);
+    expect(page.live.textContent).toBe('Showing 1 of 40 projects');
+    expect(visible(page.live)).toBe(true);
+    expect(page.clearButton().hidden).toBe(false);
+
+    page.type('offline project');
+    const expected = forty.projects.filter((p) => p.tagline === 'Works offline');
+    expect(expected).toHaveLength(20);
+    expect(page.shown()).toEqual(expected);
+    expect(page.live.textContent).toBe('Showing 20 of 40 projects');
+  });
+
+  it('a group shown in part counts what is shown, and its full count again once the filter is gone', () => {
+    const page = mount(forty);
+    const notes = (): (string | null)[] => page.all('section[data-group]').filter((el) => !el.hidden)
+      .map((el) => el.querySelector('.section__note')!.textContent);
+    expect(notes()).toEqual(Array(5).fill('8 projects'));
+    page.type('offline');
+    expect(notes()).toEqual(Array(5).fill('4 of 8 projects'));
+    page.statusButtons[1]!.click();
+    page.type('');
+    expect(notes()).toEqual(['8 projects']);
+    page.clearButton().click();
+    expect(notes()).toEqual(Array(5).fill('8 projects'));
+  });
+
+  it('with no match says so and offers to clear, which restores everything', () => {
+    const page = mount(forty);
+    page.type('zzzz');
+    expect(page.shown()).toEqual([]);
+    expect(page.shownGroups()).toEqual([]);
+    expect(page.live.textContent).toBe('No projects match.');
+    expect(visible(page.live)).toBe(true);
+
+    page.clearButton().click();
+    expect(page.shown()).toHaveLength(40);
+    expect(page.shownGroups()).toEqual(forty.groups.map((g) => g.key));
+    expect(page.input.value).toBe('');
+    expect(visible(page.live)).toBe(false);
+    expect(page.clearButton().hidden).toBe(true);
+    expect(document.activeElement).toBe(page.input);
+  });
+
+  it('Escape in the search field empties it', () => {
+    const page = mount(forty);
+    page.type('zzzz');
+    page.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(page.input.value).toBe('');
+    expect(page.shown()).toHaveLength(40);
+  });
+
+  it('has one status toggle per group, with its label and count', () => {
+    const page = mount(forty);
+    expect(page.statusButtons.map((b) => b.textContent)).toEqual([
+      'Available now 8 projects', 'Beta 8 projects', 'In development 8 projects', 'Archived 8 projects',
+      'sunset_2027 8 projects',
+    ]);
+    for (const b of page.statusButtons) expect(b.getAttribute('type')).toBe('button');
+    const one = mount(site([{ name: 'A', status: 'beta' }, { name: 'B' }, { name: 'C' }, { name: 'D' }]));
+    expect(one.statusButtons.map((b) => b.textContent)).toEqual(['Beta 1 project', 'Status unknown 3 projects']);
+  });
+
+  it('a status toggle shows only that status, one at a time, and lifts when pressed again', () => {
+    const page = mount(forty);
+    const [, beta, , , unknown] = page.statusButtons;
+    beta!.click();
+    expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false', 'false', 'false']);
+    expect(page.shown()).toEqual(forty.projects.filter((p) => p.status.key === 'beta'));
+    expect(page.shownGroups()).toEqual(['beta']);
+    expect(page.live.textContent).toBe('Showing 8 of 40 projects');
+
+    unknown!.click();
+    expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'false', 'true']);
+    expect(page.shown()).toEqual(forty.projects.filter((p) => p.status.key === 'sunset_2027'));
+    expect(page.shownGroups()).toEqual(['sunset_2027']);
+
+    unknown!.click();
+    expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(Array(5).fill('false'));
+    expect(page.shown()).toHaveLength(40);
+  });
+
+  it('offers the categories in a labelled select and narrows to the chosen one', () => {
+    const page = mount(forty);
+    const select = page.select!;
+    expect(page.q(`label[for="${select.id}"]`)!.textContent).toBe('Category');
+    expect([...select.options].map((o) => o.textContent)).toEqual(['All categories', 'Research', 'Security', 'Service']);
+    expect(select.value).toBe('');
+
+    page.choose('Security');
+    expect(page.shown()).toEqual(forty.projects.filter((p) => p.category === 'Security'));
+    expect(page.live.textContent).toBe('Showing 10 of 40 projects');
+
+    page.statusButtons[1]!.click();
+    page.type('offline');
+    const expected = forty.projects.filter((p) => p.category === 'Security' && p.status.key === 'beta' && p.tagline === 'Works offline');
+    expect(page.shown()).toEqual(expected);
+
+    page.choose('');
+    expect(page.shown()).toEqual(forty.projects.filter((p) => p.status.key === 'beta' && p.tagline === 'Works offline'));
+  });
+
+  it('has no category select unless there are at least two categories', () => {
+    const four = (categories: (string | undefined)[]): Site =>
+      site(categories.map((category, i) => ({ id: `p${i}`, name: `P${i}`, category })));
+    expect(mount(four([undefined, undefined, undefined, undefined])).select).toBeNull();
+    expect(mount(four(['Research', 'Research', undefined, 'Research'])).select).toBeNull();
+    expect(mount(four(['Research', 'Security', undefined, 'Research'])).select).not.toBeNull();
+  });
+
+  it('shows markup in status and category names as literal text', () => {
+    const page = mount(site([
+      { name: 'A', status: '<b>bold</b>', category: '<i>one</i>' },
+      { name: 'B', status: '<img src=x onerror=alert(1)>', category: '<script>two</script>' },
+      { name: 'C' }, { name: 'D' },
+    ]));
+    expect(page.bar!.querySelector('b, i, img, script')).toBeNull();
+    expect(page.statusButtons.map((b) => b.textContent)).toEqual(
+      ['<b>bold</b> 1 project', '<img src=x onerror=alert(1)> 1 project', 'Status unknown 2 projects']);
+    expect([...page.select!.options].map((o) => o.textContent)).toEqual(['All categories', '<i>one</i>', '<script>two</script>']);
+    page.choose('<script>two</script>');
+    expect(page.shown().map((p) => p.name)).toEqual(['B']);
+  });
+
+  it('keeps the choice for the session: a rebuilt home view starts from it', () => {
+    const first = mount(forty);
+    first.type('offline');
+    first.statusButtons[0]!.click();
+    first.choose('Research');
+    const expected = first.shown();
+    expect(expected.length).toBeGreaterThan(0);
+    expect(expected.length).toBeLessThan(40);
+
+    const again = mount(forty);
+    expect(again.input.value).toBe('offline');
+    expect(again.select!.value).toBe('Research');
+    expect(again.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false']);
+    expect(again.shown()).toEqual(expected);
+    expect(again.live.textContent).toBe(`Showing ${expected.length} of 40 projects`);
+    expect(visible(again.live)).toBe(true);
+    expect(again.clearButton().hidden).toBe(false);
+  });
+
+  it('drops a remembered choice that the data on the page cannot offer', () => {
+    const first = mount(forty);
+    first.statusButtons[4]!.click();
+    first.choose('Security');
+    const other = mount(site([{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }]));
+    expect(other.shown()).toHaveLength(4);
+    expect(visible(other.live)).toBe(false);
+  });
+
+  it('is there from four projects on, and not for fewer', () => {
+    const few = mount(site([{ name: 'A' }, { name: 'B', status: 'beta' }, { name: 'C' }]));
+    expect(few.bar).toBeNull();
+    expect(few.q('input, select')).toBeNull();
+    expect(few.shown()).toHaveLength(3);
+    expect(mount(site([{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }])).bar).not.toBeNull();
+    const real = load(JSON.parse(realRaw));
+    const page = mount(real);
+    expect(page.bar).not.toBeNull();
+    expect(page.shown()).toHaveLength(real.projects.length);
+  });
+});
+
+describe('status counts in the hero and the filters', () => {
+  const jump = (page: ReturnType<typeof mount>, i: number): HTMLButtonElement => page.all<HTMLButtonElement>('.hero button')[i]!;
+  const groupOf = (page: ReturnType<typeof mount>, key: string): HTMLElement => page.q(`section[data-group="${key}"]`)!;
+
+  it('a count whose group is filtered away clears the filters, then goes to the group', () => {
+    const page = mount(forty);
+    page.statusButtons[1]!.click();
+    expect(groupOf(page, 'released').hidden).toBe(true);
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    jump(page, 0).click();
+    expect(page.shown()).toHaveLength(40);
+    expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(Array(5).fill('false'));
+    expect(scroll.mock.contexts[0]).toBe(groupOf(page, 'released'));
+    expect(document.activeElement).toBe(groupOf(page, 'released'));
+  });
+
+  it('a count whose group is only partly shown clears the filters too', () => {
+    const page = mount(forty);
+    page.type('offline');
+    expect(groupOf(page, 'beta').hidden).toBe(false);
+    jump(page, 1).click();
+    expect(page.input.value).toBe('');
+    expect(page.shown()).toHaveLength(40);
+    expect(document.activeElement).toBe(groupOf(page, 'beta'));
+  });
+
+  it('a count whose group is shown in full leaves the filters alone', () => {
+    const page = mount(forty);
+    page.statusButtons[1]!.click();
+    jump(page, 1).click();
+    expect(page.statusButtons[1]!.getAttribute('aria-pressed')).toBe('true');
+    expect(page.shown()).toHaveLength(8);
+    expect(document.activeElement).toBe(groupOf(page, 'beta'));
+  });
+});
+
+describe('filtersBar', () => {
+  it('reports the state once when built and after every change', () => {
+    const onChange = vi.fn();
+    const bar = filtersBar(forty, onChange);
+    expect(onChange.mock.calls).toEqual([[state()]]);
+    const input = bar.querySelector('input')!;
+    input.value = 'Offline';
+    input.dispatchEvent(new Event('input'));
+    expect(onChange).toHaveBeenLastCalledWith(state({ query: 'Offline' }));
+    bar.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')[4]!.click();
+    expect(onChange).toHaveBeenLastCalledWith(state({ query: 'Offline', status: 'sunset_2027' }));
+    clearFilters();
+    expect(onChange).toHaveBeenLastCalledWith(state());
+    expect(onChange).toHaveBeenCalledTimes(4);
+  });
+
+  it('never has an element that is empty of both text and media', () => {
+    const bar = filtersBar(forty, () => {});
+    for (const el of bar.querySelectorAll('div, p, span, label, button, option')) {
+      const filled = el.textContent!.trim() !== '' || el.querySelector('svg, input, select') !== null;
+      expect(filled, el.outerHTML.slice(0, 120)).toBe(true);
+    }
+    expect(bar.textContent).not.toMatch(/\bnull\b|\bundefined\b/);
+  });
+});
