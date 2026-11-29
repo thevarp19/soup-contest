@@ -1,3 +1,4 @@
+import { hasAbout } from '../data/about';
 import type { Site } from '../data/types';
 import { h } from '../dom';
 import { parseHash } from '../router';
@@ -40,8 +41,15 @@ function navButton(label: string, sectionId: string): HTMLElement {
   return h('button', { type: 'button', class: 'nav-link', on: { click: () => goToSection(sectionId) } }, label);
 }
 
-/** Company name as a text wordmark, section controls and the theme switch. */
+/**
+ * Company name as a text wordmark, section controls and the theme switch.
+ * A control exists only when the home view has that section, so none is ever dead.
+ */
 export function siteHeader(site: Site): HTMLElement {
+  const controls: HTMLElement[] = [];
+  if (site.projects.length > 0) controls.push(navButton('Projects', 'projects'));
+  if (hasAbout(site.company)) controls.push(navButton('About', 'about'));
+
   const wordmark = h('a', {
     class: 'wordmark', href: '#/', dir: 'auto',
     on: { click: () => { if (onHome()) window.scrollTo(0, 0); } },
@@ -51,10 +59,7 @@ export function siteHeader(site: Site): HTMLElement {
     h('div', { class: 'container site-header__inner' },
       wordmark,
       h('div', { class: 'site-header__actions' },
-        h('nav', { class: 'site-nav', aria: { label: 'Sections' } },
-          navButton('Projects', 'projects'),
-          navButton('About', 'about'),
-        ),
+        controls.length > 0 && h('nav', { class: 'site-nav', aria: { label: 'Sections' } }, controls),
         themeSwitch(),
       ),
     ),

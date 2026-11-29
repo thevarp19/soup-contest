@@ -7,3 +7,4 @@ frontend-kit/
 test-results
 playwright-report
 .lighthouse
+.playwright-mcp/

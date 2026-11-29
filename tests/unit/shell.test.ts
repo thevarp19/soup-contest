@@ -2,13 +2,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { icon, linkIcon } from '../../src/components/icons';
 import { appShell, bareShell } from '../../src/components/shell';
 import { statusBadge } from '../../src/components/status-badge';
+import { hasAbout } from '../../src/data/about';
 import { normalizeSite } from '../../src/data/normalize';
 import type { Site } from '../../src/data/types';
 
 const LONG_NAME = 'W'.repeat(60);
 
-function site(company: Record<string, unknown>): Site {
-  return normalizeSite({ company, projects: [] }, 'http://localhost/site.json');
+function site(company: Record<string, unknown>, projects: unknown[] = []): Site {
+  return normalizeSite({ company, projects }, 'http://localhost/site.json');
+}
+
+/** A site whose home view has both sections, so the header has both controls. */
+const fullSite = (): Site => site({ name: 'Acme', about: 'We make things.' }, [{ id: 'p1', name: 'P1' }]);
+
+/** Sets the hash and waits for its hashchange, so no stale event leaks into what follows. */
+function setHash(hash: string): Promise<void> {
+  if (window.location.hash === hash) return Promise.resolve();
+  return new Promise((resolve) => {
+    window.addEventListener('hashchange', () => resolve(), { once: true });
+    window.location.hash = hash;
+  });
 }
 
 function mount(s: Site): HTMLElement {
@@ -20,8 +33,11 @@ function mount(s: Site): HTMLElement {
 const navButton = (root: HTMLElement, label: string): HTMLButtonElement =>
   [...root.querySelectorAll<HTMLButtonElement>('.site-nav button')].find((b) => b.textContent === label)!;
 
-beforeEach(() => {
-  window.location.hash = '';
+const navLabels = (root: HTMLElement): (string | null)[] =>
+  [...root.querySelectorAll('.site-nav button')].map((b) => b.textContent);
+
+beforeEach(async () => {
+  await setHash('');
   Element.prototype.scrollIntoView = vi.fn();
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
@@ -44,8 +60,8 @@ describe('appShell', () => {
   });
 
   it('uses buttons, never hash links, for the section controls and the skip control', () => {
-    const root = mount(site({ name: 'Acme' }));
-    expect([...root.querySelectorAll('.site-nav button')].map((b) => b.textContent)).toEqual(['Projects', 'About']);
+    const root = mount(fullSite());
+    expect(navLabels(root)).toEqual(['Projects', 'About']);
     const hrefs = [...root.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(['#/']);
   });
@@ -80,9 +96,31 @@ describe('appShell', () => {
   });
 });
 
+describe('hasAbout', () => {
+  it('is true when the company has about text, an email or links, and false otherwise', () => {
+    expect(hasAbout(site({ name: 'Acme' }).company)).toBe(false);
+    expect(hasAbout(site({ name: 'Acme', about: '  ', contact: {}, links: [] }).company)).toBe(false);
+    expect(hasAbout(site({ name: 'Acme', about: 'We make things.' }).company)).toBe(true);
+    expect(hasAbout(site({ name: 'Acme', contact: { email: 'not an address' } }).company)).toBe(true);
+    expect(hasAbout(site({ name: 'Acme', links: [{ label: 'Code', url: 'https://example.com' }] }).company)).toBe(true);
+  });
+});
+
 describe('section controls', () => {
-  it('on home: scroll to the section and focus it', () => {
+  it('exist only for sections the home view will have', () => {
+    expect(navLabels(mount(fullSite()))).toEqual(['Projects', 'About']);
+    expect(navLabels(mount(site({ name: 'Acme' }, [{ id: 'p1', name: 'P1' }])))).toEqual(['Projects']);
+    expect(navLabels(mount(site({ name: 'Acme', contact: { email: 'hello@acme.example' } })))).toEqual(['About']);
+  });
+
+  it('with neither section there is no navigation element at all', () => {
     const root = mount(site({ name: 'Acme' }));
+    expect(root.querySelector('nav')).toBeNull();
+    expect(root.querySelector('.theme-switch')).not.toBeNull();
+  });
+
+  it('on home: scroll to the section and focus it', () => {
+    const root = mount(fullSite());
     const about = document.createElement('section');
     about.id = 'about';
     root.querySelector('main')!.appendChild(about);
@@ -94,14 +132,14 @@ describe('section controls', () => {
   });
 
   it('on home without the section: do nothing, silently', () => {
-    const root = mount(site({ name: 'Acme' }));
+    const root = mount(fullSite());
     expect(() => navButton(root, 'Projects').click()).not.toThrow();
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
 
   it('on another route: go home first, then scroll after the route has changed', async () => {
-    window.location.hash = '#/projects/p1';
-    const root = mount(site({ name: 'Acme' }));
+    await setHash('#/projects/p1');
+    const root = mount(fullSite());
     // stands in for the router: it renders the home view on hashchange, before the control scrolls
     window.addEventListener('hashchange', () => {
       const projects = document.createElement('section');

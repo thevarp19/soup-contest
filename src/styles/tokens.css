@@ -1,16 +1,26 @@
 /*
  * Design tokens — every visual value used by base, layout and component CSS.
  *
- * Colour   The chrome is neutral paper and ink. The only chromatic colours are
- *          the project statuses, so on any page colour means one thing: how
- *          ready a project is. Nothing here belongs to a particular brand.
+ * Colour   The chrome is neutral paper and ink. Two kinds of colour sit on it:
+ *          the project statuses, which only ever mean "how ready is it", and
+ *          one terracotta accent, which marks what the reader can act on and
+ *          what is put forward (featured). Never use one for the other's job.
  *            --bg            page
  *            --surface       raised panel (cards, buttons)
  *            --fill          quiet fill (chips, code, hover)
  *            --ink           text            --ink-2  secondary text
  *            --ink-3         quiet text (still AA on bg, surface and fill)
  *            --line          hairline        --line-strong  control border (3:1)
- *            --focus         focus ring
+ *            --accent        fills and rules: primary button, link underline,
+ *                            featured card border, focus ring (3:1 or better
+ *                            on bg, surface and fill; not for small text)
+ *            --accent-hover  --accent under the pointer
+ *            --accent-ink    text and icons on --accent / --accent-hover (AA)
+ *            --accent-text   accent-coloured text and icons on bg, surface,
+ *                            fill and --accent-soft (AA): hovered links, the
+ *                            featured marker, pressed controls
+ *            --accent-soft   tint behind a pressed control
+ *            --focus         focus ring (the accent)
  *            --status-<kind>-fg | -bg | -line, <kind> being a StatusKind:
  *              released, beta, in_development, archived, other.
  *              -fg is AA on its own -bg and on --bg, --surface and --fill.
@@ -46,7 +56,12 @@
   --ink-3: #63676e;
   --line: #e1e1dc;
   --line-strong: #83868c;
-  --focus: #1d4ed8;
+  --accent: #c0512d;
+  --accent-hover: #a54220;
+  --accent-ink: #ffffff;
+  --accent-text: #a54220;
+  --accent-soft: #fbece5;
+  --focus: var(--accent);
 
   --status-released-fg: #0a6638;
   --status-released-bg: #e3f4e9;
@@ -120,7 +135,11 @@
     --ink-3: #a0a4ab;
     --line: #2e3136;
     --line-strong: #6f737c;
-    --focus: #8fb0ff;
+    --accent: #e07b4f;
+    --accent-hover: #e88a61;
+    --accent-ink: #131416;
+    --accent-text: #e07b4f;
+    --accent-soft: #33201a;
 
     --status-released-fg: #74dba0;
     --status-released-bg: #12301f;
@@ -149,7 +168,11 @@
   --ink-3: #a0a4ab;
   --line: #2e3136;
   --line-strong: #6f737c;
-  --focus: #8fb0ff;
+  --accent: #e07b4f;
+  --accent-hover: #e88a61;
+  --accent-ink: #131416;
+  --accent-text: #e07b4f;
+  --accent-soft: #33201a;
 
   --status-released-fg: #74dba0;
   --status-released-bg: #12301f;

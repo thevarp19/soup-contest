@@ -76,17 +76,18 @@ p {
   text-wrap: pretty;
 }
 
+/* Links keep the text colour and carry the accent in their underline; hovering colours the text too. */
 a {
   color: inherit;
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.2em;
-  transition: text-decoration-color 0.12s;
+  transition: color 0.12s;
 }
 
 a:hover {
-  text-decoration-color: currentColor;
+  color: var(--accent-text);
 }
 
 img,
@@ -120,6 +121,16 @@ samp,
 pre {
   font-family: var(--font-mono);
   font-size: 0.9em;
+}
+
+/* A long line scrolls inside the block; it never widens the page. */
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+pre code {
+  font-size: inherit;
 }
 
 ::selection {

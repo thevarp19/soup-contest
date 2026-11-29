@@ -114,6 +114,7 @@
 }
 
 .wordmark:hover {
+  color: inherit;
   text-decoration-line: underline;
 }
 
@@ -157,6 +158,12 @@
 .icon-btn:hover {
   background: var(--fill);
   color: var(--ink);
+}
+
+.nav-link:active,
+.icon-btn:active,
+.icon-btn[aria-pressed="true"] {
+  color: var(--accent-text);
 }
 
 /* The switch shows the theme that is on: sun for light, moon for dark. */
@@ -216,13 +223,8 @@
 }
 
 a.link-icon .link-icon__label {
-  text-decoration: underline 1px var(--line-strong);
+  text-decoration: underline 1px var(--accent);
   text-underline-offset: 0.2em;
-  transition: text-decoration-color 0.12s;
-}
-
-a.link-icon:hover .link-icon__label {
-  text-decoration-color: currentColor;
 }
 
 a.link-icon:hover > .icon {
@@ -257,22 +259,30 @@ a.link-icon:hover > .icon {
 .btn:hover {
   border-color: var(--ink);
   background: var(--fill);
+  color: var(--ink);
 }
 
-.btn--primary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
+.btn--primary,
+.btn--primary:hover {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .btn--primary:hover {
-  border-color: var(--ink-2);
-  background: var(--ink-2);
+  background: var(--accent-hover);
 }
 
 .btn--quiet {
   border-color: transparent;
   background: none;
+}
+
+/* A toggle that is on (aria-pressed="true"). */
+.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 /* ---------- Badges and status ---------- */
@@ -302,6 +312,13 @@ a.link-icon:hover > .icon {
   border-color: var(--status-line);
   background: var(--status-bg);
   color: var(--status-fg);
+}
+
+/* The featured marker: accent-coloured icon and word with no pill, so it never reads as a status. */
+.badge--accent {
+  padding-inline: 0;
+  background: none;
+  color: var(--accent-text);
 }
 
 /* A status badge followed by its free-text note. */
@@ -374,11 +391,11 @@ a.link-icon:hover > .icon {
   padding-block-start: var(--space-2);
 }
 
-/* Featured: lifted off the page, roomier, with a display-size title. */
+/* Featured: an accent border, lifted off the page, roomier, with a display-size title. */
 .card--featured {
   gap: var(--space-4);
   padding: clamp(var(--space-5), 0.9rem + 2.6vw, var(--space-6));
-  border-color: var(--line-strong);
+  border-color: var(--accent);
   box-shadow: var(--shadow-1);
 }
 
