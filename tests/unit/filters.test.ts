@@ -38,8 +38,11 @@ function mount(s: Site) {
     select: q<HTMLSelectElement>('.filters select'),
     statusButtons: all<HTMLButtonElement>('.filters button[aria-pressed]'),
     live: q('.filters [aria-live="polite"]')!,
-    clearButton: (): HTMLButtonElement =>
-      all<HTMLButtonElement>('.filters button').find((b) => b.textContent === 'Clear filters')!,
+    /** The words in the live region: the count of what is shown, or nothing while no filter is on. */
+    said: (): string => q('.filters [aria-live="polite"] .filters__count')?.textContent ?? '',
+    /** The way back to all projects. It is on the page only while something is filtered. */
+    clearButton: (): HTMLButtonElement | undefined =>
+      all<HTMLButtonElement>('.filters button').find((b) => b.textContent === 'Clear filters'),
     shown: (): Project[] => s.projects.filter((p) => !cardOf(p).hidden),
     shownGroups: (): (string | undefined)[] =>
       all('section[data-group]').filter((el) => !el.hidden).map((el) => el.dataset.group),
@@ -54,8 +57,6 @@ function mount(s: Site) {
   };
 }
 
-/** A live region says something only while it holds words; idle, it is empty. */
-const visible = (el: HTMLElement): boolean => !el.hidden && el.textContent !== '';
 
 // jsdom has no scrollIntoView; every test gets a stub and the prototype is put back afterwards.
 const scrollIntoView = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
@@ -119,8 +120,8 @@ describe('the bar on the home page', () => {
     expect(page.shown()).toHaveLength(40);
     for (const p of forty.projects) expect(page.node.textContent).toContain(p.name);
     expect(page.input.value).toBe('');
-    expect(visible(page.live)).toBe(false);
-    expect(page.clearButton().hidden).toBe(true);
+    expect(page.said()).toBe('');
+    expect(page.clearButton()).toBeUndefined();
     expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(Array(5).fill('false'));
   });
 
@@ -131,7 +132,7 @@ describe('the bar on the home page', () => {
     expect(page.bar!.getAttribute('aria-label')).toBe('Find a project');
     const label = page.q<HTMLLabelElement>(`label[for="${page.input.id}"]`)!;
     expect(label.textContent).toBe('Search');
-    expect(visible(label)).toBe(true);
+    expect(label.hidden).toBe(false);
   });
 
   it('keeps the count line next to the fields, ahead of the status toggles', () => {
@@ -139,8 +140,11 @@ describe('the bar on the home page', () => {
     const after = (a: Node, b: Node): boolean => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
     expect(after(page.input, page.live)).toBe(true);
     expect(after(page.select!, page.live)).toBe(true);
-    expect(after(page.live, page.clearButton())).toBe(true);
-    expect(after(page.clearButton(), page.statusButtons[0]!)).toBe(true);
+    expect(after(page.live, page.statusButtons[0]!)).toBe(true);
+    // The count and the way back are both in that line, in this order, while a filter is on.
+    page.type('acme');
+    expect([...page.live.children].map((el) => el.textContent)).toEqual([page.said(), 'Clear filters']);
+    expect(page.clearButton()!.parentElement).toBe(page.live);
   });
 
   it('a query of nothing but spaces filters nothing and shows no count', () => {
@@ -148,8 +152,8 @@ describe('the bar on the home page', () => {
     page.type('  \t  ');
     expect(page.shown()).toHaveLength(40);
     expect(page.shownGroups()).toHaveLength(5);
-    expect(visible(page.live)).toBe(false);
-    expect(page.clearButton().hidden).toBe(true);
+    expect(page.said()).toBe('');
+    expect(page.clearButton()).toBeUndefined();
   });
 
   it('typing hides the cards that do not match and the groups left empty', () => {
@@ -158,15 +162,15 @@ describe('the bar on the home page', () => {
     expect(page.shown().map((p) => p.id)).toEqual(['p-13']);
     expect(page.shownGroups()).toEqual(['archived']);
     expect(page.all('article[data-project-key]')).toHaveLength(40);
-    expect(page.live.textContent).toBe('Showing 1 of 40 projects');
-    expect(visible(page.live)).toBe(true);
-    expect(page.clearButton().hidden).toBe(false);
+    expect(page.said()).toBe('Showing 1 of 40 projects');
+    expect(page.said()).not.toBe('');
+    expect(page.clearButton()).toBeDefined();
 
     page.type('offline project');
     const expected = forty.projects.filter((p) => p.tagline === 'Works offline');
     expect(expected).toHaveLength(20);
     expect(page.shown()).toEqual(expected);
-    expect(page.live.textContent).toBe('Showing 20 of 40 projects');
+    expect(page.said()).toBe('Showing 20 of 40 projects');
   });
 
   it('a group shown in part counts what is shown, and its full count again once the filter is gone', () => {
@@ -179,7 +183,7 @@ describe('the bar on the home page', () => {
     page.statusButtons[1]!.click();
     page.type('');
     expect(notes()).toEqual(['8 projects']);
-    page.clearButton().click();
+    page.clearButton()!.click();
     expect(notes()).toEqual(Array(5).fill('8 projects'));
   });
 
@@ -188,15 +192,15 @@ describe('the bar on the home page', () => {
     page.type('zzzz');
     expect(page.shown()).toEqual([]);
     expect(page.shownGroups()).toEqual([]);
-    expect(page.live.textContent).toBe('No projects match.');
-    expect(visible(page.live)).toBe(true);
+    expect(page.said()).toBe('No projects match.');
+    expect(page.said()).not.toBe('');
 
-    page.clearButton().click();
+    page.clearButton()!.click();
     expect(page.shown()).toHaveLength(40);
     expect(page.shownGroups()).toEqual(forty.groups.map((g) => g.key));
     expect(page.input.value).toBe('');
-    expect(visible(page.live)).toBe(false);
-    expect(page.clearButton().hidden).toBe(true);
+    expect(page.said()).toBe('');
+    expect(page.clearButton()).toBeUndefined();
     expect(document.activeElement).toBe(page.input);
   });
 
@@ -212,6 +216,36 @@ describe('the bar on the home page', () => {
     expect(page.input.value).toBe('');
     expect(page.shown()).toHaveLength(40);
     expect(escape().defaultPrevented).toBe(false);
+  });
+
+  it('keeps the live region on the page and holds nothing in it while nothing is filtered', () => {
+    const page = mount(forty);
+    const region = page.live;
+    expect(region.className).toBe('filters__result');
+    expect(region.hidden).toBe(false);
+    expect(region.childNodes).toHaveLength(0);
+
+    page.statusButtons[1]!.click();
+    expect(page.live).toBe(region);
+    expect(region.textContent).toBe('Showing 8 of 40 projectsClear filters');
+
+    // A second change rewrites the words in place: the line is not built again.
+    const words = region.firstElementChild;
+    page.type('acme');
+    expect(region.firstElementChild).toBe(words);
+    expect(region.children).toHaveLength(2);
+
+    page.clearButton()!.click();
+    expect(region.childNodes).toHaveLength(0);
+    expect(region.isConnected).toBe(true);
+  });
+
+  it('says nothing when it is built, even with a remembered filter: the words are there before the region is on the page', () => {
+    const first = mount(forty);
+    first.statusButtons[1]!.click();
+    const bar = filtersBar(forty, () => {});
+    expect(bar.isConnected).toBe(false);
+    expect(bar.querySelector('[aria-live] .filters__count')!.textContent).toBe('Showing 8 of 40 projects');
   });
 
   it('has one status toggle per group, with its label and count', () => {
@@ -254,7 +288,7 @@ describe('the bar on the home page', () => {
     const group = page.q('.filters [role="group"]')!;
     const label = document.getElementById(group.getAttribute('aria-labelledby')!)!;
     expect(label.textContent).toBe('Status');
-    expect(visible(label)).toBe(true);
+    expect(label.hidden).toBe(false);
     expect(group.contains(page.statusButtons[4]!)).toBe(true);
   });
 
@@ -265,7 +299,7 @@ describe('the bar on the home page', () => {
     expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false', 'false', 'false']);
     expect(page.shown()).toEqual(forty.projects.filter((p) => p.status.key === 'beta'));
     expect(page.shownGroups()).toEqual(['beta']);
-    expect(page.live.textContent).toBe('Showing 8 of 40 projects');
+    expect(page.said()).toBe('Showing 8 of 40 projects');
 
     unknown!.click();
     expect(page.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'false', 'true']);
@@ -287,7 +321,7 @@ describe('the bar on the home page', () => {
 
     page.choose('Security');
     expect(page.shown()).toEqual(forty.projects.filter((p) => p.category === 'Security'));
-    expect(page.live.textContent).toBe('Showing 10 of 40 projects');
+    expect(page.said()).toBe('Showing 10 of 40 projects');
 
     page.statusButtons[1]!.click();
     page.type('offline');
@@ -335,9 +369,9 @@ describe('the bar on the home page', () => {
     expect(again.select!.value).toBe('Research');
     expect(again.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false']);
     expect(again.shown()).toEqual(expected);
-    expect(again.live.textContent).toBe(`Showing ${expected.length} of 40 projects`);
-    expect(visible(again.live)).toBe(true);
-    expect(again.clearButton().hidden).toBe(false);
+    expect(again.said()).toBe(`Showing ${expected.length} of 40 projects`);
+    expect(again.said()).not.toBe('');
+    expect(again.clearButton()).toBeDefined();
   });
 
   it('drops a remembered choice that the data on the page cannot offer', () => {
@@ -346,7 +380,7 @@ describe('the bar on the home page', () => {
     first.choose('Security');
     const other = mount(site([{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }]));
     expect(other.shown()).toHaveLength(4);
-    expect(visible(other.live)).toBe(false);
+    expect(other.said()).toBe('');
   });
 
   it('drops a remembered category when the page offers other categories, and a remembered status likewise', () => {
@@ -360,8 +394,8 @@ describe('the bar on the home page', () => {
     expect(other.select!.value).toBe('');
     expect(other.statusButtons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false']);
     expect(other.shown()).toHaveLength(4);
-    expect(visible(other.live)).toBe(false);
-    expect(other.clearButton().hidden).toBe(true);
+    expect(other.said()).toBe('');
+    expect(other.clearButton()).toBeUndefined();
   });
 
   it('is there from four projects on, and not for fewer', () => {

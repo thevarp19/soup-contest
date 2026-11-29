@@ -1,5 +1,5 @@
 import type { Project, Site, StatusGroup } from '../data/types';
-import { h } from '../dom';
+import { clear, h } from '../dom';
 import { icon } from './icons';
 
 /** What the reader is looking for. `status` is a Status.key, `category` a category as written in the data. */
@@ -114,12 +114,19 @@ export function filtersBar(site: Site, onChange: (state: FilterState) => void): 
   const toggles = groups.map((group): [string, HTMLButtonElement] =>
     [group.key, statusToggle(group, () => set({ status: session.status === group.key ? null : group.key }))]);
 
-  // Always on the page so that screen readers hear it change; it has words only while something is filtered.
-  const count = h('p', { class: 'filters__count', aria: { live: 'polite' } });
-  const clear = h('button', {
+  const count = h('p', { class: 'filters__count' });
+  const back = h('button', {
     type: 'button', class: 'filters__clear',
     on: { click: () => { set(NONE); input.focus(); } },
   }, 'Clear filters');
+
+  /*
+   * The line under the fields, ahead of the toggles, in view while the reader types: how many projects
+   * are shown, and the way back to all of them. It is a live region, so it is always on the page and
+   * screen readers hear what is put into it. While nothing is filtered it holds nothing at all,
+   * and an element that holds nothing takes no room (components.css).
+   */
+  const result = h('div', { class: 'filters__result', aria: { live: 'polite' } });
 
   function render(): void {
     const active = isActive(session);
@@ -127,23 +134,22 @@ export function filtersBar(site: Site, onChange: (state: FilterState) => void): 
     if (input.value !== session.query) input.value = session.query;
     if (select) select.value = session.category ?? '';
     for (const [key, toggle] of toggles) toggle.setAttribute('aria-pressed', String(session.status === key));
-    const words = shown === 0 ? 'No projects match.' : `Showing ${shown} of ${total} projects`;
-    count.textContent = active ? words : '';
+    count.textContent = shown === 0 ? 'No projects match.' : `Showing ${shown} of ${total} projects`;
     count.toggleAttribute('data-empty', shown === 0);
-    clear.hidden = !active;
+    if (!active) clear(result);
+    else if (count.parentNode !== result) result.append(count, back);
   }
 
   sync = () => set({});
   sync();
 
-  // The count line stands with the fields, ahead of the toggles, so it is in view while the reader types.
   return h('div', { class: 'filters', role: 'search', aria: { label: 'Find a project' } },
     h('div', { class: 'filters__main' },
       h('div', { class: 'filters__field filters__field--search' },
         h('label', { class: 'label', attrs: { for: input.id } }, 'Search'), input),
       select && h('div', { class: 'filters__field' },
         h('label', { class: 'label', attrs: { for: select.id } }, 'Category'), select),
-      h('div', { class: 'filters__result' }, count, clear),
+      result,
     ),
     toggles.length > 0 && h('div', { class: 'filters__statuses', role: 'group', aria: { labelledby: 'project-status-label' } },
       h('span', { id: 'project-status-label', class: 'label' }, 'Status'),

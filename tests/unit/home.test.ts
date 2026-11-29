@@ -52,7 +52,11 @@ describe.each([['real', real], ['stress', stress]])('homeView with the %s data',
 
   it('has no element that is empty of both text and media, but for a live region while it is idle', () => {
     for (const el of node.querySelectorAll('section, article, ul, li, p, dl, div, span, a, button, h2, h3')) {
-      if (el.matches('[aria-live]')) continue;
+      // A live region is the one element that may be empty, and only while it has nothing to say.
+      if (el.matches('[aria-live]')) {
+        expect(el.textContent).toBe('');
+        continue;
+      }
       const filled = el.textContent!.trim() !== '' || el.querySelector('img, svg') !== null;
       expect(filled, el.outerHTML.slice(0, 120)).toBe(true);
     }

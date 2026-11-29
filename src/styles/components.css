@@ -797,8 +797,8 @@ a.link-icon:hover > .icon {
 /*
  * A strip of quiet controls on top of the first rule of the list: each a label and its control,
  * like "Category" and its select. It has no rule or heading of its own and costs one line of
- * controls where they fit. Under the fields a line is kept free for the count of what is shown,
- * so nothing moves when a filter is switched on. Everything wraps; nothing can widen the page.
+ * controls where they fit. While a filter is on, a line under the fields says how many projects
+ * are shown; with no filter that line is not there at all. Everything wraps; nothing can widen the page.
  */
 .filters {
   display: flex;
@@ -877,7 +877,7 @@ a.link-icon:hover > .icon {
 
 /*
  * The line under the fields: how many projects are shown, and the way back to all of them.
- * Its height is kept while it is empty. --line-height is one line of its text.
+ * --line-height is one line of its text.
  */
 .filters__result {
   --line-height: 1.3125rem;
@@ -885,9 +885,17 @@ a.link-icon:hover > .icon {
   flex: 0 0 100%;
   flex-wrap: wrap;
   column-gap: var(--space-4);
-  min-block-size: var(--line-height);
   font-size: var(--text-sm);
   line-height: var(--line-height);
+}
+
+/*
+ * With no filter on the line holds nothing, and an empty line would be an empty box. It is taken
+ * out of the layout: no size, no gap. It is still in the page (not display: none), because it is
+ * the live region that announces the first count when a filter is switched on.
+ */
+.filters__result:empty {
+  position: absolute;
 }
 
 .filters__count {
