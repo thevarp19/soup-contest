@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc --noEmit -p tests && vite build",
     "test": "vitest run",
     "check": "npm run build && playwright test",
     "zip": "node scripts/zip.mjs"
