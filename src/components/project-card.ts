@@ -1,8 +1,7 @@
 import type { Project } from '../data/types';
 import { h, text } from '../dom';
 import { projectHref } from '../router';
-import { icon } from './icons';
-import { statusBadge } from './status-badge';
+import { featuredMarker, statusBadge } from './status-badge';
 
 /**
  * One project on the home page, in the order a reader asks about it:
@@ -17,7 +16,7 @@ export function projectCard(project: Project): HTMLElement {
   const title = h('h3', { class: 'card__title', dir: 'auto' }, href !== undefined ? h('a', { href }, name) : name);
   const head = h('div', { class: 'card__head' },
     featured
-      ? h('div', { class: 'card__top' }, title, h('span', { class: 'badge badge--accent' }, icon('star'), 'Featured'))
+      ? h('div', { class: 'card__top' }, title, featuredMarker())
       : title,
     statusBadge(project.status),
     tagline !== undefined && text('p', 'card__tagline', tagline),

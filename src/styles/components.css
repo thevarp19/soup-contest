@@ -238,8 +238,54 @@ a.link-icon:hover > .icon {
   max-width: 100%;
 }
 
+/*
+ * --detailed: a directory, one link per ruled line. Each line reads label, kind, address;
+ * from 40rem the three stand in columns, below that the address goes under the label.
+ */
 .link-list--detailed {
   flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.link-list--detailed > li + li {
+  border-block-start: 1px solid var(--line);
+}
+
+.link-list--detailed .link-icon {
+  display: flex;
+  padding-block: var(--space-3);
+}
+
+.link-list--detailed .link-icon__text {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 var(--space-4);
+}
+
+.link-list--detailed .link-icon__label {
+  justify-self: start;
+  font-weight: 600;
+}
+
+.link-list--detailed .link-icon__kind,
+.link-list--detailed .link-icon__address {
+  font-size: var(--text-sm);
+}
+
+.link-list--detailed .link-icon__address {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 40rem) {
+  .link-list--detailed .link-icon__text {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 6.5rem) minmax(0, 1fr);
+  }
+
+  .link-list--detailed .link-icon__address {
+    grid-column: auto;
+  }
 }
 
 .btn {
@@ -774,4 +820,366 @@ a.link-icon:hover > .icon {
   line-height: 1.6;
   overflow-wrap: normal;
   white-space: pre;
+}
+
+/* The install command: a prompt sign, the command, and the Copy button with its status beside it. */
+.install {
+  max-width: var(--measure);
+}
+
+.install > pre::before {
+  content: "$ ";
+  color: var(--ink-3);
+}
+
+.install__action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+.install__status {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 550;
+}
+
+.install__status:not(:empty) {
+  margin-inline-end: var(--space-3);
+}
+
+/* ---------- Highlights ---------- */
+
+/*
+ * <ul class="highlights"> of figures: a value in the display face over the words that say what
+ * it counts, each under an ink rule. data-scale (l, m, s) follows the longest value;
+ * data-count lets four figures sit two by two, then four in a row.
+ */
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-5);
+}
+
+.highlights[data-scale="s"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.highlights__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--ink);
+}
+
+.highlights__value {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.highlights[data-scale="m"] .highlights__value {
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+}
+
+.highlights[data-scale="s"] .highlights__value {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.highlights__label {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+@media (min-width: 48rem) {
+  .highlights,
+  .highlights[data-scale="s"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  .highlights[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .highlights__label {
+    font-size: var(--text-md);
+  }
+}
+
+@media (min-width: 64rem) {
+  .highlights[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Features ---------- */
+
+/* <ul class="features"> of a title (h3) and a sentence; two columns from 40rem. */
+.features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-7);
+}
+
+.features__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.features__title {
+  font-size: var(--text-md);
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+.features__text {
+  color: var(--ink-2);
+}
+
+@media (min-width: 40rem) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Project page ---------- */
+
+.project {
+  padding-block-start: var(--space-3);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  text-decoration-line: none;
+}
+
+.back-link:hover {
+  text-decoration-line: underline;
+}
+
+/*
+ * The head answers three questions in order: what is it (name), can I use it today (status),
+ * what does it do (tagline, summary). A picture, when there is one, stands beside it from 64rem.
+ */
+.project__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding-block: clamp(var(--space-3), 0.33rem + 1.85vw, var(--space-6)) var(--space-7);
+}
+
+.project__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* data-scale (l, m, s) is chosen from the length of the name and of its longest word. */
+.project__name {
+  font-size: var(--text-4xl);
+  font-weight: 640;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.project__name[data-scale="m"] {
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+}
+
+.project__name[data-scale="s"] {
+  font-size: var(--text-2xl);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+
+/* Status, its note and the featured marker, one step larger than on a card. */
+.project__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  max-width: 100%;
+  margin-block-start: var(--space-2);
+}
+
+.project__status .badge {
+  font-size: var(--text-sm);
+}
+
+.project__status .status__note {
+  font-size: var(--text-md);
+}
+
+/* The project's own statement, in the voice of the page. */
+.project__tagline {
+  max-width: 60rem;
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 460;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.project__tagline[data-scale="s"] {
+  font-size: var(--text-xl);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.project__intro > .lead {
+  font-size: clamp(var(--text-md), 0.897rem + 0.735vw, var(--text-lg));
+}
+
+.project__image-text {
+  color: var(--ink-2);
+}
+
+/*
+ * The picture sits on a mat of a fixed shape, whatever its own proportions, so nothing moves
+ * when it arrives. It is scaled down to fit and never enlarged.
+ */
+.project__figure {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.project__figure > img {
+  position: absolute;
+  inset: var(--space-4);
+  inline-size: calc(100% - 2 * var(--space-4));
+  block-size: calc(100% - 2 * var(--space-4));
+  max-width: none;
+  object-fit: scale-down;
+}
+
+@media (min-width: 64rem) {
+  .project__head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    align-items: start;
+    column-gap: var(--space-7);
+  }
+
+  .project__intro:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .project__figure {
+    max-inline-size: none;
+  }
+}
+
+.project > .highlights {
+  padding-block-end: var(--space-7);
+}
+
+/*
+ * Below the head the page is a list of ruled rows, as on the home page. From 64rem each row
+ * is split (layout.css): its heading is a rail that stays in view while a long row scrolls.
+ */
+.detail {
+  padding-block: var(--space-7);
+  border-block-start: 1px solid var(--line);
+}
+
+.detail:last-child {
+  padding-block-end: 0;
+}
+
+@media (min-width: 64rem) {
+  .detail > .section__head {
+    position: sticky;
+    inset-block-start: var(--space-5);
+  }
+
+  .detail h2 {
+    font-size: var(--text-xl);
+    line-height: 1.22;
+  }
+
+  .detail .section__note {
+    margin-block-start: var(--space-2);
+  }
+}
+
+/* The first line of a row's content starts level with its heading. */
+.detail .link-list--detailed {
+  margin-block: calc(-1 * var(--space-3));
+}
+
+.detail .dl {
+  border-block-start: 0;
+}
+
+.detail .dl__row:first-child {
+  padding-block-start: 0;
+}
+
+.detail .dl__row:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+/* Other projects, each by name with its status and its own statement. */
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.related__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.related__name {
+  font-weight: 600;
+}
+
+/* A link here is a full-height target; the list is pulled up so its first line stays level with its label. */
+a.related__name {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height);
+}
+
+.related:has(> :first-child > a.related__name) {
+  margin-block-start: calc((1.55em - var(--control-height)) / 2);
+}
+
+.related__tagline {
+  flex-basis: 100%;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
 }

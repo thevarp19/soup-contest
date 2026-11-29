@@ -13,3 +13,8 @@ export function statusBadge(status: Status): HTMLElement {
     status.note !== undefined && text('span', 'status__note', status.note),
   );
 }
+
+/** The mark of a project the company puts forward: the same on its card and on its page. */
+export function featuredMarker(): HTMLElement {
+  return h('span', { class: 'badge badge--accent' }, icon('star'), 'Featured');
+}

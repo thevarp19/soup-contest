@@ -1,0 +1,423 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { features } from '../../src/components/features';
+import { highlights } from '../../src/components/highlights';
+import { installBlock } from '../../src/components/install';
+import { normalizeSite } from '../../src/data/normalize';
+import type { Project, Site } from '../../src/data/types';
+import { projectHref } from '../../src/router';
+import { projectView } from '../../src/views/project';
+import realRaw from '../../public/site.json?raw';
+import stressRaw from '../fixtures/site.stress.json?raw';
+
+type Raw = Record<string, unknown>;
+
+const BASE = 'http://127.0.0.1:8000/site.json';
+const load = (raw: unknown): Site => normalizeSite(raw, BASE);
+/** A site with one project (plus any others), and that project's page. */
+const page = (project: Raw, others: Raw[] = []): HTMLElement => {
+  const s = load({ company: { name: 'Co' }, projects: [project, ...others] });
+  return projectView(s, s.projects[0]!).node;
+};
+
+const realData = JSON.parse(realRaw) as { projects: Raw[] };
+const stressData = JSON.parse(stressRaw) as { projects: Raw[] };
+const real = load(realData);
+const stress = load(stressData);
+
+const byId = (s: Site, id: string): Project => {
+  const p = s.projects.find((x) => x.id === id);
+  if (!p) throw new Error(`missing ${id}`);
+  return p;
+};
+const viewOf = (s: Site, id: string): HTMLElement => projectView(s, byId(s, id)).node;
+const texts = (root: ParentNode, selector: string): (string | null)[] =>
+  [...root.querySelectorAll(selector)].map((el) => el.textContent);
+const headings = (root: ParentNode): (string | null)[] => texts(root, 'h2');
+
+/** What a value of the raw file looks like on the page: trimmed text, or nothing when it is absent. */
+const shown = (v: unknown): string[] => {
+  if (typeof v === 'number' || typeof v === 'boolean') return [String(v)];
+  return typeof v === 'string' && v.trim() !== '' ? [v.trim()] : [];
+};
+const items = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter((x): x is Raw => !!x && typeof x === 'object') : []);
+
+/** Every value the raw project holds that the page has to show, each as the text it must contain. */
+function expectedTexts(raw: Raw): string[] {
+  const out: string[] = [];
+  for (const k of ['name', 'tagline', 'summary', 'audience', 'status_note', 'category', 'license', 'install', 'updated', 'id']) {
+    out.push(...shown(raw[k]));
+  }
+  for (const tag of Array.isArray(raw.tags) ? raw.tags : []) out.push(...shown(tag));
+  for (const p of shown(raw.description).flatMap((d) => d.split(/\n\s*\n/))) out.push(...shown(p));
+  for (const l of items(raw.links)) out.push(...shown(l.label), ...shown(l.url));
+  for (const x of items(raw.highlights)) out.push(...shown(x.value), ...shown(x.label));
+  for (const f of items(raw.features)) out.push(...shown(f.title), ...shown(f.text));
+  return out;
+}
+
+const cases = [['real', real, realData.projects], ['stress', stress, stressData.projects]] as const;
+
+describe.each(cases)('projectView for every project of the %s data', (_name, s, rawProjects) => {
+  const views = s.projects.map((p) => projectView(s, p));
+
+  it('shows every value the data holds for the project, word for word', () => {
+    rawProjects.forEach((raw, i) => {
+      const pageText = views[i]!.node.textContent!;
+      const wanted = expectedTexts(raw);
+      expect(wanted.length).toBeGreaterThan(0);
+      for (const value of wanted) expect(pageText, `${String(raw.id)}: ${value.slice(0, 60)}`).toContain(value);
+    });
+  });
+
+  it('has one h1, the project name, ready to take focus, and a title naming project and company', () => {
+    s.projects.forEach((p, i) => {
+      const { node, title } = views[i]!;
+      const h1 = node.querySelectorAll('h1');
+      expect(h1).toHaveLength(1);
+      expect(h1[0]!.textContent).toBe(p.name);
+      expect(h1[0]!.tabIndex).toBe(-1);
+      expect(title).toBe(`${p.name} — ${s.company.name}`);
+    });
+  });
+
+  it('starts with a way back to all projects', () => {
+    for (const { node } of views) {
+      const back = node.querySelector('a')!;
+      expect(back.textContent).toBe('All projects');
+      expect(back.getAttribute('href')).toBe('#/');
+    }
+  });
+
+  it('never prints null or undefined', () => {
+    for (const { node } of views) expect(node.textContent).not.toMatch(/\bnull\b|\bundefined\b/);
+  });
+
+  it('has no empty element (the copy status, which fills on use, aside)', () => {
+    for (const { node } of views) {
+      for (const el of node.querySelectorAll('section, article, header, figure, ul, li, p, dl, dt, dd, div, span, a, button, h2, h3, pre, code, time')) {
+        if (el.matches('[aria-live]')) continue;
+        const filled = el.textContent!.trim() !== '' || el.querySelector('img, svg') !== null;
+        expect(filled, el.outerHTML.slice(0, 120)).toBe(true);
+      }
+    }
+  });
+
+  it('only links to its own pages and to http, https and mailto addresses', () => {
+    for (const { node } of views) {
+      for (const a of node.querySelectorAll('a')) expect(a.getAttribute('href')).toMatch(/^(#\/|https?:|mailto:)/);
+    }
+  });
+
+  it('names every section by its heading, and uses each heading once', () => {
+    for (const { node } of views) {
+      const sections = [...node.querySelectorAll('section')];
+      for (const section of sections) {
+        expect(section.querySelector('h2')!.id).toBe(section.getAttribute('aria-labelledby'));
+      }
+      expect(new Set(headings(node)).size).toBe(sections.length);
+    }
+  });
+});
+
+describe('projectView: order and sections', () => {
+  it('a full project reads top to bottom in the order of the brief', () => {
+    const p = byId(real, 'soup-cli');
+    const node = viewOf(real, 'soup-cli');
+    const order = [
+      'All projects', p.name, 'Available now', p.status.note!, 'Featured', p.tagline!, p.summary!,
+      p.highlights[0]!.value!, p.highlights[0]!.label!, 'Install', p.install!, 'Copy', 'Links', p.links[0]!.label,
+      'About this project', p.description[0]!, 'Who it is for', p.audience!, 'What it does', p.features[0]!.title!,
+      'Details', 'Category', p.category!, 'Tags', p.tags[0]!, 'License', p.license!, 'Last updated', p.updated!,
+      'Project ID', 'Related projects', 'Includes', 'Layer streaming',
+    ];
+    let from = 0;
+    for (const part of order) {
+      const at = node.textContent!.indexOf(part, from);
+      expect(at, part).toBeGreaterThanOrEqual(0);
+      from = at + part.length;
+    }
+    expect(headings(node)).toEqual(
+      ['Install', 'Links', 'About this project', 'Who it is for', 'What it does', 'Details', 'Related projects']);
+  });
+
+  it('a section without data is not created', () => {
+    const bare = viewOf(stress, 'acme-bare');
+    expect(headings(bare)).toEqual(['Details']);
+    expect(bare.textContent).toBe('All projectsBareAvailable nowDetailsProject IDacme-bare');
+    expect(bare.querySelector('figure, img, pre, button, ul, .lead, time')).toBeNull();
+
+    expect(headings(viewOf(stress, 'acme-nulls'))).toEqual(['Details']);
+    expect(headings(viewOf(real, 'soup-zero'))).toEqual(
+      ['Links', 'About this project', 'Who it is for', 'What it does', 'Details']);
+  });
+
+  it('puts the summary in the lead and each description paragraph in its own paragraph', () => {
+    const p = byId(stress, 'acme-long');
+    const node = viewOf(stress, 'acme-long');
+    expect(node.querySelector('.lead')!.textContent).toBe(p.summary);
+    expect(p.description.length).toBeGreaterThan(1);
+    expect(texts(node, '.prose p').slice(0, p.description.length)).toEqual(p.description);
+  });
+
+  it('lets the browser choose the direction of data text', () => {
+    const node = viewOf(stress, 'acme-i18n');
+    for (const selector of ['h1', '.project__tagline', '.lead']) {
+      expect(node.querySelector(selector)!.getAttribute('dir')).toBe('auto');
+    }
+  });
+
+  it('sets a short name large and a long one smaller', () => {
+    const scale = (name: string): string | undefined => page({ id: 'a', name }).querySelector('h1')!.dataset.scale;
+    expect(scale('Soup CLI')).toBe('l');
+    expect(scale('Infrastructure')).toBe('m');
+    expect(scale('Internationalisation')).toBe('s');
+    expect(scale('A name of about forty characters in all')).toBe('m');
+    expect(scale(byId(stress, 'acme-long').name)).toBe('s');
+    expect(scale('W'.repeat(60))).toBe('s');
+  });
+});
+
+describe('projectView: status and featured', () => {
+  it('shows the status badge, its note and the featured marker used on cards', () => {
+    const node = viewOf(real, 'soup-cli');
+    expect(node.querySelector('.badge[data-status="released"]')!.textContent).toBe('Available now');
+    expect(node.querySelector('.status__note')!.textContent).toBe('Version 0.78.0');
+    expect(node.querySelector('.badge--accent')!.textContent).toBe('Featured');
+    expect(viewOf(real, 'soup-wall').textContent).not.toContain('Featured');
+  });
+
+  it('shows an unknown status as given', () => {
+    const node = viewOf(stress, 'acme-status');
+    expect(node.querySelector('.badge[data-status="other"]')!.textContent).toBe('sunset_2027');
+  });
+});
+
+describe('projectView: markup in data', () => {
+  it('stays literal text', () => {
+    const node = viewOf(stress, 'acme-html');
+    expect(node.querySelectorAll('a[href^="javascript"]')).toHaveLength(0);
+    expect(node.querySelector('script, img, b, i')).toBeNull();
+    expect(node.querySelector('h1')!.textContent).toBe('<b>Not bold</b> & <i>not italic</i>');
+    expect(node.textContent).toContain('<img src=x onerror="document.title=\'XSS\'">');
+    expect(node.textContent).toContain('<script>document.title=\'XSS\'</script>');
+  });
+
+  it('shows a link that is not safe to follow as its label, kind and address, without an anchor', () => {
+    const links = viewOf(stress, 'acme-html').querySelector('.link-list')!;
+    expect(links.querySelector('a')).toBeNull();
+    expect(texts(links, 'li')).toEqual(['javascript link Website javascript:document.title=\'XSS\'']);
+  });
+});
+
+describe('projectView: links', () => {
+  it('shows each link with its kind word and written-out address', () => {
+    const p = byId(real, 'soup-cli');
+    const list = viewOf(real, 'soup-cli').querySelector('.link-list')!;
+    expect(texts(list, 'li')).toEqual(p.links.map((l) => `${l.label} ${l.kindLabel} ${l.address}`));
+    expect(texts(list, 'li')[0]).toBe('Get started Website https://trysoup.dev/docs/getting-started');
+    for (const a of list.querySelectorAll('a')) expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(list.querySelectorAll('a')).toHaveLength(p.links.length);
+  });
+});
+
+describe('projectView: image', () => {
+  const imageOf = (image: string): HTMLElement => page({ id: 'a', name: 'Alpha', image });
+
+  it('a file of the site is an image in a figure, loaded lazily and named after the project', () => {
+    const node = imageOf('images/a.png');
+    const img = node.querySelector('figure > img')!;
+    expect(img.getAttribute('src')).toBe('http://127.0.0.1:8000/images/a.png');
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(img.getAttribute('decoding')).toBe('async');
+    expect(img.getAttribute('alt')).toBe('Project image: Alpha');
+  });
+
+  it('the figure removes itself when the image fails to load', () => {
+    const node = imageOf('images/missing.png');
+    node.querySelector('img')!.dispatchEvent(new Event('error'));
+    expect(node.querySelector('figure, img')).toBeNull();
+    expect(node.textContent).toBe('All projectsAlphaStatus unknownDetailsProject IDa');
+  });
+
+  it('an image on another site is never loaded: it is a link to open', () => {
+    const node = imageOf('https://cdn.example.com/shot.png');
+    expect(node.querySelector('img, figure')).toBeNull();
+    const a = node.querySelector('a[href="https://cdn.example.com/shot.png"]')!;
+    expect(a.textContent).toBe('Open image Image https://cdn.example.com/shot.png');
+    expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('anything else is shown as plain text', () => {
+    const node = imageOf('javascript:alert(1)');
+    expect(node.querySelector('img, figure, a[href^="javascript"]')).toBeNull();
+    expect(node.textContent).toContain('Image: javascript:alert(1)');
+  });
+});
+
+describe('projectView: details', () => {
+  it('lists category, tags, license, date and id under their labels', () => {
+    const rows = [...viewOf(real, 'soup-cli').querySelectorAll('.project__facts > .dl__row')];
+    expect(rows.map((row) => row.querySelector('dt')!.textContent)).toEqual(
+      ['Category', 'Tags', 'License', 'Last updated', 'Project ID']);
+    expect(rows.map((row) => row.querySelector('dd')!.textContent)).toEqual(
+      ['Developer tool', 'Fine-tuningLoRACLIApple Silicon', 'Apache-2.0', '2026-11-20', 'soup-cli']);
+    expect(texts(rows[1]!, 'li')).toEqual(['Fine-tuning', 'LoRA', 'CLI', 'Apple Silicon']);
+  });
+
+  it('marks up the date as given, machine-readable only when it is a real date', () => {
+    const time = (updated: unknown): HTMLElement => page({ id: 'a', name: 'A', updated }).querySelector('time')!;
+    expect(time('2026-11-20').getAttribute('datetime')).toBe('2026-11-20');
+    expect(time('2026-11-20').textContent).toBe('2026-11-20');
+    for (const loose of ['last spring', '2026-02-31', '2026-13-01', '20.11.2026', '2026-11-20T10:00:00Z', 2026]) {
+      const el = time(loose);
+      expect(el.textContent).toBe(String(loose));
+      expect(el.hasAttribute('datetime')).toBe(false);
+    }
+  });
+});
+
+describe('projectView: related projects', () => {
+  it('links to the parent it is part of', () => {
+    const node = viewOf(stress, 'acme-child');
+    const parent = byId(stress, 'acme-01');
+    const row = [...node.querySelectorAll('.dl__row')].find((r) => r.querySelector('dt')!.textContent === 'Part of')!;
+    const link = row.querySelector('a')!;
+    expect(link.getAttribute('href')).toBe(projectHref(parent.id));
+    expect(link.textContent).toBe(parent.name);
+  });
+
+  it('shows a parent that does not exist as its id in plain text, not as a link', () => {
+    const node = viewOf(stress, 'acme-orphan');
+    const row = [...node.querySelectorAll('.dl__row')].find((r) => r.querySelector('dt')!.textContent === 'Part of')!;
+    expect(row.querySelector('dd')!.textContent).toBe('no-such-project');
+    expect(row.querySelector('a')).toBeNull();
+    expect(node.querySelector(`a[href="${projectHref('no-such-project')}"]`)).toBeNull();
+  });
+
+  it('links to every project it includes, and names one without a page in plain text', () => {
+    const node = viewOf(stress, 'acme-01');
+    const row = [...node.querySelectorAll('.dl__row')].find((r) => r.querySelector('dt')!.textContent === 'Includes')!;
+    const child = byId(stress, 'acme-child');
+    expect(row.querySelector(`a[href="${projectHref(child.id)}"]`)!.textContent).toBe(child.name);
+
+    const s = load({ company: { name: 'Co' }, projects: [
+      { id: 'top', name: 'Top' }, { id: 'kid', name: 'Kid', parent: 'top' }, { id: 'kid', name: 'Twin', parent: 'top' },
+    ] });
+    const related = projectView(s, s.projects[0]!).node.querySelector('.related')!;
+    expect(texts(related, '.related__name')).toEqual(['Kid', 'Twin']);
+    expect(texts(related, 'a')).toEqual(['Kid']);
+  });
+});
+
+describe('highlights', () => {
+  it('is undefined when there is nothing to show', () => {
+    expect(highlights([])).toBeUndefined();
+    expect(highlights([{}])).toBeUndefined();
+  });
+
+  it('lists each figure with its label, and copes with either one missing', () => {
+    const list = highlights([{ value: '23', label: 'methods' }, { value: '181' }, { label: 'templates' }, {}])!;
+    expect(list.tagName).toBe('UL');
+    expect(texts(list, 'li')).toEqual(['23 methods', '181', 'templates']);
+    expect(list.querySelectorAll('.highlights__value')).toHaveLength(2);
+    expect(list.querySelectorAll('.highlights__label')).toHaveLength(2);
+  });
+
+  it('sets every figure at one size, chosen by the longest of them', () => {
+    const scale = (...values: string[]): string | undefined => highlights(values.map((value) => ({ value })))!.dataset.scale;
+    expect(scale('23', '181')).toBe('l');
+    expect(scale('23', 'Up to 10 times')).toBe('m');
+    expect(scale('23', 'w'.repeat(40))).toBe('s');
+  });
+});
+
+describe('features', () => {
+  it('is undefined when there is nothing to show', () => {
+    expect(features([])).toBeUndefined();
+    expect(features([{}])).toBeUndefined();
+  });
+
+  it('lists each feature as a title and a text, and copes with either one missing', () => {
+    const list = features([{ title: 'Teach', text: 'Train a model.' }, { title: 'Only a title' }, { text: 'Only a text.' }, {}])!;
+    expect(list.tagName).toBe('UL');
+    expect(list.querySelectorAll('li')).toHaveLength(3);
+    expect(texts(list, 'h3')).toEqual(['Teach', 'Only a title']);
+    expect(texts(list, 'p')).toEqual(['Train a model.', 'Only a text.']);
+  });
+});
+
+describe('installBlock', () => {
+  const COMMAND = 'pip install "soup-cli[train]"';
+  const setClipboard = (value: unknown): void => {
+    Object.defineProperty(navigator, 'clipboard', { value, configurable: true });
+  };
+  const parts = (block: HTMLElement) => ({
+    button: block.querySelector<HTMLButtonElement>('button')!,
+    status: block.querySelector<HTMLElement>('[aria-live="polite"]')!,
+    code: block.querySelector('pre > code')!,
+  });
+  const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+  afterEach(() => {
+    setClipboard(undefined);
+    window.getSelection()?.removeAllRanges();
+  });
+
+  it('shows the command in a scrollable block that the keyboard can reach, with a Copy button', () => {
+    const block = installBlock(COMMAND);
+    const { button, status, code } = parts(block);
+    expect(code.textContent).toBe(COMMAND);
+    expect(block.querySelector('pre')!.tabIndex).toBe(0);
+    expect(button.textContent).toBe('Copy');
+    expect(button.getAttribute('type')).toBe('button');
+    expect(status.textContent).toBe('');
+  });
+
+  it('without a clipboard, Copy does not throw: it selects the command and says how to copy it', () => {
+    setClipboard(undefined);
+    const block = installBlock(COMMAND);
+    document.body.replaceChildren(block);
+    const { button, status } = parts(block);
+    expect(() => button.click()).not.toThrow();
+    expect(status.textContent).toBe('Press Ctrl+C to copy');
+    expect(window.getSelection()!.toString()).toBe(COMMAND);
+  });
+
+  it('copies the command and says so', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    setClipboard({ writeText });
+    const block = installBlock(COMMAND);
+    document.body.replaceChildren(block);
+    const { button, status } = parts(block);
+    button.click();
+    await settle();
+    expect(writeText).toHaveBeenCalledWith(COMMAND);
+    expect(status.textContent).toBe('Copied');
+  });
+
+  it('when the browser refuses, falls back to selecting the command', async () => {
+    setClipboard({ writeText: vi.fn().mockRejectedValue(new Error('denied')) });
+    const block = installBlock(COMMAND);
+    document.body.replaceChildren(block);
+    const { button, status } = parts(block);
+    button.click();
+    await settle();
+    expect(status.textContent).toBe('Press Ctrl+C to copy');
+    expect(window.getSelection()!.toString()).toBe(COMMAND);
+  });
+
+  it('when the clipboard throws outright, still does not throw', () => {
+    setClipboard({ writeText: () => { throw new Error('broken'); } });
+    const block = installBlock(COMMAND);
+    document.body.replaceChildren(block);
+    const { button, status } = parts(block);
+    expect(() => button.click()).not.toThrow();
+    expect(status.textContent).toBe('Press Ctrl+C to copy');
+  });
+
+  it('the page of a project with an install command holds this block', () => {
+    const node = projectView(real, byId(real, 'soup-cli')).node;
+    expect(node.querySelector('pre > code')!.textContent).toBe(COMMAND);
+    expect(node.querySelectorAll('button')).toHaveLength(1);
+  });
+});

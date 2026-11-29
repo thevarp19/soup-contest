@@ -1,0 +1,55 @@
+import { h } from '../dom';
+import { icon } from './icons';
+
+const COPIED = 'Copied';
+const COPY_BY_HAND = 'Press Ctrl+C to copy';
+const COPIED_SHOWN_MS = 4000;
+
+function select(node: Node): void {
+  try {
+    const selection = window.getSelection();
+    if (!selection) return;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  } catch {
+    /* nothing to select with: the command is still on screen to copy by hand */
+  }
+}
+
+/**
+ * An install command in a block that scrolls inside itself, with a Copy button.
+ * The clipboard may be missing (insecure origin) or refuse; then the command is selected
+ * and the status says how to copy it. The status is a live region, so it is also announced.
+ */
+export function installBlock(command: string): HTMLElement {
+  const code = h('code', null, command);
+  const status = h('span', { class: 'install__status', role: 'status', aria: { live: 'polite' } });
+
+  const copied = (): void => {
+    status.textContent = COPIED;
+    window.setTimeout(() => { if (status.textContent === COPIED) status.textContent = ''; }, COPIED_SHOWN_MS);
+  };
+  const copyByHand = (): void => {
+    select(code);
+    status.textContent = COPY_BY_HAND;
+  };
+  const copy = (): void => {
+    try {
+      const { clipboard } = navigator;
+      if (clipboard) clipboard.writeText(command).then(copied, copyByHand);
+      else copyByHand();
+    } catch {
+      copyByHand();
+    }
+  };
+
+  return h('div', { class: 'code-block install' },
+    h('pre', { tabIndex: 0, dir: 'ltr' }, code),
+    h('div', { class: 'install__action' },
+      status,
+      h('button', { type: 'button', class: 'btn', on: { click: copy } }, icon('copy'), 'Copy'),
+    ),
+  );
+}
