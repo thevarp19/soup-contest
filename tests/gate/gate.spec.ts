@@ -268,6 +268,11 @@ async function homeDefects(page: Page, { site, dataset: served }: Gate): Promise
   })));
   const shown = cards.filter((card) => card.shown).map((card) => card.key);
   if (shown.length !== site.projects.length) defects.push(`${shown.length} cards on the page for ${site.projects.length} projects`);
+  // The same count straight from the file, so that a model that drops an entry cannot hide it.
+  const entries: unknown = served.data?.projects;
+  if (Array.isArray(entries) && shown.length !== entries.length) {
+    defects.push(`${shown.length} cards on the page for ${entries.length} entries in the file`);
+  }
   for (const project of site.projects) {
     const card = cards.find((c) => c.key === project.key);
     if (!card?.shown) defects.push(`no card for project ${project.key} "${project.name.slice(0, 40)}"`);
@@ -299,6 +304,8 @@ async function projectDefects(page: Page, { site, dataset: served, pictureOf }: 
   // A known status is shown in interface words, an unknown one as given; the model knows which.
   fields.push(['status', project.status.label]);
   if (project.featured) fields.push(['featured', 'Featured']);
+  // The kind of a link is a word of the format; the page shows it in interface words ("Docs", or "Link" for any other).
+  project.links.forEach((link, i) => fields.push([`kind of links[${i}]`, link.kindLabel]));
   // The parent is always shown as the data names it (a raw field, above). When it is a project of the set
   // it is also shown by its name with a link to its page, and so is every child.
   const { parent, children } = project;
@@ -339,13 +346,24 @@ async function checkHome(page: Page, gate: Gate): Promise<void> {
   await expectHome(page, gate, 'home');
 }
 
+/** The ids of the raw file that are as the brief defines an id (a-z, 0-9 and "-", up to 40), each once: the model is not asked. */
+function wellFormedIds({ data }: Dataset): string[] {
+  const entries: unknown[] = Array.isArray(data?.projects) ? data.projects : [];
+  const ids = entries.map((entry) => (entry as { id?: unknown } | null)?.id)
+    .filter((id): id is string => typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id));
+  return [...new Set(ids)];
+}
+
 /** Every project page, reached the way a visitor reaches it: from the home page, by the address of its card. */
 async function checkProjects(page: Page, gate: Gate): Promise<void> {
   await gate.open(page);
+  const visited: string[] = [];
   for (const project of gate.site.byId.values()) {
     await gate.go(page, projectHref(project.id));
     await expectProject(page, gate, project, `#/projects/${project.id}`);
+    visited.push(project.id);
   }
+  expect.soft(wellFormedIds(gate.dataset).filter((id) => !visited.includes(id)), 'ids of the file that got no page').toEqual([]);
   // An address of no project, then back: the home page is whole again.
   await gate.go(page, '#/projects/zz-no-such-project');
   expect.soft(await layoutDefects(page), 'the address of no project').toEqual([]);
@@ -489,6 +507,7 @@ for (const data of datasets) {
     test.describe('opened directly', () => {
       test.use({ viewport: PHONE });
       test('every /#/projects/<id> with a full page load', async ({ context, gate }) => {
+        expect.soft(wellFormedIds(gate.dataset).filter((id) => !gate.site.byId.has(id)), 'ids of the file that get no page').toEqual([]);
         for (const project of gate.site.byId.values()) {
           const where = `/#/projects/${project.id}`;
           const page = await context.newPage();
@@ -536,7 +555,10 @@ for (const data of datasets) {
         expect.soft(await layoutDefects(page), `a search for "${word.slice(0, 40)}"`).toEqual([]);
         await search.fill('');
 
+        // One toggle per status, and none when every project has the same one: the loop below cannot pass by doing nothing.
         const toggles = page.locator('.filters__status');
+        const groups = gate.site.groups.length;
+        expect(await toggles.count(), 'status toggles').toBe(groups > 1 ? groups : 0);
         for (let i = 0; i < await toggles.count(); i += 1) {
           await toggles.nth(i).click();
           expect.soft(await cardsShown(), `status ${i + 1} alone`).toBe(gate.site.groups[i]!.projects.length);
@@ -604,7 +626,16 @@ const LAYOUT_PLANTS: [check: string, on: 'home' | 'project', defect: Plant][] = 
   ['empty box', 'project', { run: () => { document.querySelector('main dd')!.textContent = ''; } }],
   ['empty box', 'project', { run: () => document.querySelector('main section.detail > :last-child')!.remove() }],
   ['empty box', 'project', { run: () => document.querySelector('main')!.insertAdjacentHTML('beforeend', '<img alt="" src="data:image/png;base64,AAAA">') }],
-  ['empty box', 'home', { css: '.filters__count { min-width: 8rem; background: var(--fill) }' }],
+  // Read crudely: room that shows nothing is an empty box, painted or not. A spacer, and a wrapper around nothing visible.
+  ['empty box: <div.spacer>', 'home', { run: () => document.querySelector('main')!.insertAdjacentHTML('beforeend', '<div class="spacer" style="height: 24px"></div>') }],
+  ['empty box: <div.wrap>', 'home', { run: () => document.querySelector('main')!.insertAdjacentHTML('beforeend', '<div class="wrap" style="min-height: 21px"><button hidden>Hidden</button></div>') }],
+  // The idle live region may not take any room: not the line that used to be kept free for it, not a line of no height.
+  ['empty box: the idle live region', 'home', { css: '.filters__result:empty { position: static; min-block-size: 1.3125rem }' }],
+  ['empty box: the idle live region', 'home', { css: '.filters__result:empty { position: static }' }],
+  ['empty box: the idle live region', 'project', { css: '.install__status { min-inline-size: 4rem }' }],
+  ['skip link: it reaches', 'home', { css: '.skip-link { transform: none }' }],
+  ['skip link: it adds scroll', 'home', { css: '.skip-link { left: 200vw !important; transform: none }' }],
+  ['cut-off text: <select', 'home', { css: '.filters__select { text-overflow: ellipsis }' }],
   ['null or undefined', 'home', { run: () => { document.querySelector('.card__summary')!.textContent = 'The value is undefined here.'; } }],
   ['null or undefined', 'home', { run: () => { document.querySelector('.card__summary')!.textContent = 'Size: NaN GB'; } }],
   ['null or undefined', 'home', { run: () => document.querySelector('.card a')!.setAttribute('href', '#/projects/null') }],
@@ -642,7 +673,8 @@ test.describe('the checks catch a planted defect', () => {
     const { full } = samples(gate);
     for (const [check, on, defect] of LAYOUT_PLANTS) {
       await plant(page, gate, on === 'project' ? projectHref(full.id) : '', defect);
-      const found = (await layoutDefects(page)).filter((line) => line.startsWith(`${check}:`));
+      // A check is named alone ("overlap") or with the start of the finding it must make ("empty box: the idle live region").
+      const found = (await layoutDefects(page)).filter((line) => line.startsWith(check.includes(':') ? check : `${check}:`));
       expect.soft(found, `"${check}" reports ${defect.css ?? String(defect.run)}`).not.toEqual([]);
     }
   });

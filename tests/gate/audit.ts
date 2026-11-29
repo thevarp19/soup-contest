@@ -179,12 +179,16 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
   // ---- No text cut off: no box smaller than its content, no ellipsis, no clamp, no speck -------
   for (const el of visible) {
     if ((el.textContent ?? '').trim() === '' || el.tagName === 'svg') continue;
-    // The one exemption: a closed native <select> shows one option in a fixed box and opens the list on demand.
-    if (el.matches('select, select *')) continue;
     const s = style(el);
     if (s.textOverflow !== 'clip') report('cut-off text', `${name(el)} has text-overflow: ${s.textOverflow}`);
     const clamp = s.getPropertyValue('-webkit-line-clamp');
     if (clamp !== '' && clamp !== 'none') report('cut-off text', `${name(el)} has -webkit-line-clamp: ${clamp}`);
+    /*
+     * The one exemption, from the two size rules below only: a closed native <select> shows one option
+     * in a box of its own making and opens the list on demand, so its options have no box to measure
+     * and its own box is the browser's to fill.
+     */
+    if (el.matches('select, select *')) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) report('cut-off text', `${name(el)} is ${r.width.toFixed(1)}×${r.height.toFixed(1)}px`);
     if (!(el instanceof HTMLElement) || (s.overflowX === 'visible' && s.overflowY === 'visible')) continue;
@@ -200,25 +204,25 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
       if (el instanceof HTMLImageElement && el.complete && el.naturalWidth === 0) report('empty box', `broken image ${el.getAttribute('src') ?? ''}`);
       continue;
     }
+    // From here on: an element that shows no text and holds no picture, icon or form control.
     if (textOf(el) !== '' || hasMedia(el)) continue;
     const r = el.getBoundingClientRect();
+    const size = `${r.width.toFixed(0)}×${r.height.toFixed(0)}px`;
     const s = style(el);
     const bordered = (['Top', 'Right', 'Bottom', 'Left'] as const).some((side) =>
       parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== 'none' && alpha(s[`border${side}Color`]) > 0);
     const painted = alpha(s.backgroundColor) > 0 || s.backgroundImage !== 'none' || s.boxShadow !== 'none';
-    if ((bordered || painted) && r.width >= 1 && r.height >= 1) {
-      report('empty box', `${name(el)} draws a ${r.width.toFixed(0)}×${r.height.toFixed(0)}px box with nothing in it`);
-      continue;
-    }
-    /*
-     * An element made for content is never left in the page without any, even when it collapses to a line.
-     * The one exemption: a live region, which has words only while there is something to say.
-     * Idle, it must draw nothing and take no width.
-     */
     if (el.matches('[aria-live]')) {
-      if (bordered || painted || r.width >= 1) report('empty box', `the idle live region ${name(el)} takes ${r.width.toFixed(0)}×${r.height.toFixed(0)}px`);
+      // A live region has words only while there is something to say. Idle, it stays in the page with no extent at all.
+      if (r.width >= 1 || r.height >= 1) report('empty box', `the idle live region ${name(el)} takes ${size}`);
+    } else if (r.width >= 2 && r.height >= 2) {
+      // Read crudely: whatever takes room and shows nothing is an empty box, painted or not. No spacer is let through.
+      report('empty box', `${name(el)} takes ${size} with nothing in it`);
+    } else if ((bordered || painted) && r.width >= 1 && r.height >= 1) {
+      report('empty box', `${name(el)} draws a ${size} box with nothing in it`);
     } else if (el.matches(CONTENT_TAGS)) {
-      report('empty box', `${name(el)} is in the page (${r.width.toFixed(0)}×${r.height.toFixed(0)}px) with nothing in it`);
+      // An element made for content is never left in the page without any, even collapsed to nothing.
+      report('empty box', `${name(el)} is in the page (${size}) with nothing in it`);
     }
   }
   // A label must have something to label.
@@ -290,6 +294,19 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
       if (origin !== location.origin) report('foreign address', `${name(el)} ${attribute}="${value.slice(0, 80)}"`);
     }
     if (el.hasAttribute('srcset')) report('foreign address', `${name(el)} has a srcset`);
+  }
+
+  // ---- The skip link waits above the page, whole, and costs the page nothing ---------------------
+  const skip = document.querySelector<HTMLElement>('.skip-link');
+  if (skip && skip !== document.activeElement) {
+    const bottom = skip.getBoundingClientRect().bottom + window.scrollY;
+    if (bottom > 0) report('skip link', `it reaches ${bottom.toFixed(1)}px into the page while it has no focus`);
+    // Taken out for a moment: the page must be exactly as wide and as tall without it.
+    const withIt = `${root.scrollWidth}×${root.scrollHeight}`;
+    skip.style.display = 'none';
+    const withoutIt = `${root.scrollWidth}×${root.scrollHeight}`;
+    skip.style.display = '';
+    if (withIt !== withoutIt) report('skip link', `it adds scroll: the page is ${withIt}px with it and ${withoutIt}px without`);
   }
 
   // ---- Nothing lies over anything: a hit test at the centre of every element -------------------
