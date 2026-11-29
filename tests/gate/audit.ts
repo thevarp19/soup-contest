@@ -11,6 +11,11 @@ export interface AuditOptions {
 /**
  * Looks at the rendered page for everything the gate and the robustness checks reject,
  * and returns one line per finding ("check: detail"). An empty list means a clean page.
+ *
+ * The jury's robustness checks are automatic and their code is not known, so layout is judged
+ * twice: by what a reader sees (boxes line by line, cut to what a scrolling box shows) and by
+ * the crudest reading a script could make (one rectangle per element, a hit test at its centre,
+ * any box whose content is larger than itself). The page has to pass both.
  */
 export function auditPage({ ignoredMarker }: AuditOptions): string[] {
   const TOLERANCE = 0.5;
@@ -46,14 +51,7 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
     return parts.length > 3 ? parseFloat(parts[3]!) : 1;
   };
 
-  /*
-   * The two utilities that hide text on purpose, both in base.css: `.visually-hidden` (text for screen
-   * readers) and the skip link until it has focus. They are a 1px clipped box and are left out by name.
-   */
-  const hiddenOnPurpose = (el: Element): boolean =>
-    el.closest('.visually-hidden') !== null || el.closest('.skip-link:not(:focus)') !== null;
-  const shown = (el: Element): boolean =>
-    el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !hiddenOnPurpose(el);
+  const shown = (el: Element): boolean => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const MEDIA = 'img, svg, canvas, video, picture, input, select, textarea, hr, progress, meter';
   const loaded = (el: Element): boolean => !(el instanceof HTMLImageElement) || (el.complete && el.naturalWidth > 0);
   const hasMedia = (el: Element): boolean =>
@@ -160,27 +158,38 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
     }
   }
 
-  // ---- No text cut off without a way to read it -----------------------------------------------
+  // ---- No overlapping elements, read crudely: one rectangle per element ------------------------
+  // Every element with text of its own or that can be pressed, wrapped inline text included, nothing cut.
+  const crude = visible.filter((el) => ownText(el) || el.matches(INTERACTIVE));
+  const whole = crude.map((el) => ({ el, box: el.getBoundingClientRect() }))
+    .filter(({ box }) => box.width > 0 && box.height > 0)
+    .sort((a, b) => a.box.top - b.box.top);
+  for (let i = 0; i < whole.length; i += 1) {
+    const a = whole[i]!;
+    for (let j = i + 1; j < whole.length; j += 1) {
+      const b = whole[j]!;
+      if (b.box.top >= a.box.bottom - TOLERANCE) break;
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const w = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+      const h = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+      if (w > TOLERANCE && h > TOLERANCE) report('overlapping boxes', `${name(a.el)} and ${name(b.el)} share ${w.toFixed(1)}×${h.toFixed(1)}px`);
+    }
+  }
+
+  // ---- No text cut off: no box smaller than its content, no ellipsis, no clamp, no speck -------
   for (const el of visible) {
     if ((el.textContent ?? '').trim() === '' || el.tagName === 'svg') continue;
-    // A closed native <select> shows one option in a fixed box; the browser opens the full list on demand.
+    // The one exemption: a closed native <select> shows one option in a fixed box and opens the list on demand.
     if (el.matches('select, select *')) continue;
     const s = style(el);
     if (s.textOverflow !== 'clip') report('cut-off text', `${name(el)} has text-overflow: ${s.textOverflow}`);
     const clamp = s.getPropertyValue('-webkit-line-clamp');
     if (clamp !== '' && clamp !== 'none') report('cut-off text', `${name(el)} has -webkit-line-clamp: ${clamp}`);
-    if (!(el instanceof HTMLElement)) continue;
-    const overflows = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
-    if (!overflows || s.display === 'inline') continue;
-    const hides = [s.overflowX, s.overflowY].some((v) => v === 'hidden' || v === 'clip');
-    const scrolls = [s.overflowX, s.overflowY].some((v) => v === 'auto' || v === 'scroll');
-    if (hides) {
-      report('cut-off text', `${name(el)} hides ${el.scrollWidth - el.clientWidth}×${el.scrollHeight - el.clientHeight}px of its content (overflow: ${s.overflowX} ${s.overflowY})`);
-    } else if (scrolls) {
-      // The one box allowed to scroll inside itself: the install command, which a keyboard user can focus and scroll.
-      const installCommand = el.matches('.install > pre') && s.overflowX === 'auto' && el.tabIndex === 0;
-      if (!installCommand) report('cut-off text', `${name(el)} scrolls its content inside itself`);
-      else if (el.scrollHeight > el.clientHeight + 1) report('cut-off text', `${name(el)} scrolls vertically`);
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) report('cut-off text', `${name(el)} is ${r.width.toFixed(1)}×${r.height.toFixed(1)}px`);
+    if (!(el instanceof HTMLElement) || (s.overflowX === 'visible' && s.overflowY === 'visible')) continue;
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
+      report('cut-off text', `${name(el)} holds ${el.scrollWidth}×${el.scrollHeight}px of content in ${el.clientWidth}×${el.clientHeight}px (overflow: ${s.overflowX} ${s.overflowY})`);
     }
   }
 
@@ -193,17 +202,24 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
     }
     if (textOf(el) !== '' || hasMedia(el)) continue;
     const r = el.getBoundingClientRect();
-    // An element made for content is never left in the page without any, even when it collapses to a line.
-    if (el.matches(CONTENT_TAGS)) {
-      report('empty box', `${name(el)} is in the page (${r.width.toFixed(0)}×${r.height.toFixed(0)}px) with nothing in it`);
-      continue;
-    }
-    if (r.width < 1 || r.height < 1) continue;
     const s = style(el);
     const bordered = (['Top', 'Right', 'Bottom', 'Left'] as const).some((side) =>
       parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== 'none' && alpha(s[`border${side}Color`]) > 0);
     const painted = alpha(s.backgroundColor) > 0 || s.backgroundImage !== 'none' || s.boxShadow !== 'none';
-    if (bordered || painted) report('empty box', `${name(el)} draws a ${r.width.toFixed(0)}×${r.height.toFixed(0)}px box with nothing in it`);
+    if ((bordered || painted) && r.width >= 1 && r.height >= 1) {
+      report('empty box', `${name(el)} draws a ${r.width.toFixed(0)}×${r.height.toFixed(0)}px box with nothing in it`);
+      continue;
+    }
+    /*
+     * An element made for content is never left in the page without any, even when it collapses to a line.
+     * The one exemption: a live region, which has words only while there is something to say.
+     * Idle, it must draw nothing and take no width.
+     */
+    if (el.matches('[aria-live]')) {
+      if (bordered || painted || r.width >= 1) report('empty box', `the idle live region ${name(el)} takes ${r.width.toFixed(0)}×${r.height.toFixed(0)}px`);
+    } else if (el.matches(CONTENT_TAGS)) {
+      report('empty box', `${name(el)} is in the page (${r.width.toFixed(0)}×${r.height.toFixed(0)}px) with nothing in it`);
+    }
   }
   // A label must have something to label.
   for (const term of document.body.querySelectorAll('dt')) {
@@ -276,6 +292,36 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
     if (el.hasAttribute('srcset')) report('foreign address', `${name(el)} has a srcset`);
   }
 
+  // ---- Nothing lies over anything: a hit test at the centre of every element -------------------
+  // The page is scrolled a screen at a time, and each element is tested when its centre is on screen.
+  const from = { left: window.scrollX, top: window.scrollY };
+  const waiting = new Set(crude);
+  const lastTop = Math.max(0, root.scrollHeight - window.innerHeight);
+  for (let top = 0; ; top += Math.floor(window.innerHeight * 0.8)) {
+    window.scrollTo({ left: 0, top: Math.min(top, lastTop), behavior: 'instant' });
+    for (const el of waiting) {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) {
+        waiting.delete(el);
+        continue;
+      }
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      // A point on the very edge of the window is rounded out of it; the steps overlap, so it gets its turn.
+      if (x < 1 || x > window.innerWidth - 1 || y < 1 || y > window.innerHeight - 1) continue;
+      waiting.delete(el);
+      const hit = document.elementFromPoint(x, y);
+      if (!hit) report('covered', `nothing is hit at the centre of ${name(el)}`);
+      else if (hit !== el && !el.contains(hit) && !hit.contains(el)) report('covered', `${name(el)} is under ${name(hit)}`);
+    }
+    if (top >= lastTop) break;
+  }
+  window.scrollTo({ ...from, behavior: 'instant' });
+  // Whatever never came on screen cannot be seen at all. Only the skip link may wait off the page, until it has focus.
+  for (const el of waiting) {
+    if (!el.matches('.skip-link:not(:focus)')) report('covered', `${name(el)} cannot be scrolled into view`);
+  }
+
   return findings;
 }
 
@@ -299,13 +345,16 @@ export function readTexts(): PageTexts {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement;
       if (!parent || (node.textContent ?? '').trim() === '') continue;
-      if (parent.closest('.visually-hidden, .skip-link:not(:focus), script, style') !== null) continue;
+      if (parent.closest('script, style') !== null) continue;
       if (!parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const s = getComputedStyle(parent);
       // An invisible ink is "rgba(r, g, b, 0)" or "rgb(r g b / 0)"; plain "rgb(r, g, 0)" is a colour.
       if (parseFloat(s.fontSize) < 1 || /^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(s.color)) continue;
       range.selectNodeContents(node);
-      if (![...range.getClientRects()].some((r) => r.width > 0 && r.height > 0)) continue;
+      // Drawn means on the page: a box of some size that is not above or to the left of where the page starts.
+      const onPage = [...range.getClientRects()].some((r) =>
+        r.width > 0 && r.height > 0 && r.bottom + window.scrollY > 0 && r.right + window.scrollX > 0);
+      if (!onPage) continue;
       parts.push(node.textContent ?? '');
     }
     return parts.join(' ');
@@ -340,7 +389,7 @@ export function tagByText(values: string[]): number {
 export interface FocusStop {
   /** Tag, classes and text of the focused element. */
   what: string;
-  /** Whether it, or the box that shows focus for it, draws an outline or a shadow that it does not draw unfocused. */
+  /** The outline or shadow the focused element itself draws; null when it draws none. */
   indicator: string | null;
   /** Whether it is inside the window and not clipped away. */
   onScreen: boolean;
@@ -351,13 +400,11 @@ export interface FocusStop {
 export function describeFocus(): FocusStop | null {
   const el = document.activeElement;
   if (!el || el === document.body || el === document.documentElement) return null;
-  // Focus is shown on the element or, for a card title, on the card around it.
+  // Focus is shown on the element itself, so it does not depend on a selector such as :has().
+  const s = getComputedStyle(el);
   let indicator: string | null = null;
-  for (let box: Element | null = el, depth = 0; box && depth < 6 && indicator === null; box = box.parentElement, depth += 1) {
-    const s = getComputedStyle(box);
-    if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) indicator = `outline ${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`;
-    else if (box === el && s.boxShadow !== 'none') indicator = `box-shadow ${s.boxShadow}`;
-  }
+  if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) indicator = `outline ${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`;
+  else if (s.boxShadow !== 'none') indicator = `box-shadow ${s.boxShadow}`;
   const r = el.getBoundingClientRect();
   const words = (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
   return {

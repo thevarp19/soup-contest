@@ -160,13 +160,17 @@ const test = base.extend<{ data: Dataset; gate: Gate }>({
 
 type Expected = [what: string, text: string];
 
-/** True for text whose only white space is single spaces and the empty line between paragraphs. */
-const plain = (text: string): boolean => text === text.trim() && !/[^\S ]| {2}/.test(text.replace(/\n\n/g, ''));
+/**
+ * True for text whose only white space is single spaces, single line breaks and the one empty line
+ * between paragraphs: text a page can show character for character.
+ */
+const plain = (text: string): boolean => text === text.trim() && !/[^\S \n]| {2}| \n|\n |\n{3}/.test(text);
 
 /**
  * The expected texts that `pageText` does not contain. Plain text must be there character for character,
- * the way a check that knows nothing of the page would look for it; text with tabs, line breaks or
- * runs of spaces is compared with its white space squashed, as the browser lays it out.
+ * line breaks included, the way a check that knows nothing of the page would look for it; text with
+ * tabs, runs of spaces or spaces around a line break is compared with its white space squashed, as the
+ * browser lays it out.
  * `joined` is for page text that was put together from separate pieces: there all white space is squashed.
  */
 function missingFrom(pageText: string, expected: Expected[], joined = false): string[] {
@@ -203,7 +207,7 @@ function companyFields(raw: any): Expected[] {
 /** Every field of a raw project that holds a value, straight from the file: the model is not asked. */
 function projectFields(raw: any): Expected[] {
   const out: Expected[] = [];
-  for (const key of ['id', 'name', 'tagline', 'summary', 'description', 'audience', 'status_note', 'category', 'license', 'install', 'updated']) {
+  for (const key of ['id', 'name', 'tagline', 'summary', 'description', 'audience', 'status_note', 'category', 'license', 'install', 'updated', 'parent']) {
     add(out, key, raw[key]);
   }
   if (typeof raw.image === 'string') add(out, 'image', raw.image);
@@ -295,9 +299,10 @@ async function projectDefects(page: Page, { site, dataset: served, pictureOf }: 
   // A known status is shown in interface words, an unknown one as given; the model knows which.
   fields.push(['status', project.status.label]);
   if (project.featured) fields.push(['featured', 'Featured']);
-  // A parent that is a project of the set is shown by its name with a link to its page; any other parent as the id given.
+  // The parent is always shown as the data names it (a raw field, above). When it is a project of the set
+  // it is also shown by its name with a link to its page, and so is every child.
   const { parent, children } = project;
-  if (parent) fields.push(parent.project ? ['parent, by name', parent.project.name] : ['parent', parent.id]);
+  if (parent?.project) fields.push(['parent, by name', parent.project.name]);
   children.forEach((child) => fields.push(['child, by name', child.name]));
   const defects = [
     ...missingFrom(texts.main, fields).map((line) => `not in the text: ${line}`),
@@ -428,6 +433,11 @@ base.describe('build and tools', () => {
     expect([longest((p) => count(p.links)), longest((p) => count(p.highlights)), longest((p) => count(p.features))]).toEqual([12, 6, 16]);
     const ids = projects.map((p: any) => String(p.id));
     expect(new Set(ids).size).toBeLessThan(ids.length);
+    const singleBreak = (value: unknown): boolean => typeof value === 'string' && /[^\n]\n[^\n]/.test(value);
+    for (const key of ['tagline', 'summary', 'description', 'audience', 'status_note']) {
+      expect(projects.some((p: any) => singleBreak(p[key])), `a ${key} with a single line break`).toBe(true);
+    }
+    expect(singleBreak(company.about)).toBe(true);
     expect(dataset('one').data).toEqual({ company: { name: expect.any(String) }, projects: [{ id: expect.any(String), name: expect.any(String), status: expect.any(String) }] });
   });
 });
@@ -576,16 +586,25 @@ const LAYOUT_PLANTS: [check: string, on: 'home' | 'project', defect: Plant][] = 
   ['text spills out of its box', 'home', { css: '.card__title { white-space: nowrap; width: 5em }' }],
   ['overlap', 'home', { css: '.card__body { margin-top: -24px }' }],
   ['overlap', 'home', { css: '.card__more { margin: -20px }' }],
+  // A label and a wrapping value as inline neighbours: no line of one touches the other, their rectangles do.
+  ['overlapping boxes', 'home', { css: '.card__audience { display: block }' }],
+  // A link stretched over its card by a pseudo-element: every text of the card is under the link.
+  ['covered', 'home', { css: '.card { position: relative } .card__title > a::after { content: ""; position: absolute; inset: 0 }' }],
+  ['covered', 'home', { css: '.card__summary { transform: translateY(-300vh) }' }],
   ['cut-off text', 'home', { css: '.card__summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }' }],
   ['cut-off text', 'home', { css: '.card__summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden }' }],
   ['cut-off text', 'home', { css: '.card__summary { max-height: 1.2em; overflow: hidden }' }],
   ['cut-off text', 'home', { css: '.hero { max-height: 80px; overflow: auto }' }],
-  ['cut-off text', 'project', { css: '.install > pre { overflow-x: hidden; max-width: 6em }' }],
+  ['cut-off text', 'project', { css: '.install > pre { display: block; max-width: 6em; overflow-x: auto; white-space: pre }' }],
+  // The usual recipe for text only screen readers get: a clipped 1px box.
+  ['cut-off text', 'home', { css: '.section__note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }' }],
+  ['cut-off text', 'home', { css: '.section__note { display: block; width: 1px; height: 1px }' }],
   ['empty box', 'home', { run: () => document.querySelector('main')!.insertAdjacentHTML('beforeend', '<div style="border: 1px solid; height: 40px"></div>') }],
   ['empty box', 'home', { run: () => { document.querySelector('.card__summary')!.textContent = ''; } }],
   ['empty box', 'project', { run: () => { document.querySelector('main dd')!.textContent = ''; } }],
   ['empty box', 'project', { run: () => document.querySelector('main section.detail > :last-child')!.remove() }],
   ['empty box', 'project', { run: () => document.querySelector('main')!.insertAdjacentHTML('beforeend', '<img alt="" src="data:image/png;base64,AAAA">') }],
+  ['empty box', 'home', { css: '.filters__count { min-width: 8rem; background: var(--fill) }' }],
   ['null or undefined', 'home', { run: () => { document.querySelector('.card__summary')!.textContent = 'The value is undefined here.'; } }],
   ['null or undefined', 'home', { run: () => { document.querySelector('.card__summary')!.textContent = 'Size: NaN GB'; } }],
   ['null or undefined', 'home', { run: () => document.querySelector('.card a')!.setAttribute('href', '#/projects/null') }],
@@ -742,6 +761,42 @@ test.describe('motion', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       expect(await page.evaluate(longestMotion), `${hash}: motion under prefers-reduced-motion`).toBeLessThanOrEqual(0.001);
     }
+  });
+});
+
+// ---- Cards -----------------------------------------------------------------------------------------
+
+test.describe('a card', () => {
+  test.use({ data: dataset('public'), viewport: DESKTOP });
+  test('opens its project when pressed anywhere on it, and its text can still be selected', async ({ page, gate }) => {
+    await gate.open(page);
+    const project = [...gate.site.byId.values()].find((p) => p.summary !== undefined)!;
+    const card = page.locator(`article.card[data-project-key="${project.key}"]`);
+    const summary = card.locator('.card__summary');
+    const hash = (): string => new URL(page.url()).hash;
+
+    await summary.click();
+    expect(hash(), 'a press on the summary').toBe(projectHref(project.id));
+    await expect(page.locator('#main h1')).toHaveText(project.name);
+
+    // Dragging over the text selects it and opens nothing.
+    await gate.go(page, '#/');
+    const box = (await summary.boundingBox())!;
+    await page.mouse.move(box.x + 4, box.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(box.x + Math.min(240, box.width - 4), box.y + 8, { steps: 6 });
+    await page.mouse.up();
+    expect(hash(), 'after selecting text').toBe('#/');
+    expect((await page.evaluate(() => window.getSelection()!.toString())).length, 'selected characters').toBeGreaterThan(3);
+
+    // A press on the edge of the card, where there is no text at all.
+    await card.click({ position: { x: 6, y: 6 } });
+    expect(hash(), 'a press on the padding of the card').toBe(projectHref(project.id));
+
+    // Its own links still lead where they say.
+    await gate.go(page, '#/');
+    await card.getByRole('link', { name: `Details: ${project.name}` }).click();
+    expect(hash(), 'a press on Details').toBe(projectHref(project.id));
   });
 });
 

@@ -243,7 +243,17 @@ function hostile40(): unknown {
     ordinary(29, { id: 'zephyr-orphan', name: 'Orphan', status: 'beta', parent: 'no-such-project' }),
     // Statuses nobody listed.
     ordinary(30, { id: 'zephyr-status-sunset', name: 'Status sunset', status: 'sunset_2027', status_note: '' }),
-    ordinary(31, { id: 'zephyr-status-case', name: 'Status in upper case', status: 'RELEASED' }),
+    // Single line breaks inside a text are line breaks on the page; only an empty line starts a paragraph.
+    ordinary(31, {
+      id: 'zephyr-line-breaks', name: 'Line breaks, and a status in upper case', status: 'RELEASED',
+      tagline: 'First line of the tagline\nsecond line of the tagline',
+      summary: 'A summary in three lines:\nthis is the second\nand this the third.',
+      description: 'Paragraph one, line one\nparagraph one, line two\n\nParagraph two, line one\nparagraph two, line two',
+      audience: 'People who write\none thought per line',
+      status_note: 'Version 3\nsecond line of the note',
+      install: 'zephyr fetch --all\nzephyr build',
+      features: [{ title: 'Kept', text: 'One line\nand another' }, { title: 'Plain', text: 'A single line.' }],
+    }),
     ordinary(32, { id: 'zephyr-status-padded', name: 'Status with spaces around', status: '  beta  ' }),
     ordinary(33, { id: 'constructor', name: 'Status named like a built-in', status: 'constructor', category: 'toString' }),
     { id: 'zephyr-status-empty', name: 'Status empty', status: '', summary: 'The status is an empty string.' },
@@ -279,7 +289,7 @@ function hostile40(): unknown {
       // 60 characters, the longest a company name may be.
       name: 'Zephyr Works Cooperative for Open Research and Field Tooling',
       tagline: `${html('company tagline')} ${exactly(200, 21)}`.slice(0, 200).trim(),
-      about: [script('company about'), imgOnError('company about'), exactly(1100, 22, 3), unbroken('About')].join('\n\n'),
+      about: [script('company about'), imgOnError('company about'), exactly(1050, 22, 3), 'Write to:\n1 Windy Lane\nZephyr City', unbroken('About')].join('\n\n'),
       contact: { email: `javascript:${JS}//@zephyr.example`, [IGNORED_MARKER]: IGNORED_MARKER },
       links: [
         { kind: 'github', label: 'Source code', url: 'https://zephyr.example/source' },
