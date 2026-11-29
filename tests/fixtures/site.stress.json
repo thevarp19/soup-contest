@@ -1,0 +1,671 @@
+{
+  "schema": 1,
+  "company": {
+    "name": "Acme Labs",
+    "tagline": "Graph stream token query fast file serve cloud secure.",
+    "about": "Secure agent memory file edge fast review export layer token model agent team. Run run small agent review query run graph batch. Team query private private export policy team batch.\n\nFile policy index prompt token cache serve serve. Layer prompt local edge edge agent vector index policy. Private train graph graph small prompt token small prompt train policy cache serve.",
+    "contact": {
+      "email": "hello@acme.example"
+    },
+    "links": [
+      {
+        "kind": "github",
+        "label": "GitHub",
+        "url": "https://example.com/acme"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "acme-orphan",
+      "name": "Orphan",
+      "status": "beta",
+      "summary": "Its parent id does not exist.",
+      "parent": "no-such-project"
+    },
+    {
+      "id": "acme-02",
+      "name": "Acme Rule 2",
+      "tagline": "Serve query edge query.",
+      "summary": "Layer stream export train check log run model vector query file secure agent memory file open. Secure memory serve small export cloud small query local. Private stream local memory train small small prompt run private local review.",
+      "description": "Data local team local secure policy train graph layer prompt graph. Check check open data memory memory export index small cloud file memory open local export. Secure model review private export query graph review secure memory prompt graph private graph run batch. Private private secure data check fast cache memory team serve cloud graph review private edge query.\n\nQuery token small token stream open prompt graph agent cache edge. Agent layer secure agent agent policy private. Fast fast policy policy memory cloud stream. Run cloud layer data open memory open layer cloud index cloud fast file secure.\n\nLog layer model private export log edge small layer. Token open data vector rule token log cloud private stream model token agent secure. Small small data vector query train model file open fast run. Review export fast open small run open export query layer query batch fast small secure policy. Index serve fast data token team agent log data model check serve check rule team.",
+      "audience": "Token private query train token review batch.",
+      "status": "in_development",
+      "category": "Research",
+      "tags": [
+        "Policy"
+      ],
+      "license": null,
+      "install": "pip install acme-02",
+      "links": [],
+      "highlights": [],
+      "features": [
+        {
+          "title": "Rule",
+          "text": "Open batch review cache vector."
+        },
+        {
+          "title": "Batch",
+          "text": "Private vector cache vector serve agent prompt layer batch secure file data fast data."
+        },
+        {
+          "title": "Export",
+          "text": "Model model query vector open token graph team query batch export."
+        },
+        {
+          "title": "Stream",
+          "text": "File prompt serve token file."
+        },
+        {
+          "title": "Cloud",
+          "text": "Index index small data small token run layer cache."
+        },
+        {
+          "title": "Batch",
+          "text": "Prompt policy cloud small memory file log run batch layer rule private token."
+        }
+      ],
+      "image": null,
+      "parent": null,
+      "featured": true,
+      "updated": "2026-10-19"
+    },
+    {
+      "id": "acme-07",
+      "name": "Acme Cache 7",
+      "tagline": "Layer batch graph run rule train batch.",
+      "summary": "Index check file batch review export small run file policy query query. Stream cloud export index prompt cloud small open export open. Graph private agent layer policy check agent local policy open small edge cache.",
+      "description": "Open cloud policy review model cloud. Index rule model batch file file small vector agent. Index index open private memory review log policy layer team.",
+      "status": "archived",
+      "status_note": "File index cache.",
+      "category": "Research",
+      "tags": [
+        "Graph"
+      ],
+      "license": "MIT",
+      "install": null,
+      "links": [
+        {
+          "kind": "github",
+          "label": "Model",
+          "url": "https://example.com/acme-07/0"
+        },
+        {
+          "kind": "github",
+          "label": "Edge",
+          "url": "https://example.com/acme-07/1"
+        },
+        {
+          "kind": "video",
+          "label": "Train",
+          "url": "https://example.com/acme-07/2"
+        },
+        {
+          "kind": "docs",
+          "label": "Graph",
+          "url": "https://example.com/acme-07/3"
+        }
+      ],
+      "highlights": [],
+      "features": [
+        {
+          "title": "Memory",
+          "text": "Team private edge graph private review memory vector."
+        },
+        {
+          "title": "Open",
+          "text": "Stream private data small open batch team local secure cache."
+        },
+        {
+          "title": "Cache",
+          "text": "Cloud export model stream agent."
+        },
+        {
+          "title": "Prompt",
+          "text": "Private memory small team open stream log cloud."
+        }
+      ],
+      "image": null,
+      "parent": null,
+      "featured": false,
+      "updated": "2026-02-26"
+    },
+    {
+      "id": "acme-08",
+      "name": "Acme Log 8",
+      "tagline": "Query open review batch token memory review edge.",
+      "summary": "Fast edge export serve open index private cloud policy run export. Rule query cloud review local token fast cloud agent private agent small index. Secure policy policy policy secure log private agent policy token memory.",
+      "description": "Log agent open serve rule check rule serve batch query token policy index check. Log log local rule prompt open batch local. Log memory cloud file fast private token policy check batch open. File stream secure team memory fast layer. Export batch serve cache stream file layer secure query check secure local.",
+      "audience": "Private check memory graph model serve cache index edge review serve batch.",
+      "status": "released",
+      "status_note": "Secure graph small.",
+      "category": "Security",
+      "tags": [],
+      "license": "MIT",
+      "install": null,
+      "links": [
+        {
+          "kind": "github",
+          "label": "Log",
+          "url": "https://example.com/acme-08/0"
+        },
+        {
+          "kind": "community",
+          "label": "Token",
+          "url": "https://example.com/acme-08/1"
+        },
+        {
+          "kind": "github",
+          "label": "Local",
+          "url": "https://example.com/acme-08/2"
+        }
+      ],
+      "highlights": [
+        {
+          "value": "122 ms",
+          "label": "Cache small."
+        },
+        {
+          "value": "779",
+          "label": "Cache batch edge vector."
+        },
+        {
+          "value": "285",
+          "label": "Team private."
+        }
+      ],
+      "features": [
+        {
+          "title": "Review",
+          "text": "Prompt local memory stream vector review export policy rule layer stream stream log fast."
+        },
+        {
+          "title": "Cache",
+          "text": "Data batch check file layer local batch stream agent file vector."
+        }
+      ],
+      "image": null,
+      "parent": null,
+      "featured": false,
+      "updated": "2026-01-02"
+    },
+    {
+      "id": "acme-i18n",
+      "name": "Қазақша · Русский · العربية · 日本語 🍲",
+      "status": "released",
+      "tagline": "Жобаның қысқаша сипаттамасы. Краткое описание проекта.",
+      "summary": "مرحبا بالعالم. 你好，世界。 Мысал мәтін. Пример текста с ёлкой и «кавычками» — и тире."
+    },
+    {
+      "id": "acme-bare",
+      "name": "Bare",
+      "status": "released",
+      "summary": ""
+    },
+    {
+      "id": "acme-03",
+      "name": "Acme Vector 3",
+      "tagline": "Cache small memory data train private fast file.",
+      "summary": "Memory index team run query policy check. Private open small run open edge private token policy policy data memory.",
+      "audience": "Index graph serve stream local.",
+      "status": "beta",
+      "status_note": "Stream log memory.",
+      "category": "Developer tool",
+      "tags": [
+        "Policy"
+      ],
+      "install": null,
+      "links": [
+        {
+          "kind": "community",
+          "label": "Private",
+          "url": "https://example.com/acme-03/0"
+        },
+        {
+          "kind": "social",
+          "label": "Private",
+          "url": "https://example.com/acme-03/1"
+        },
+        {
+          "kind": "video",
+          "label": "Check",
+          "url": "https://example.com/acme-03/2"
+        }
+      ],
+      "highlights": [],
+      "features": [
+        {
+          "title": "Open",
+          "text": "Stream rule log cloud fast query serve private private."
+        },
+        {
+          "title": "Memory",
+          "text": "Batch model model edge log batch open prompt export edge export layer token."
+        },
+        {
+          "title": "Token",
+          "text": "Export data cloud index stream secure private query batch token train local run."
+        },
+        {
+          "title": "Vector",
+          "text": "Model stream edge stream file team graph check edge check train."
+        }
+      ],
+      "image": null,
+      "parent": null,
+      "featured": true,
+      "updated": "2026-06-16"
+    },
+    {
+      "id": "acme-word",
+      "name": "Superlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglon",
+      "status": "beta",
+      "tagline": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "summary": "SuperlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglongNameSuperlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglongNameSuperlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglongName"
+    },
+    {
+      "id": "acme-img",
+      "name": "Broken image",
+      "status": "released",
+      "summary": "The image file does not exist.",
+      "image": "images/does-not-exist.png"
+    },
+    {
+      "id": "acme-child",
+      "name": "Child project",
+      "status": "beta",
+      "summary": "Belongs to another project in this set.",
+      "parent": "acme-01"
+    },
+    {
+      "id": "acme-05",
+      "name": "Acme Policy 5",
+      "tagline": "Edge team cache token serve file small secure graph token.",
+      "summary": "Run memory vector review open agent stream local serve data data stream. Agent run graph agent cloud cache serve policy stream. Agent private agent agent cache export agent cloud vector review stream graph.",
+      "description": "Serve cloud query cache index secure cloud review query agent policy model file private. File rule check local batch serve token run fast query train edge.\n\nOpen check batch vector check vector graph open open fast edge local token. Vector batch train index agent secure serve prompt model token policy. Open check vector run export graph. Stream edge fast memory review memory log train memory token query export rule token local. Index serve edge private index index cloud open vector fast rule cache query edge index.\n\nCache run secure query layer query local edge review layer model agent. Token small check data index log query local. Stream serve review model check layer prompt batch check file check log data private run run. Agent prompt small export train prompt secure model local index policy prompt file stream.",
+      "audience": null,
+      "status": "released",
+      "status_note": "Fast index serve.",
+      "category": "Desktop app",
+      "tags": [
+        "Private",
+        "Index",
+        "Token",
+        "Data",
+        "Secure"
+      ],
+      "license": "Apache-2.0",
+      "install": null,
+      "links": [
+        {
+          "kind": "community",
+          "label": "Graph",
+          "url": "https://example.com/acme-05/0"
+        },
+        {
+          "kind": "social",
+          "label": "Vector",
+          "url": "https://example.com/acme-05/1"
+        },
+        {
+          "kind": "social",
+          "label": "Local",
+          "url": "https://example.com/acme-05/2"
+        },
+        {
+          "kind": "social",
+          "label": "Export",
+          "url": "https://example.com/acme-05/3"
+        }
+      ],
+      "highlights": [
+        {
+          "value": "156",
+          "label": "Team log graph check small fast."
+        },
+        {
+          "value": "496 GB",
+          "label": "Batch cache token serve policy."
+        }
+      ],
+      "image": null,
+      "parent": null,
+      "featured": false,
+      "updated": "2026-09-12"
+    },
+    {
+      "id": "acme-long",
+      "status": "released",
+      "name": "An extremely long project name that keeps going well past the point where a card title should wrap onto a second line",
+      "tagline": "A tagline that is also much longer than usual, because real people write long taglines and the layout has to cope with that",
+      "summary": "Team query rule serve team memory model layer vector query rule fast memory cache edge. Token edge vector prompt fast review memory layer cache layer data review data query. Serve small cache layer token agent log. Token layer check small fast token serve fast team team secure review small run cache export. File fast train prompt stream data. Policy token model train data serve fast.",
+      "description": "Query model log edge serve team export secure run. Prompt cloud data fast index memory run team train query token. Run batch agent run query agent run. Fast graph open team local export stream index serve cloud stream stream edge private. Edge prompt cache export private query cache memory cloud review cloud model vector check graph private. Model index cloud edge cloud layer token small rule policy agent. Batch private batch graph secure batch prompt fast edge secure rule layer batch. Run batch small edge train serve file private data edge edge train train data.\n\nLayer layer memory stream index rule memory agent memory index run token memory batch. Memory review team token small cloud. Run policy query stream memory log local open. Vector policy cache stream layer query team memory. Export log token model run local cloud index train rule query open model. Private open export team prompt rule. Small train run private cloud vector model cache vector. Check review vector local file secure team.\n\nVector private prompt team policy rule small private private file file edge. Small data memory rule open edge serve team. Serve edge data index secure graph local agent memory export query model run token fast. Batch fast agent vector rule edge graph export memory file token file policy graph. Export team graph check rule data token stream review rule. Token run rule prompt fast cloud local query fast local team token prompt secure. Small stream file agent small rule stream agent local. Open index model export file token token token index check serve team.\n\nExport log index local token export open file serve graph run. Log secure memory local secure memory. Layer agent small cache cache local run model file edge open cloud export query agent. Team cache private agent data open export memory index review stream export small query. Secure cache batch cache log serve cloud query edge cache edge. Team local model file token stream query review team. Check memory private private cache index open train. Edge batch file rule log small open token private vector.\n\nOpen export train index serve small batch local vector fast cache stream batch. File data run file run file stream serve local rule train policy train index. Query layer run layer local layer edge memory run secure export graph run query train token. Model prompt export prompt file file run secure train index cache. Index local token batch train agent token. Index batch graph model local open secure. Private review rule team policy query open prompt cloud review stream layer. Review model check model model export train fast train.\n\nLog check secure layer review file rule stream. Train secure serve run vector token layer. Policy graph memory export batch team policy file review export. Small graph memory edge batch token prompt train serve team edge cloud small. File file query model fast rule secure. Open token local cache policy prompt export local review cache prompt edge review layer. Rule batch log small cloud secure cloud check private. Cache team batch export private policy check train rule cloud data log prompt policy.",
+      "tags": [
+        "Index",
+        "Serve",
+        "Layer",
+        "Memory",
+        "Review",
+        "Local",
+        "Export",
+        "Token",
+        "File",
+        "Cloud",
+        "Train",
+        "Agent"
+      ],
+      "links": [
+        {
+          "kind": "site",
+          "label": "Site link",
+          "url": "https://example.com/site"
+        },
+        {
+          "kind": "docs",
+          "label": "Docs link",
+          "url": "https://example.com/docs"
+        },
+        {
+          "kind": "github",
+          "label": "Github link",
+          "url": "https://example.com/github"
+        },
+        {
+          "kind": "download",
+          "label": "Download link",
+          "url": "https://example.com/download"
+        },
+        {
+          "kind": "paper",
+          "label": "Paper link",
+          "url": "https://example.com/paper"
+        },
+        {
+          "kind": "video",
+          "label": "Video link",
+          "url": "https://example.com/video"
+        },
+        {
+          "kind": "community",
+          "label": "Community link",
+          "url": "https://example.com/community"
+        },
+        {
+          "kind": "social",
+          "label": "Social link",
+          "url": "https://example.com/social"
+        },
+        {
+          "kind": "other",
+          "label": "Other",
+          "url": "https://example.com/o"
+        }
+      ],
+      "highlights": [
+        {
+          "value": "1",
+          "label": "Memory train stream vector."
+        },
+        {
+          "value": "22",
+          "label": "Index fast rule private."
+        },
+        {
+          "value": "333",
+          "label": "Local cloud batch rule."
+        },
+        {
+          "value": "4444",
+          "label": "Policy data train vector."
+        },
+        {
+          "value": "55555",
+          "label": "Small policy cache memory."
+        },
+        {
+          "value": "666666",
+          "label": "Query open query train."
+        }
+      ],
+      "features": [
+        {
+          "title": "Feature 0",
+          "text": "File policy index small stream secure rule query secure cloud."
+        },
+        {
+          "title": "Feature 1",
+          "text": "Prompt policy prompt layer fast memory cloud stream agent index."
+        },
+        {
+          "title": "Feature 2",
+          "text": "File check batch team log serve index cache graph log."
+        },
+        {
+          "title": "Feature 3",
+          "text": "Fast prompt token token query check small small graph file."
+        },
+        {
+          "title": "Feature 4",
+          "text": "Vector secure fast open prompt open policy log log agent."
+        },
+        {
+          "title": "Feature 5",
+          "text": "Graph log train batch review export batch file query model."
+        },
+        {
+          "title": "Feature 6",
+          "text": "File memory stream private review small data private local team."
+        },
+        {
+          "title": "Feature 7",
+          "text": "Check run run cache serve private index batch train open."
+        },
+        {
+          "title": "Feature 8",
+          "text": "Fast agent model open log serve local check train memory."
+        },
+        {
+          "title": "Feature 9",
+          "text": "Run private vector export check rule stream file stream export."
+        },
+        {
+          "title": "Feature 10",
+          "text": "Memory rule index query model model review check small review."
+        },
+        {
+          "title": "Feature 11",
+          "text": "Local export log query export cache batch rule log export."
+        },
+        {
+          "title": "Feature 12",
+          "text": "Log data small batch export token rule query cache cloud."
+        },
+        {
+          "title": "Feature 13",
+          "text": "Agent small small check review token team export index memory."
+        },
+        {
+          "title": "Feature 14",
+          "text": "Export private graph file stream graph export query prompt review."
+        },
+        {
+          "title": "Feature 15",
+          "text": "Batch vector index serve model cloud layer batch rule open."
+        }
+      ]
+    },
+    {
+      "id": "acme-html",
+      "name": "<b>Not bold</b> & <i>not italic</i>",
+      "status": "released",
+      "tagline": "<img src=x onerror=\"document.title='XSS'\">",
+      "summary": "<script>document.title='XSS'</script> This text must appear literally, tags included.",
+      "links": [
+        {
+          "kind": "site",
+          "label": "javascript link",
+          "url": "javascript:document.title='XSS'"
+        }
+      ]
+    },
+    {
+      "id": "acme-04",
+      "name": "Acme Batch 4",
+      "tagline": "Cloud edge run file layer cloud log.",
+      "summary": "Cache layer policy fast cloud layer cloud file team private review cloud secure run. Vector memory agent team memory stream stream token prompt agent serve run run query fast index. Data log export review memory fast serve.",
+      "description": "Private cloud edge model token batch batch policy query check index. Review agent prompt token run model open run check stream export train small serve. Rule graph layer open token vector secure stream vector rule. Policy prompt agent prompt query rule edge model check secure fast serve.\n\nModel run cloud local index query query. Agent review check index edge team edge team data query. Memory check export team policy rule. Secure model batch train data prompt model fast batch memory model graph train train stream check. Memory index stream cache check data review cache review.\n\nSmall stream agent edge local small graph agent check team file prompt memory team layer. Fast file batch query review agent review review token. Review file cache open run check private model.",
+      "audience": "Index train policy token private secure small log graph open stream.",
+      "status": "in_development",
+      "status_note": "Index private policy.",
+      "category": "Service",
+      "tags": [
+        "Vector",
+        "Memory",
+        "Edge",
+        "Agent"
+      ],
+      "install": null,
+      "links": [
+        {
+          "kind": "download",
+          "label": "Memory",
+          "url": "https://example.com/acme-04/0"
+        },
+        {
+          "kind": "community",
+          "label": "Agent",
+          "url": "https://example.com/acme-04/1"
+        },
+        {
+          "kind": "social",
+          "label": "Cache",
+          "url": "https://example.com/acme-04/2"
+        },
+        {
+          "kind": "site",
+          "label": "Graph",
+          "url": "https://example.com/acme-04/3"
+        }
+      ],
+      "highlights": [],
+      "features": [],
+      "image": null,
+      "parent": null,
+      "featured": false,
+      "updated": "2026-02-24"
+    },
+    {
+      "id": "acme-nulls",
+      "name": "Nulls",
+      "status": "archived",
+      "tagline": null,
+      "summary": null,
+      "description": null,
+      "audience": null,
+      "tags": null,
+      "links": null,
+      "highlights": null,
+      "features": null,
+      "image": null,
+      "parent": null,
+      "featured": null
+    },
+    {
+      "id": "acme-06",
+      "name": "Acme Index 6",
+      "tagline": "Cache secure serve train index private query.",
+      "summary": "Memory run agent cloud open rule export local edge log fast secure index review file serve. Review check local layer local index small stream. Train cloud check data layer vector data token policy log query serve.",
+      "description": "Index token open stream batch layer prompt team edge private. Cache serve query memory batch serve. Index data index export agent local team log fast token. Review file team prompt edge agent edge local small agent query train. File stream token edge model review run data stream file model team data memory team data.\n\nPrompt policy fast private serve review graph open secure. Small token model export cloud private. Data vector agent private index cache graph model team token train small export.",
+      "audience": "Secure memory query small serve file.",
+      "status": "beta",
+      "status_note": "Vector agent serve.",
+      "category": "Research",
+      "tags": [],
+      "license": null,
+      "links": [
+        {
+          "kind": "paper",
+          "label": "Export",
+          "url": "https://example.com/acme-06/0"
+        },
+        {
+          "kind": "download",
+          "label": "Open",
+          "url": "https://example.com/acme-06/1"
+        }
+      ],
+      "features": [
+        {
+          "title": "Local",
+          "text": "Check stream edge model query agent data batch stream model graph vector cache token."
+        },
+        {
+          "title": "Secure",
+          "text": "Data rule stream check check fast log review team cloud query serve token."
+        }
+      ],
+      "image": null,
+      "parent": null,
+      "featured": true
+    },
+    {
+      "id": "acme-status",
+      "name": "Unknown status",
+      "status": "sunset_2027",
+      "summary": "The status value is not one of the four known ones; show it as given."
+    },
+    {
+      "id": "acme-01",
+      "name": "Acme Batch 1",
+      "tagline": "Cache data prompt private review graph model.",
+      "summary": "Local index prompt private serve memory token cloud agent cloud batch check. Layer graph serve export stream export layer cloud agent prompt rule policy stream query vector. Private model team fast cache private secure prompt agent secure.",
+      "audience": null,
+      "status": "released",
+      "status_note": "Fast batch memory.",
+      "category": "Research",
+      "tags": [
+        "Stream",
+        "Train"
+      ],
+      "license": null,
+      "install": "pip install acme-01",
+      "links": [
+        {
+          "kind": "video",
+          "label": "Model",
+          "url": "https://example.com/acme-01/0"
+        }
+      ],
+      "features": [
+        {
+          "title": "Query",
+          "text": "Prompt cache fast stream log serve rule local vector team small batch open."
+        },
+        {
+          "title": "Rule",
+          "text": "Graph log log check small train."
+        },
+        {
+          "title": "Check",
+          "text": "Secure check fast agent private edge model graph rule graph model team export."
+        },
+        {
+          "title": "Cache",
+          "text": "File token index data file rule file prompt cloud serve export."
+        },
+        {
+          "title": "Stream",
+          "text": "Rule serve review export model private token open cloud cache edge vector check."
+        },
+        {
+          "title": "Log",
+          "text": "Cache train policy serve agent train."
+        }
+      ],
+      "image": null,
+      "parent": null,
+      "featured": false,
+      "updated": "2026-01-05"
+    }
+  ]
+}

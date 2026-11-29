@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "company": {
+    "name": "Soup",
+    "tagline": "Open-source tools to teach, check, run and protect AI models on your own hardware.",
+    "about": "Soup builds free, open-source tools for working with AI models on your own computer: teach a model a new skill from your examples, check its answers, run it, and keep the apps and agents built on it under control.\n\nSoup is made by MePlay, Inc., a Delaware corporation. The team is based in Astana, Kazakhstan.",
+    "contact": {
+      "email": "team@trysoup.dev"
+    },
+    "links": [
+      {"kind": "github", "label": "GitHub", "url": "https://github.com/MakazhanAlpamys/Soup"},
+      {"kind": "community", "label": "Discord", "url": "https://discord.gg/dgd2pJcjwP"},
+      {"kind": "community", "label": "Telegram", "url": "https://t.me/souptasters"},
+      {"kind": "video", "label": "YouTube", "url": "https://www.youtube.com/@SoupCLI"},
+      {"kind": "social", "label": "LinkedIn", "url": "https://www.linkedin.com/company/trysoup"},
+      {"kind": "social", "label": "X", "url": "https://x.com/trysoup_dev"}
+    ]
+  },
+  "projects": [
+    {
+      "id": "soup-cli",
+      "name": "Soup CLI",
+      "tagline": "Your data and one YAML file in. A fine-tuned model out.",
+      "summary": "A free command-line tool that teaches an open AI model a new skill from your own examples, on your own GPU or Mac. You describe the training run in one short file, and you get back a small add-on for the model (a LoRA adapter) that you can run, share or export.",
+      "description": "Soup CLI covers the whole path of a fine-tune: pick a recipe, train, check whether the new model is good enough to ship, then serve it or export it.\n\nIt supports 23 training methods, from plain supervised fine-tuning to preference methods such as DPO and reinforcement methods such as GRPO. Configs from LLaMA-Factory, Axolotl and Unsloth can be migrated with one command. Training also runs on Apple Silicon Macs through MLX.",
+      "audience": "Developers and ML engineers who want to fine-tune open models on their own hardware.",
+      "status": "released",
+      "status_note": "Version 0.78.0",
+      "category": "Developer tool",
+      "tags": ["Fine-tuning", "LoRA", "CLI", "Apple Silicon"],
+      "license": "Apache-2.0",
+      "install": "pip install \"soup-cli[train]\"",
+      "links": [
+        {"kind": "site", "label": "Get started", "url": "https://trysoup.dev/docs/getting-started"},
+        {"kind": "docs", "label": "CLI reference", "url": "https://trysoup.dev/docs/cli-reference"},
+        {"kind": "github", "label": "GitHub", "url": "https://github.com/MakazhanAlpamys/Soup"},
+        {"kind": "download", "label": "PyPI", "url": "https://pypi.org/project/soup-cli/"},
+        {"kind": "social", "label": "Product Hunt", "url": "https://www.producthunt.com/products/soup-cli"}
+      ],
+      "highlights": [
+        {"value": "23", "label": "training methods, from SFT to DPO and GRPO"},
+        {"value": "181", "label": "ready-made recipes"},
+        {"value": "21", "label": "project templates"}
+      ],
+      "features": [
+        {"title": "Teach a task", "text": "Train a model on your own examples from one soup.yaml file."},
+        {"title": "Align it", "text": "Tune answers to preferences with DPO, ORPO, KTO and other methods."},
+        {"title": "Bring a config", "text": "Move a run over from LLaMA-Factory, Axolotl or Unsloth with soup migrate."},
+        {"title": "Decide to ship", "text": "soup ship compares the new model with the old one and gives a SHIP or DON'T SHIP verdict."},
+        {"title": "Serve or export", "text": "Run an OpenAI-compatible API, or export to GGUF, ONNX or TensorRT-LLM."},
+        {"title": "Train on a Mac", "text": "Set backend: mlx to train on Apple Silicon."}
+      ],
+      "image": null,
+      "parent": null,
+      "featured": true,
+      "updated": "2026-11-20"
+    },
+    {
+      "id": "layer-streaming",
+      "name": "Layer streaming",
+      "tagline": "Peak VRAM follows a layer, not the model.",
+      "summary": "A training technique inside Soup CLI that fine-tunes a model on a graphics card too small to hold the whole model. Only the layer being trained sits in video memory; the rest waits in ordinary memory.",
+      "description": "In a measured run, Llama-3.1-8B-Instruct (4-bit NF4) was fine-tuned on a 4 GB RTX 3050 laptop GPU with a peak of 3.32 GB of video memory, at 119.6 tokens per second (Soup CLI 0.72.2, batch 1, sequence length 512).\n\nThe method is described in a preprint and was checked independently on 8× H100.",
+      "audience": "People with a small or laptop GPU, and researchers in efficient training.",
+      "status": "beta",
+      "status_note": "Part of Soup CLI, in beta",
+      "category": "Research",
+      "tags": ["Research", "Memory", "Fine-tuning"],
+      "license": "Apache-2.0",
+      "install": null,
+      "links": [
+        {"kind": "docs", "label": "How it works", "url": "https://trysoup.dev/docs/layer-streaming"},
+        {"kind": "paper", "label": "Paper", "url": "https://trysoup.dev/docs/paper"},
+        {"kind": "docs", "label": "External validation", "url": "https://trysoup.dev/docs/external-validation"},
+        {"kind": "video", "label": "8B run on video", "url": "https://youtu.be/T1LCErE943E"}
+      ],
+      "highlights": [
+        {"value": "3.32 GB", "label": "peak video memory to fine-tune an 8B model"},
+        {"value": "4 GB", "label": "laptop GPU used in the run"},
+        {"value": "119.6 tok/s", "label": "training speed in that run"}
+      ],
+      "features": [],
+      "image": null,
+      "parent": "soup-cli",
+      "featured": false,
+      "updated": "2026-11-20"
+    },
+    {
+      "id": "soup-zero",
+      "name": "Soup Zero",
+      "tagline": "Own your AI.",
+      "summary": "A desktop app to teach an AI with your files, check its answers and run it on your computer, without the command line.",
+      "description": "Soup Zero is a workbench built on top of Soup CLI. Its three parts, Teach, Check and Run, already work today through the free CLI; the app puts them behind one window.\n\nStill being built: chatting with open models, your files, instructions, knowledge, tools, watching a model at work, and team features.",
+      "audience": "Anyone who wants an AI that learns from their own files and runs on their own computer.",
+      "status": "in_development",
+      "status_note": "In final testing, not on sale yet",
+      "category": "Desktop app",
+      "tags": ["Desktop", "Local AI"],
+      "license": null,
+      "install": null,
+      "links": [
+        {"kind": "site", "label": "About Soup Zero", "url": "https://trysoup.dev/zero"},
+        {"kind": "docs", "label": "Guide", "url": "https://trysoup.dev/zero/guide"}
+      ],
+      "highlights": [],
+      "features": [
+        {"title": "Teach", "text": "Teach a model with your files. Works today through Soup CLI."},
+        {"title": "Check", "text": "Check its answers against your own test set. Works today through Soup CLI."},
+        {"title": "Run", "text": "Run the model on your computer. Works today through Soup CLI."}
+      ],
+      "image": null,
+      "parent": null,
+      "featured": true,
+      "updated": "2026-11-25"
+    },
+    {
+      "id": "soup-wall",
+      "name": "Soup Wall",
+      "tagline": "Open-source protection for AI apps and agents.",
+      "summary": "Soup Wall watches what an AI agent sends to its model and what actions it takes, applies your rules on your own machine, and keeps a record of every decision for review.",
+      "description": "Soup Wall has three parts: a local Agent next to the AI tool, a Gateway for model traffic, and a self-hosted Console to manage rules and review decisions. All of the source code is open under Apache-2.0.\n\nToday it runs as a Linux pilot on Ubuntu 24.04.",
+      "audience": "Teams that run AI agents or model-backed apps and need to keep them under control.",
+      "status": "beta",
+      "status_note": "Linux pilot",
+      "category": "Security",
+      "tags": ["Security", "AI agents", "Self-hosted"],
+      "license": "Apache-2.0",
+      "install": null,
+      "links": [
+        {"kind": "github", "label": "GitHub", "url": "https://github.com/SoupTeam/soup-wall"}
+      ],
+      "highlights": [],
+      "features": [
+        {"title": "Agent", "text": "Runs next to the AI tool and checks each action against local policy."},
+        {"title": "Gateway", "text": "Sits between apps and models and inspects model traffic."},
+        {"title": "Console", "text": "Self-hosted control plane for rules and the decision record."}
+      ],
+      "image": "images/soup-wall-mark.svg",
+      "parent": null,
+      "featured": false,
+      "updated": "2026-11-28"
+    }
+  ]
+}
