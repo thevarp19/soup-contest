@@ -37,23 +37,43 @@ function median(values) {
   return sorted.length % 2 === 1 ? sorted[mid] ?? NaN : ((sorted[mid - 1] ?? NaN) + (sorted[mid] ?? NaN)) / 2;
 }
 
+/** @param {unknown} value */
+const text = (value) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
+
 /**
- * The first project id in the file that is a non-empty string: the project page to measure.
+ * The first project in the file with an id and a name: the project page to measure.
  * @param {any} data
- * @returns {string | undefined}
+ * @returns {{ id: string, name: string } | undefined}
  */
-function firstProjectId(data) {
-  /** @type {unknown[]} */
+function firstProject(data) {
+  /** @type {any[]} */
   const projects = Array.isArray(data?.projects) ? data.projects : [];
-  for (const project of projects) {
-    const id = /** @type {{ id?: unknown } | null} */ (project)?.id;
-    if (typeof id === "string" && id.trim() !== "") return id.trim();
+  const project = projects.find((p) => text(p?.id) !== "" && text(p?.name) !== "");
+  return project ? { id: text(project.id), name: text(project.name) } : undefined;
+}
+
+/**
+ * Lighthouse reports scores, not what the page said, and it would score the "page not found" and
+ * "content unavailable" views well too. So an address is opened once before it is measured:
+ * its main heading must be the one the data calls for.
+ * @param {import("@playwright/test").Browser} browser
+ * @param {string} url
+ * @param {string} heading
+ */
+async function assertShows(browser, url, heading) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(url);
+    const shown = text(await page.locator("#main h1").innerText());
+    if (shown !== heading) throw new Error(`${url} shows "${shown}", not "${heading}": the wrong view would be measured`);
+  } finally {
+    await page.close();
   }
-  return undefined;
 }
 
 /**
  * One Lighthouse run of one page; the report is saved as HTML and JSON.
+ * Its warnings are printed, and a run that ended on another address than the one asked for is an error.
  * @param {string} url
  * @param {number} port
  * @param {string} name
@@ -73,6 +93,9 @@ async function measure(url, port, name) {
   writeFileSync(resolve(OUT, `${name}.html`), html ?? "");
   writeFileSync(resolve(OUT, `${name}.json`), json ?? "");
 
+  for (const warning of lhr.runWarnings ?? []) console.warn(`Lighthouse warning, ${name}: ${warning}`);
+  if (lhr.finalDisplayedUrl !== url) throw new Error(`${url}: Lighthouse measured ${lhr.finalDisplayedUrl} instead`);
+
   const score = (/** @type {string} */ id) => Math.round((lhr.categories[id]?.score ?? 0) * 100);
   const value = (/** @type {string} */ id) => lhr.audits[id]?.numericValue ?? NaN;
   return {
@@ -91,6 +114,8 @@ const chrome = await launch({
   chromePath: process.env.CHROME_PATH || chromium.executablePath(),
   chromeFlags: ["--headless=new", "--no-first-run"],
 });
+/** A second browser, only to look at each page before the first one measures it. */
+const viewer = await chromium.launch();
 
 /** @type {Record<string, string | number>[]} */
 const table = [];
@@ -101,13 +126,17 @@ try {
   for (const { set, project, gated } of PLAN) {
     const dataset = datasets.find((d) => d.name === set);
     if (!dataset) throw new Error(`Unknown data set: ${set}`);
-    const id = project ? firstProjectId(dataset.data) : undefined;
-    const pages = [{ label: "home", path: "" }];
-    if (id !== undefined) pages.push({ label: `project ${id}`, path: `#/projects/${encodeURIComponent(id)}` });
+    const pages = [{ label: "home", path: "", heading: text(dataset.data?.company?.name) }];
+    if (project) {
+      const first = firstProject(dataset.data);
+      if (!first) throw new Error(`The ${set} data has no project with an id and a name: there is no project page to measure`);
+      pages.push({ label: `project ${first.id}`, path: `#/projects/${encodeURIComponent(first.id)}`, heading: first.name });
+    }
 
     const served = await serveDist(dataset.data);
     try {
       for (const page of pages) {
+        await assertShows(viewer, served.url + page.path, page.heading);
         /** @type {Scores[]} */
         const runs = [];
         for (let run = 1; run <= RUNS; run += 1) {
@@ -135,6 +164,7 @@ try {
   }
 } finally {
   chrome.kill();
+  await viewer.close();
 }
 
 console.log(`Lighthouse ${RUNS > 1 ? `median of ${RUNS} runs` : "single run"}, mobile preset, uncompressed static server`);
