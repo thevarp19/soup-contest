@@ -100,7 +100,7 @@ function facts(project: Project): HTMLElement | undefined {
     parent !== undefined && fact('Parent project', h('span', { dir: 'auto' }, parent.id)),
     id !== '' && fact('Project ID', h('span', { dir: 'auto' }, id)),
   ].filter((r): r is HTMLElement => r !== false);
-  return rows.length > 0 ? h('dl', { class: 'dl project__facts' }, rows) : undefined;
+  return rows.length > 0 ? h('dl', { class: 'dl' }, rows) : undefined;
 }
 
 /** Another project, by name, with its status and its own one-line statement. A link when it has a page. */

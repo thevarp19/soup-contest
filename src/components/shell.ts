@@ -3,7 +3,7 @@ import { h } from '../dom';
 import { siteFooter } from './footer';
 import { siteHeader } from './header';
 
-export interface Shell { root: HTMLElement; main: HTMLElement }
+interface Shell { root: HTMLElement; main: HTMLElement }
 
 function mainRegion(): HTMLElement {
   return h('main', { id: 'main', class: 'site-main', tabIndex: -1 });

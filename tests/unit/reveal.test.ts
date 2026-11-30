@@ -3,8 +3,11 @@ import { h } from '../../src/dom';
 import { reveal } from '../../src/reveal';
 
 /** A section as the home page builds one: a heading, then content. `hidden` sections are those a filter has emptied. */
-const section = (title: string, hidden = false): HTMLElement =>
-  h('section', { hidden }, h('h2', null, title), h('p', null, 'Content'));
+const section = (title: string, hidden = false): HTMLElement => {
+  const el = h('section', null, h('h2', null, title), h('p', null, 'Content'));
+  el.hidden = hidden;
+  return el;
+};
 
 const landed = (root: ParentNode): (string | null)[] =>
   [...root.querySelectorAll('[data-landed]')].map((el) => el.textContent);

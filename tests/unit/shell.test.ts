@@ -229,7 +229,7 @@ describe('statusBadge', () => {
 
 describe('icons', () => {
   it('icon() builds a decorative inline svg', () => {
-    const svg = icon('search');
+    const svg = icon('copy');
     expect(svg.namespaceURI).toBe('http://www.w3.org/2000/svg');
     expect(svg.getAttribute('aria-hidden')).toBe('true');
     expect(svg.querySelectorAll('path').length).toBeGreaterThan(0);

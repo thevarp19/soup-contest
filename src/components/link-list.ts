@@ -2,7 +2,7 @@ import type { SafeLink } from '../data/types';
 import { h, text } from '../dom';
 import { linkIcon } from './icons';
 
-export interface LinkListOptions {
+interface LinkListOptions {
   /** Also show what kind of link each one is and its written-out address. */
   showAddress?: boolean;
 }

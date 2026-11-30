@@ -147,7 +147,7 @@ export function homeView(site: Site): View {
   const filters = site.projects.length >= FILTERS_FROM && filtersBar(site, (state) => applyFilters(rows, state));
   return {
     title: company.name,
-    node: h('div', { class: 'container home' },
+    node: h('div', { class: 'container' },
       hero(site, rows),
       rows.length > 0
         ? h('section', { id: 'projects', class: filters ? 'projects projects--filters' : 'projects', aria: { label: 'Projects' } },

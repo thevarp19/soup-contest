@@ -74,14 +74,14 @@ function fullCard(project: Project): HTMLElement {
   const hasFooter = category !== undefined || parent !== undefined || href !== undefined;
   const footer = hasFooter && h('div', { class: 'card__footer' },
     category !== undefined && text('span', 'chip', category),
-    parent !== undefined && h('span', { class: 'card__parent' },
+    parent !== undefined && h('span', null,
       'Part of ', h('a', { href: projectHref(parent.id), dir: 'auto' }, parent.name)),
     href !== undefined && h('a', { class: 'card__more', href, aria: { label: `Details: ${name}` } }, 'Details'),
   );
 
   return h('article', {
     class: ['card', featured && 'card--featured', href !== undefined && 'card--link'].filter(Boolean).join(' '),
-    dataset: { projectKey: project.key, status: project.status.key, category: category ?? '' },
+    dataset: { projectKey: project.key, status: project.status.key },
     on: href !== undefined ? { click: openOnPress(href) } : {},
   }, head, body, footer);
 }

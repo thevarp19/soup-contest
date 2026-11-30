@@ -30,19 +30,16 @@ const ICONS = {
   'status-archived': ['M4.5 5h15a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M5.5 9.5V18a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5', 'M10 13.5h4'],
   'status-other': [RING, ['M12 10.25a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 0 0 0-3.5z', 'fill']],
   // interface
-  'arrow-right': ['M5 12h14', 'M13.5 6.5L19 12l-5.5 5.5'],
   'arrow-left': ['M19 12H5', 'M10.5 6.5L5 12l5.5 5.5'],
   'arrow-down': ['M12 5v14', 'M6.5 13.5L12 19l5.5-5.5'],
   copy: ['M9.5 8.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z', 'M15.5 8.5v-3a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
-  close: ['M6 6l12 12', 'M18 6L6 18'],
-  search: ['M10.5 4.5a6 6 0 1 0 0 12a6 6 0 0 0 0-12z', 'M15 15l4.5 4.5'],
   star: ['M12 3.5l2.6 5.4l5.9.8l-4.3 4.1l1.1 5.9l-5.3-2.8l-5.3 2.8l1.1-5.9l-4.3-4.1l5.9-.8z'],
   sun: ['M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z', 'M12 2.5v2', 'M12 19.5v2', 'M2.5 12h2', 'M19.5 12h2', 'M5.3 5.3l1.4 1.4', 'M17.3 17.3l1.4 1.4', 'M5.3 18.7l1.4-1.4', 'M17.3 6.7l1.4-1.4'],
   moon: ['M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'],
 } satisfies Record<string, Shape[]> & Record<`status-${StatusKind}`, Shape[]>;
 
-export type IconName = keyof typeof ICONS;
+type IconName = keyof typeof ICONS;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

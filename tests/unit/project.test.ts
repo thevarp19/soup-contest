@@ -33,6 +33,8 @@ const viewOf = (s: Site, id: string): HTMLElement => projectView(s, byId(s, id))
 const texts = (root: ParentNode, selector: string): (string | null)[] =>
   [...root.querySelectorAll(selector)].map((el) => el.textContent);
 const headings = (root: ParentNode): (string | null)[] => texts(root, 'h2');
+/** The "Details" section of a project page: the list of its plain facts. */
+const DETAILS = '[aria-labelledby="project-details-title"]';
 
 /** What a value of the raw file looks like on the page: trimmed text, or nothing when it is absent. */
 const shown = (v: unknown): string[] => {
@@ -209,7 +211,7 @@ describe('projectView: status and featured', () => {
 
   it('also gives the status value exactly as the data holds it, in the details, for a known status and for any other', () => {
     const value = (status: unknown): string | undefined => {
-      const row = [...page({ id: 'a', name: 'A', status }).querySelectorAll('.project__facts > .dl__row')]
+      const row = [...page({ id: 'a', name: 'A', status }).querySelectorAll(`${DETAILS} .dl__row`)]
         .find((r) => r.querySelector('dt')!.textContent === 'Status');
       if (row) expect(row.querySelector('dd > [dir="auto"]')!.textContent).toBe(row.querySelector('dd')!.textContent);
       return row?.querySelector('dd')!.textContent ?? undefined;
@@ -225,7 +227,7 @@ describe('projectView: status and featured', () => {
 
   it('a project without a status has no status row', () => {
     for (const status of [undefined, null, '', '  ', []]) {
-      expect(texts(page({ id: 'a', name: 'A', status }), '.project__facts dt')).toEqual(['Project ID']);
+      expect(texts(page({ id: 'a', name: 'A', status }), `${DETAILS} dt`)).toEqual(['Project ID']);
     }
   });
 });
@@ -279,7 +281,7 @@ describe('projectView: image', () => {
   const imageOf = (image: string): HTMLElement => page({ id: 'a', name: 'Alpha', image });
   /** The value cell of the `Image` row of the details list. */
   const imageCell = (node: HTMLElement): HTMLElement => {
-    const row = [...node.querySelectorAll('.project__facts > .dl__row')].find((r) => r.querySelector('dt')!.textContent === 'Image');
+    const row = [...node.querySelectorAll(`${DETAILS} .dl__row`)].find((r) => r.querySelector('dt')!.textContent === 'Image');
     if (!row) throw new Error('no Image row');
     return row.querySelector('dd')!;
   };
@@ -300,7 +302,7 @@ describe('projectView: image', () => {
 
   it('the value as given is a row of the details, between the date and the id', () => {
     const node = page({ id: 'a', name: 'Alpha', image: ' ./images/a.png ', category: 'Tool', updated: '2026-01-01' });
-    expect(texts(node, '.project__facts dt')).toEqual(['Category', 'Last updated', 'Image', 'Project ID']);
+    expect(texts(node, `${DETAILS} dt`)).toEqual(['Category', 'Last updated', 'Image', 'Project ID']);
     const cell = imageCell(node);
     expect(cell.textContent).toBe('./images/a.png');
     expect(cell.querySelector('a')).toBeNull();
@@ -356,14 +358,14 @@ describe('projectView: image', () => {
     const s = load({ company: { name: 'Co' }, projects: [{ name: 'No id', image: 'ftp://files.example/a.png' }] });
     const node = projectView(s, s.projects[0]!).node;
     expect(headings(node)).toEqual(['Details']);
-    expect(texts(node, '.project__facts dt')).toEqual(['Image']);
+    expect(texts(node, `${DETAILS} dt`)).toEqual(['Image']);
     expect(imageCell(node).textContent).toBe('ftp://files.example/a.png');
   });
 });
 
 describe('projectView: details', () => {
   it('lists category, tags, license, date and id under their labels', () => {
-    const rows = [...viewOf(real, 'soup-cli').querySelectorAll('.project__facts > .dl__row')];
+    const rows = [...viewOf(real, 'soup-cli').querySelectorAll(`${DETAILS} .dl__row`)];
     expect(rows.map((row) => row.querySelector('dt')!.textContent)).toEqual(
       ['Category', 'Tags', 'License', 'Last updated', 'Status', 'Project ID']);
     expect(rows.map((row) => row.querySelector('dd')!.textContent)).toEqual(
@@ -394,14 +396,14 @@ describe('projectView: related projects', () => {
   });
 
   const detail = (node: HTMLElement, label: string): Element | undefined =>
-    [...node.querySelectorAll('.project__facts > .dl__row')].find((r) => r.querySelector('dt')!.textContent === label);
+    [...node.querySelectorAll(`${DETAILS} .dl__row`)].find((r) => r.querySelector('dt')!.textContent === label);
 
   it('shows the parent as the data names it in Details, whether or not a project has that id', () => {
     const child = viewOf(stress, 'acme-child');
     expect(detail(child, 'Parent project')!.querySelector('dd')!.textContent).toBe('acme-01');
     expect(detail(child, 'Parent project')!.querySelector('dd > span')!.getAttribute('dir')).toBe('auto');
     expect(detail(child, 'Parent project')!.querySelector('a')).toBeNull();
-    expect(texts(child, '.project__facts dt')).toEqual(['Status', 'Parent project', 'Project ID']);
+    expect(texts(child, `${DETAILS} dt`)).toEqual(['Status', 'Parent project', 'Project ID']);
 
     const orphan = viewOf(stress, 'acme-orphan');
     expect(detail(orphan, 'Parent project')!.querySelector('dd')!.textContent).toBe('no-such-project');

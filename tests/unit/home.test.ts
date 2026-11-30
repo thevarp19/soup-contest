@@ -207,7 +207,7 @@ describe('projectCard', () => {
     const p = byId(real, 'soup-cli');
     const card = projectCard(p);
     expect(card.tagName).toBe('ARTICLE');
-    expect(card.dataset).toMatchObject({ projectKey: p.key, status: 'released', category: 'Developer tool' });
+    expect({ ...card.dataset }).toEqual({ projectKey: p.key, status: 'released' });
     expect(card.className).toBe('card card--featured card--link');
     const title = card.querySelector('h3 a')!;
     expect(title.textContent).toBe('Soup CLI');
@@ -242,7 +242,7 @@ describe('projectCard', () => {
   it('a project with only id, name and status is a name, a badge and a way in', () => {
     const card = projectCard(byId(stress, 'acme-bare'));
     expect(card.textContent).toBe('BareAvailable nowDetails');
-    expect(card.dataset.category).toBe('');
+    expect(card.querySelector('.chip, .card__body')).toBeNull();
   });
 
   it('an unknown status is shown as given and keyed by its raw value', () => {

@@ -1,11 +1,10 @@
 export type Child = Node | string | undefined | false;
 
-export interface Props {
+interface Props {
   class?: string;
   id?: string;
   href?: string;
   dir?: string;
-  hidden?: boolean;
   type?: string;
   role?: string;
   tabIndex?: number;
@@ -36,7 +35,6 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     if (props.id !== undefined) el.id = props.id;
     if (props.href !== undefined) el.setAttribute('href', props.href);
     if (props.dir !== undefined) el.setAttribute('dir', props.dir);
-    if (props.hidden !== undefined) el.hidden = props.hidden;
     if (props.type !== undefined) el.setAttribute('type', props.type);
     if (props.role !== undefined) el.setAttribute('role', props.role);
     if (props.tabIndex !== undefined) el.tabIndex = props.tabIndex;

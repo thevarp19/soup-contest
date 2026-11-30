@@ -34,7 +34,7 @@
  *          --text-xs … --text-4xl: a modular scale; from xl up the steps are
  *          fluid between 360 px and 1440 px.
  *
- * Space    --space-1 … --space-9 on a 4 px base (4 8 12 16 24 32 48 64 96).
+ * Space    --space-1 … --space-8 on a 4 px base (4 8 12 16 24 32 48 64).
  *          --gutter       side padding of the page
  *          --section-gap  distance between top-level sections
  *
@@ -111,7 +111,6 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 4rem;
-  --space-9: 6rem;
   --gutter: clamp(1rem, 0.5rem + 2.22vw, 2.5rem);
   --section-gap: clamp(3.5rem, 2.67rem + 3.7vw, 6rem);
 

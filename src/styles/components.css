@@ -45,16 +45,6 @@
 
 /* ---------- Text roles ---------- */
 
-/* The one big statement of a view. Long statements should use h1/h2 sizes instead. */
-.display {
-  font-family: var(--font-display);
-  font-size: var(--text-4xl);
-  font-weight: 540;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
 /* Supporting sentence under a heading. */
 .lead {
   max-width: var(--measure);
@@ -70,15 +60,6 @@
 
 .prose > * + * {
   margin-block-start: 1em;
-}
-
-.muted {
-  color: var(--ink-2);
-}
-
-.quiet {
-  color: var(--ink-3);
-  font-size: var(--text-sm);
 }
 
 /* A short interface word in front of a value, e.g. "For:". */
@@ -342,11 +323,6 @@ a.link-icon:hover > .icon {
   background: var(--accent-hover);
 }
 
-.btn--quiet {
-  border-color: transparent;
-  background: none;
-}
-
 /* A toggle that is on (aria-pressed="true"). */
 .btn[aria-pressed="true"] {
   border-color: var(--accent);
@@ -496,7 +472,7 @@ a.link-icon:hover > .icon {
   color: var(--ink-2);
 }
 
-/* Pushed to the bottom so the last rows of neighbouring cards line up. */
+/* The last line of a card: its category, the project it is part of, and the way to its page. */
 .card__footer {
   display: flex;
   flex-wrap: wrap;
