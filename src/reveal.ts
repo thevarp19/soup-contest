@@ -9,7 +9,7 @@ function prefersReducedMotion(): boolean {
 }
 
 const LANDED = 'data-landed';
-/** How long a heading stays marked: a little longer than the fade it gets in components.css ("Landing"). */
+/** How long a heading stays marked: a little longer than the fade it gets in components/home.css ("Landing"). */
 const LANDED_MS = 2000;
 
 /**

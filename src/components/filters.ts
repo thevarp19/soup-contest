@@ -122,7 +122,7 @@ export function filtersBar(site: Site, onChange: (state: FilterState) => void): 
    * The line under the fields, ahead of the toggles, in view while the reader types: how many projects
    * are shown, and the way back to all of them. It is a live region, so it is always on the page and
    * screen readers hear what is put into it. While nothing is filtered it holds nothing at all,
-   * and an element that holds nothing takes no room (components.css).
+   * and an element that holds nothing takes no room (components/filters.css).
    */
   const result = h('div', { class: 'filters__result', aria: { live: 'polite' } });
 

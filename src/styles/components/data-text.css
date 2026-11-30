@@ -1,0 +1,18 @@
+/*
+ * The last sheet: one rule for the blocks of text that come from the data, whatever component they are in.
+ * Text blocks from the data keep their own line breaks: a single line break in a tagline, a summary,
+ * a paragraph, a feature, an audience or a status note is a new line on the page.
+ * (An empty line is a new paragraph; the data layer has already split on those.)
+ */
+.hero__statement,
+.lead,
+.prose > p,
+.card__tagline,
+.card__summary,
+.card__audience > :last-child,
+.status__note,
+.project__tagline,
+.features__text,
+.related__tagline {
+  white-space: pre-line;
+}

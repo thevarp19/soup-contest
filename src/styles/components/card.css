@@ -1,0 +1,170 @@
+/* The card of one project on the home page. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  transition: border-color 0.12s;
+}
+
+.card > * {
+  max-width: 100%;
+}
+
+.card__title {
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.015em;
+}
+
+.card__title > a {
+  text-decoration-line: none;
+}
+
+.card__title > a:hover {
+  text-decoration-line: underline;
+}
+
+/* The two blocks of a project card: what it is (name, status, tagline) and what it does (summary, audience). */
+.card__head,
+.card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  align-self: stretch;
+}
+
+.card__head > *,
+.card__body > * {
+  max-width: 100%;
+}
+
+/* Title row of a featured card: the name, and the featured marker at the far end. */
+.card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  align-self: stretch;
+}
+
+/* The project's own one-line statement, in the voice of the page. */
+.card__tagline {
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  line-height: 1.45;
+}
+
+/* "For:" and who it is for, as two columns: the answer wraps beside the label, not under it. */
+.card__audience {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.4em;
+  color: var(--ink-2);
+}
+
+/* The last line of a card: its category, the project it is part of, and the way to its page. */
+.card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  align-self: stretch;
+  margin-block-start: auto;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.card__more {
+  padding-block: var(--space-1);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/*
+ * --link: a card of a project with a page of its own. A press anywhere on it opens the project
+ * (project-card.ts); nothing is laid over the card, so its text can still be selected.
+ * The title and "Details" are the links for the keyboard, each with its own focus ring.
+ */
+.card--link {
+  cursor: pointer;
+}
+
+.card--link:hover {
+  border-color: var(--line-strong);
+}
+
+.card--featured.card--link:hover {
+  border-color: var(--accent-hover);
+}
+
+/* The title answers a pointer anywhere on the card as it answers one on itself ... */
+.card--link:hover .card__title > a {
+  color: var(--accent-text);
+  text-decoration-line: underline;
+}
+
+/* ... except while the pointer is on another link of the card, which leads somewhere of its own. */
+.card--link:has(.card__footer a:hover) .card__title > a {
+  color: inherit;
+  text-decoration-line: none;
+}
+
+.card__title > a {
+  border-radius: var(--radius-s);
+}
+
+/*
+ * Featured: an accent border, lifted off the page, taller, with a display-size title.
+ * The side padding stays that of a plain card so the text of both lines up.
+ */
+.card--featured {
+  gap: var(--space-4);
+  padding-block: clamp(var(--space-5), 0.9rem + 2.6vw, var(--space-6));
+  border-color: var(--accent);
+  box-shadow: var(--shadow-1);
+}
+
+.card--featured .card__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+/*
+ * From 48rem a project card is a row: what it is on the left, what it does on the right,
+ * so names, statuses and summaries line up down the page. A card with no summary or
+ * audience has nothing for the right side and stays one block.
+ */
+@media (min-width: 48rem) {
+  .card:has(> .card__body) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .card:has(> .card__body) > .card__body {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .card:has(> .card__body) > .card__footer {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+
+  .card--featured .card__tagline {
+    font-size: var(--text-lg);
+  }
+}

@@ -1,0 +1,187 @@
+/*
+ * The search field and the filters above the projects of the home page.
+ * A strip of quiet controls on top of the first rule of the list: each a label and its control,
+ * like "Category" and its select. It has no rule or heading of its own and costs one line of
+ * controls where they fit. While a filter is on, a line under the fields says how many projects
+ * are shown; with no filter that line is not there at all. Everything wraps; nothing can widen the page.
+ */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block-end: var(--space-3);
+}
+
+/* A scroll to the projects stops a little above the strip. */
+.projects--filters {
+  scroll-margin-block-start: var(--space-5);
+}
+
+.filters__main,
+.filters__field,
+.filters__statuses {
+  display: flex;
+  align-items: center;
+}
+
+.filters__main {
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+
+.filters__field {
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+/* The search field takes the room that is left, up to a width a name or a few words can fill. */
+.filters__field--search {
+  flex: 1 1 16rem;
+  max-inline-size: 32rem;
+}
+
+.filters__field > .label,
+.filters__statuses > .label {
+  flex: none;
+}
+
+.filters__input,
+.filters__select {
+  min-block-size: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background-color: var(--surface);
+  font-size: var(--text-md);
+  line-height: 1.3;
+  transition: border-color 0.12s;
+}
+
+.filters__input:hover,
+.filters__select:hover {
+  border-color: var(--ink);
+}
+
+.filters__input {
+  flex: 1 1 8rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.filters__input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+/* A set width, so the longest option decides neither the size of the select nor where it stands. */
+.filters__select {
+  flex: 0 1 auto;
+  inline-size: 11rem;
+  max-inline-size: 100%;
+}
+
+/*
+ * The line under the fields: how many projects are shown, and the way back to all of them.
+ * --line-height is one line of its text.
+ */
+.filters__result {
+  --line-height: 1.3125rem;
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--line-height);
+}
+
+/*
+ * With no filter on the line holds nothing, and an empty line would be an empty box. It is taken
+ * out of the layout: no size, no gap. It is still in the page (not display: none), because it is
+ * the live region that announces the first count when a filter is switched on.
+ */
+.filters__result:empty {
+  position: absolute;
+}
+
+.filters__count {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.filters__count[data-empty] {
+  color: var(--ink);
+}
+
+/* Looks like a link in the line; its target is as tall as a control and lies in the gaps around the line. */
+.filters__clear {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  line-height: inherit;
+  text-decoration: underline 1px var(--accent);
+  text-underline-offset: 0.2em;
+  transition: color 0.12s;
+}
+
+.filters__clear:hover {
+  color: var(--accent-text);
+}
+
+.filters__clear::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--line-height) - var(--control-height)) / 2) calc(-1 * var(--space-2));
+}
+
+/* "Status" and one toggle per status: plain outline controls, so they are not taken for the counts in the hero. */
+.filters__statuses {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filters__status {
+  padding-inline: var(--space-3);
+  font-weight: 550;
+  text-align: start;
+}
+
+.filters__status > .icon,
+.filters__n {
+  color: var(--ink-3);
+}
+
+.filters__n {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pressed: the status icon gives way to a check mark, and everything takes the accent of a pressed control. */
+.filters__status[aria-pressed="false"] > .icon:nth-child(2),
+.filters__status[aria-pressed="true"] > .icon:first-child {
+  display: none;
+}
+
+.filters__status[aria-pressed="true"] > .icon,
+.filters__status[aria-pressed="true"] > .filters__n {
+  color: inherit;
+}
+
+/* Room for fields and toggles side by side: the toggles take up to half of the strip and wrap inside it. */
+@media (min-width: 72rem) {
+  .filters {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+
+  .filters__main {
+    flex: 1 1 0;
+  }
+
+  .filters__statuses {
+    flex: 0 1 auto;
+    max-inline-size: 50%;
+  }
+}

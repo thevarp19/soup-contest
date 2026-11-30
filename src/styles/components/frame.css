@@ -1,0 +1,110 @@
+/* The header and the footer of the page frame (the frame itself is in layout.css). */
+
+/* ---------- Header ---------- */
+
+.site-header {
+  border-block-end: 1px solid var(--line);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+  padding-block: var(--space-2);
+}
+
+.wordmark {
+  max-width: 100%;
+  padding-block: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.015em;
+  text-decoration-line: none;
+}
+
+.wordmark:hover {
+  color: inherit;
+  text-decoration-line: underline;
+}
+
+.site-header__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline: calc(-1 * var(--space-3));
+}
+
+.site-nav {
+  display: flex;
+}
+
+.nav-link,
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--ink-2);
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.nav-link {
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  flex: none;
+  inline-size: var(--control-height);
+}
+
+.nav-link:hover,
+.icon-btn:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.nav-link:active,
+.icon-btn:active,
+.icon-btn[aria-pressed="true"] {
+  color: var(--accent-text);
+}
+
+/* The switch shows the theme that is on: sun for light, moon for dark. */
+.theme-switch[aria-pressed="true"] .icon:first-child,
+.theme-switch[aria-pressed="false"] .icon:last-child {
+  display: none;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  border-block-start: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-7);
+  padding-block: var(--space-6);
+}
+
+.site-footer__name {
+  max-width: 100%;
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}

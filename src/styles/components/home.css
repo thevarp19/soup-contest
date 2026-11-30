@@ -1,0 +1,231 @@
+/* The home page: the hero, the groups of projects by status, the company, and the mark a jump leaves. */
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding-block: clamp(var(--space-6), 1.33rem + 2.96vw, var(--space-8)) var(--space-7);
+}
+
+.hero__intro,
+.hero__summary {
+  max-width: 100%;
+}
+
+.hero > .lead {
+  font-size: clamp(var(--text-md), 0.897rem + 0.735vw, var(--text-lg));
+}
+
+/*
+ * The company name and, under it in a lighter voice, its tagline: one statement in two tones.
+ * data-scale (l, m, s) is chosen from the length of the two strings.
+ */
+.hero__intro {
+  --hero-size: var(--text-4xl);
+  --hero-leading: 1.05;
+}
+
+.hero__intro[data-scale="m"] {
+  --hero-size: var(--text-3xl);
+  --hero-leading: 1.1;
+}
+
+.hero__intro[data-scale="s"] {
+  --hero-size: var(--text-2xl);
+  --hero-leading: 1.18;
+}
+
+.hero__name,
+.hero__statement {
+  font-family: var(--font-display);
+  font-size: var(--hero-size);
+  line-height: var(--hero-leading);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hero__name {
+  font-weight: 640;
+}
+
+.hero__statement {
+  color: var(--ink-2);
+  font-weight: 460;
+}
+
+/* "4 projects" and one button per status that has any. */
+.hero__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.hero__total {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.hero__jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.hero__jumps > li {
+  display: flex;
+  max-width: 100%;
+}
+
+/* A count in the colours of its status (data-status); pressing it scrolls to that group. */
+.status-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-block-size: var(--control-height);
+  padding: var(--space-2) 0.625rem;
+  border: 1px solid var(--status-line);
+  border-radius: var(--radius-m);
+  background: var(--status-bg);
+  color: var(--status-fg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: start;
+  transition: border-color 0.12s;
+}
+
+.status-jump:hover {
+  border-color: var(--status-fg);
+}
+
+/* The number and the words it counts, as two boxes: long words wrap beside the number. */
+.status-jump__text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  min-width: 0;
+}
+
+.status-jump strong {
+  flex: none;
+  font-weight: 700;
+}
+
+.status-jump > .icon:last-child {
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+/* ---------- Status groups and about ---------- */
+
+/*
+ * Below the hero the page is a list of ruled rows: one per status, then the company.
+ * From 64rem each row is split (layout.css): its heading is a left rail that stays
+ * in view while the row scrolls, so the status of the cards beside it is always on screen.
+ * A scroll to a row stops with its heading where the rail sticks.
+ */
+.projects,
+.group,
+.about {
+  scroll-margin-block-start: calc(var(--space-5) - var(--space-7));
+}
+
+.group,
+.about,
+.projects-empty {
+  padding-block-start: var(--space-7);
+  border-block-start: 1px solid var(--line);
+}
+
+.group {
+  padding-block-end: var(--space-7);
+}
+
+/* The projects of a group, one under another. */
+.group__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.group__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.group__title > .icon {
+  inline-size: 1em;
+  block-size: 1em;
+  margin-block-start: 0.09em;
+  color: var(--status-fg);
+}
+
+@media (min-width: 64rem) {
+  .group > .section__head {
+    position: sticky;
+    inset-block-start: var(--space-5);
+  }
+
+  .group__title,
+  .about h2 {
+    font-size: var(--text-xl);
+    line-height: 1.22;
+  }
+
+  .group .section__note {
+    margin-block-start: var(--space-2);
+  }
+}
+
+.projects-empty {
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+}
+
+.about__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Contact address and company links in aligned columns. */
+.about .link-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+/* ---------- Landing ---------- */
+
+/*
+ * A jump inside the page (a count in the hero, a section control of the header) stops at a section,
+ * and reveal.ts marks the heading there with data-landed. The heading is tinted for a moment and
+ * the tint fades, so the eye finds where the page stopped. The tint is a background with a shadow of
+ * the same colour around it: no element is added and nothing moves.
+ * Under prefers-reduced-motion nothing is marked and this rule does not apply.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-landed] {
+    border-radius: var(--radius-s);
+    animation: landed 1.8s ease-out;
+  }
+}
+
+@keyframes landed {
+  0%,
+  35% {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 var(--space-2) var(--accent-soft);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 var(--space-2) transparent;
+  }
+}

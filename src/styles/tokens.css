@@ -26,7 +26,7 @@
  *              -fg is AA on its own -bg and on --bg, --surface and --fill.
  *          Any element with data-status="<kind>" exposes the matching colours
  *          to itself and its children as --status-fg, --status-bg, --status-line
- *          (see components.css); unknown values get the neutral "other" set.
+ *          (see components/common.css); unknown values get the neutral "other" set.
  *
  * Type     --font-display  h1, h2 and lead statements (Literata)
  *          --font-text     everything else (Golos Text)

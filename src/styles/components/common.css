@@ -1,0 +1,73 @@
+/*
+ * Pieces every view uses: icons, the colours of a status, text roles.
+ * Class names here and in the other component sheets are flat BEM: .block, .block__part, .block--variant.
+ */
+
+/* ---------- Icons ---------- */
+
+.icon {
+  display: inline-block;
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  vertical-align: -0.25em;
+}
+
+/* ---------- Status colours ---------- */
+
+/* data-status="<kind>" publishes the colours of that status to the element and its children. */
+[data-status] {
+  --status-fg: var(--status-other-fg);
+  --status-bg: var(--status-other-bg);
+  --status-line: var(--status-other-line);
+}
+
+[data-status="released"] {
+  --status-fg: var(--status-released-fg);
+  --status-bg: var(--status-released-bg);
+  --status-line: var(--status-released-line);
+}
+
+[data-status="beta"] {
+  --status-fg: var(--status-beta-fg);
+  --status-bg: var(--status-beta-bg);
+  --status-line: var(--status-beta-line);
+}
+
+[data-status="in_development"] {
+  --status-fg: var(--status-in_development-fg);
+  --status-bg: var(--status-in_development-bg);
+  --status-line: var(--status-in_development-line);
+}
+
+[data-status="archived"] {
+  --status-fg: var(--status-archived-fg);
+  --status-bg: var(--status-archived-bg);
+  --status-line: var(--status-archived-line);
+}
+
+/* ---------- Text roles ---------- */
+
+/* Supporting sentence under a heading. */
+.lead {
+  max-width: var(--measure);
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+/* Running text: paragraphs at a readable measure. */
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-block-start: 1em;
+}
+
+/* A short interface word in front of a value, e.g. "For:". */
+.label {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}

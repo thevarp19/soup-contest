@@ -58,7 +58,8 @@ src/views/         home, project, not-found, load-error
 src/components/    project card, status badge, filters, link list, install block, header, footer
 src/dom.ts         element helper; data enters the DOM only as text nodes and vetted attributes
                    (no innerHTML anywhere)
-src/styles/        tokens (light and dark), fonts, base, layout, components
+src/styles/        tokens (light and dark), fonts, base, layout; components/ has one sheet per
+                   group of components (card, home, filters, project ...)
 tests/unit/        Vitest tests
 tests/gate/        Playwright gate replay, its static server and data sets
 tests/fixtures/    site.stress.json, the awkward data of the contest kit
