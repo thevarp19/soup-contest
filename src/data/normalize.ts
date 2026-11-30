@@ -17,6 +17,16 @@ function setOpt<T extends object, K extends keyof T>(o: T, k: K, v: T[K] | undef
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** An id is an address only if it can be written into one; half of a surrogate pair, for one, cannot. */
+function encodable(id: string): boolean {
+  try {
+    encodeURIComponent(id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function toCompany(raw: unknown): Company {
   const c = obj(raw);
   const company: Company = {
@@ -52,7 +62,7 @@ function toProject(raw: unknown, index: number, baseUrl: string): Project {
   const p: Project = {
     key: `p${index}`,
     id,
-    routable: id !== '',
+    routable: id !== '' && encodable(id),
     name: str(r.name) ?? (id !== '' ? id : 'Untitled project'),
     status: toStatus(r.status, r.status_note),
     featured: r.featured === true,

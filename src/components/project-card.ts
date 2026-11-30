@@ -21,12 +21,36 @@ function openOnPress(href: string): (event: MouseEvent) => void {
 }
 
 /**
+ * What is left of a card that could not be built: the name of the project and, if that can be built,
+ * its status. The home page has to name every project whatever else goes wrong.
+ */
+function nameOnlyCard(project: Project): HTMLElement {
+  let badge: HTMLElement | undefined;
+  try {
+    badge = statusBadge(project.status);
+  } catch {
+    /* the name alone */
+  }
+  return h('article', { class: 'card', dataset: { projectKey: project.key } },
+    h('div', { class: 'card__head' }, text('h3', 'card__title', project.name), badge));
+}
+
+/**
  * One project on the home page, in the order a reader asks about it:
  * what is it, can I use it, what does it do, who is it for.
  * Parts without data are not created; a project without a page of its own gets no link.
  * Keyboard and screen reader users open the project by its title or by "Details".
+ * It never throws: one project that cannot be drawn must not cost the page its other cards.
  */
 export function projectCard(project: Project): HTMLElement {
+  try {
+    return fullCard(project);
+  } catch {
+    return nameOnlyCard(project);
+  }
+}
+
+function fullCard(project: Project): HTMLElement {
   const { name, featured, tagline, summary, audience, category } = project;
   const href = project.routable ? projectHref(project.id) : undefined;
   const parent = project.parent?.project;

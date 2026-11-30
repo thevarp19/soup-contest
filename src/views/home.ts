@@ -77,11 +77,9 @@ function hero(site: Site, rows: GroupRow[]): HTMLElement {
 }
 
 /** The projects of one status under a plain-words heading, which also names the section for screen readers. */
-function groupRow(group: StatusGroup, index: number): GroupRow {
+function groupSection(group: StatusGroup, index: number, note: HTMLElement, list: HTMLElement): HTMLElement {
   const titleId = `group-${index}-title`;
-  const cards = group.projects.map((project): [Project, HTMLElement] => [project, projectCard(project)]);
-  const note = h('p', { class: 'section__note' }, projectCount(cards.length));
-  const section = h('section', {
+  return h('section', {
     class: 'group section--split', dataset: { group: group.key, status: group.kind }, aria: { labelledby: titleId },
   },
     h('div', { class: 'section__head' },
@@ -89,8 +87,24 @@ function groupRow(group: StatusGroup, index: number): GroupRow {
         icon(`status-${group.kind}`), h('span', { dir: 'auto' }, group.heading)),
       note,
     ),
-    h('div', { class: 'group__list' }, cards.map(([, card]) => card)),
+    list,
   );
+}
+
+/**
+ * One status on the page. Like a card, a section never costs the page its projects:
+ * if it cannot be built, its cards go on the page without the heading.
+ */
+function groupRow(group: StatusGroup, index: number): GroupRow {
+  const cards = group.projects.map((project): [Project, HTMLElement] => [project, projectCard(project)]);
+  const note = h('p', { class: 'section__note' }, projectCount(cards.length));
+  const list = h('div', { class: 'group__list' }, cards.map(([, card]) => card));
+  let section: HTMLElement;
+  try {
+    section = groupSection(group, index, note, list);
+  } catch {
+    section = h('section', { class: 'group' }, list);
+  }
   return { group, section, note, cards };
 }
 

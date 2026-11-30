@@ -143,3 +143,23 @@ describe('normalizeSite robustness', () => {
     expect(e('')).toBeUndefined();
   });
 });
+
+describe('ids that cannot be an address', () => {
+  // A lone surrogate cannot be percent-encoded: encodeURIComponent throws on it.
+  const LONE = 'bad\ud800id';
+
+  it('a project whose id cannot be written into an address is kept, without a page of its own', () => {
+    const s = mk([{ id: LONE, name: 'Lone' }, { id: 'fine', name: 'Fine', parent: LONE }]);
+    expect(s.projects.map((p) => [p.name, p.routable])).toEqual([['Lone', false], ['Fine', true]]);
+    expect([...s.byId.keys()]).toEqual(['fine']);
+    expect(s.projects[1]!.parent).toEqual({ id: LONE });
+    expect(s.projects[0]!.children).toEqual([]);
+  });
+
+  it('every other id is an address, whatever its characters', () => {
+    const ids = ['50%', 'a%20b', 'a/b', '#/', '<b>id</b>', 'Case', 'case', '🍲'];
+    const s = mk([...ids, '  padded  '].map((id) => ({ id })));
+    expect(s.projects.every((p) => p.routable)).toBe(true);
+    expect([...s.byId.keys()]).toEqual([...ids, 'padded']);
+  });
+});

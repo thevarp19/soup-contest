@@ -15,7 +15,7 @@ import { normalizeSite } from '../../src/data/normalize';
 import type { Project, Site } from '../../src/data/types';
 import { projectHref } from '../../src/router';
 import { auditPage, describeFocus, readTexts, tagByText, type FocusStop } from './audit';
-import { datasets, IGNORED_MARKER, XSS_PROBE_PATH, type Dataset } from './datasets';
+import { datasets, IGNORED_MARKER, LONE_SURROGATE, XSS_PROBE_PATH, type Dataset } from './datasets';
 import { serveDist, type Served } from './server';
 
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../../dist');
@@ -265,6 +265,8 @@ async function homeDefects(page: Page, { site, dataset: served }: Gate): Promise
     key: card.getAttribute('data-project-key') ?? '',
     shown: card.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && card.getBoundingClientRect().height > 0,
     links: [...card.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')),
+    // The ways into the project's own page: its title and "Details".
+    own: card.querySelectorAll('.card__title a, a.card__more').length,
   })));
   const shown = cards.filter((card) => card.shown).map((card) => card.key);
   if (shown.length !== site.projects.length) defects.push(`${shown.length} cards on the page for ${site.projects.length} projects`);
@@ -277,6 +279,8 @@ async function homeDefects(page: Page, { site, dataset: served }: Gate): Promise
     const card = cards.find((c) => c.key === project.key);
     if (!card?.shown) defects.push(`no card for project ${project.key} "${project.name.slice(0, 40)}"`);
     else if (project.routable && !card.links.includes(projectHref(project.id))) defects.push(`the card of ${project.id} has no link to its page`);
+    // A project without a page (its id is repeated, missing, or cannot be written into an address) has no link to one.
+    else if (!project.routable && card.own > 0) defects.push(`the card of project ${project.key} has a link, and the project has no page`);
   }
 
   if (served.name !== 'public') {
@@ -429,7 +433,7 @@ base.describe('build and tools', () => {
   });
 
   base('the data sets are what the suite relies on', () => {
-    expect(datasets.map((d) => d.name)).toEqual(['public', 'stress', 'hostile-40', 'one']);
+    expect(datasets.map((d) => d.name)).toEqual(['public', 'stress', 'hostile-40', 'odd-ids', 'one']);
     const texts = (value: unknown): string[] => {
       if (typeof value === 'string') return [value];
       return value && typeof value === 'object' ? Object.entries(value).flatMap(([key, v]) => [key, ...texts(v)]) : [];
@@ -456,6 +460,15 @@ base.describe('build and tools', () => {
       expect(projects.some((p: any) => singleBreak(p[key])), `a ${key} with a single line break`).toBe(true);
     }
     expect(singleBreak(company.about)).toBe(true);
+
+    // Ids that are not as the brief defines one: each kind is there, and only the one that cannot be an address has no page.
+    const odd = dataset('odd-ids').data.projects.map((p: any) => String(p.id));
+    for (const id of ['50%', 'a%20b', 'a/b', '#/', '<b>id</b>']) expect(odd, id).toContain(id);
+    expect(odd.filter((id: string) => id !== id.trim()), 'an id with white space around it').toHaveLength(1);
+    expect(odd.filter((id: string) => id.toLowerCase() === 'kestrel-case'), 'ids that differ only by case').toHaveLength(2);
+    expect(odd.filter((id: string) => id.replace(/\/$/, '') === 'kestrel-tail'), 'ids that differ only by a closing slash').toHaveLength(2);
+    const pageless = normalizeSite(JSON.parse(JSON.stringify(dataset('odd-ids').data)), 'http://127.0.0.1/site.json').projects.filter((p) => !p.routable);
+    expect(pageless.map((p) => p.id.includes(LONE_SURROGATE)), 'only the id that cannot be an address has no page').toEqual([true]);
     expect(dataset('one').data).toEqual({ company: { name: expect.any(String) }, projects: [{ id: expect.any(String), name: expect.any(String), status: expect.any(String) }] });
   });
 });
@@ -509,12 +522,17 @@ for (const data of datasets) {
       test('every /#/projects/<id> with a full page load', async ({ context, gate }) => {
         expect.soft(wellFormedIds(gate.dataset).filter((id) => !gate.site.byId.has(id)), 'ids of the file that get no page').toEqual([]);
         for (const project of gate.site.byId.values()) {
-          const where = `/#/projects/${project.id}`;
-          const page = await context.newPage();
-          // The address as the brief writes it: the id as it is in the data.
-          await gate.open(page, `#/projects/${project.id}`);
-          await expectProject(page, gate, project, where);
-          await page.close();
+          /*
+           * The address as the brief writes it: the id exactly as the file holds it, not as the model reads it.
+           * When the id is not made of a-z, 0-9 and "-", the address its card links to is another one: both open the page.
+           */
+          const written: unknown = gate.dataset.data.projects[Number(project.key.slice(1))].id;
+          for (const hash of new Set([`#/projects/${String(written)}`, projectHref(project.id)])) {
+            const page = await context.newPage();
+            await gate.open(page, hash);
+            await expectProject(page, gate, project, `/${hash}`);
+            await page.close();
+          }
         }
       });
     });
@@ -709,6 +727,22 @@ test.describe('the checks catch a planted defect', () => {
       await plant(page, gate, projectHref(project.id), defect);
       expect.soft((await projectDefects(page, gate, project)).filter((line) => expected.test(line)), String(expected)).not.toEqual([]);
     }
+  });
+
+  test.describe('in data with a project that has no page', () => {
+    test.use({ data: dataset('odd-ids') });
+    test('of a link on its card', async ({ page, gate }) => {
+      await plant(page, gate, '', {
+        run: () => {
+          const title = document.querySelector('.card:not(.card--link) .card__title')!;
+          const link = document.createElement('a');
+          link.href = '#/projects/planted';
+          link.textContent = title.textContent;
+          title.replaceChildren(link);
+        },
+      });
+      expect((await homeDefects(page, gate)).filter((line) => /has a link, and the project has no page/.test(line))).not.toEqual([]);
+    });
   });
 
   test('of an error, a failed request, a request to another server or a dialog', async ({ page, gate }) => {

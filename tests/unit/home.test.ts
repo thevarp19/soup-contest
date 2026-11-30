@@ -384,3 +384,60 @@ describe('linkList', () => {
     expect(linkList([bare], { showAddress: true })!.textContent).toBe('https://example.com/guide Docs');
   });
 });
+
+describe('a part of the home page that cannot be built', () => {
+  /** Makes reading `key` of `target` throw, as a defect in the code that builds from it would. */
+  const breakField = (target: object, key: string): void => {
+    Object.defineProperty(target, key, { get: () => { throw new Error('planted'); } });
+  };
+  const three = (): Site => site({ name: 'A' }, [
+    { id: 'a', name: 'First', status: 'released', summary: 'One.' },
+    { id: 'b', name: 'Second', status: 'released', status_note: 'v2', tagline: 'Two.', summary: 'Two, at length.' },
+    { id: 'c', name: 'Third', status: 'beta', summary: 'Three.' },
+  ]);
+
+  it('a card that throws is replaced by the name and status of its project, with no link', () => {
+    const s = three();
+    breakField(s.projects[1]!, 'tagline');
+    const card = projectCard(s.projects[1]!);
+    expect(card.tagName).toBe('ARTICLE');
+    expect(card.className).toBe('card');
+    expect(card.dataset.projectKey).toBe('p1');
+    expect(card.querySelector('h3')!.textContent).toBe('Second');
+    expect(card.textContent).toBe('SecondAvailable nowv2');
+    expect(card.querySelector('a')).toBeNull();
+  });
+
+  it('a card whose status cannot be shown either is the name alone', () => {
+    const s = three();
+    breakField(s.projects[1]!, 'tagline');
+    breakField(s.projects[1]!.status, 'label');
+    expect(projectCard(s.projects[1]!).textContent).toBe('Second');
+  });
+
+  it('one such card does not take the page down: every project is still on it', () => {
+    const s = three();
+    breakField(s.projects[1]!, 'tagline');
+    const { node } = homeView(s);
+    expect(texts(node, 'article[data-project-key] h3')).toEqual(['First', 'Second', 'Third']);
+    expect(node.querySelector('h1')!.textContent).toBe('A');
+    expect(cardOf(node, s.projects[0]!).textContent).toBe('FirstAvailable nowOne.Details');
+    expect(node.querySelectorAll('section[data-group]')).toHaveLength(2);
+  });
+
+  it('a group that throws still puts its cards on the page, and the other groups are whole', () => {
+    const s = three();
+    breakField(s.groups[0]!, 'heading');
+    const { node } = homeView(s);
+    expect(texts(node, 'article[data-project-key] h3')).toEqual(['First', 'Second', 'Third']);
+    const sections = [...node.querySelectorAll<HTMLElement>('#projects > section')];
+    expect(sections).toHaveLength(2);
+    expect(texts(sections[0]!, 'h3')).toEqual(['First', 'Second']);
+    expect(sections[0]!.querySelector('h2')).toBeNull();
+    expect(sections[1]!.querySelector('h2')!.textContent).toBe('In beta — try it early');
+    // Its count in the hero still leads to it.
+    document.body.replaceChildren(node);
+    node.querySelector<HTMLButtonElement>('.hero button')!.click();
+    expect(document.activeElement).toBe(sections[0]);
+  });
+});

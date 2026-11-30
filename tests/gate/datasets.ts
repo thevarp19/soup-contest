@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** A site.json to serve. `data` is deliberately loose: the hostile set holds values of the wrong type. */
-export interface Dataset { name: 'public' | 'stress' | 'hostile-40' | 'one'; data: any }
+export interface Dataset { name: 'public' | 'stress' | 'hostile-40' | 'odd-ids' | 'one'; data: any }
 
 const readJson = (path: string): unknown =>
   JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8'));
@@ -306,9 +306,42 @@ function hostile40(): unknown {
   };
 }
 
+/** Half of a surrogate pair: text that cannot be percent-encoded, so an id with it cannot be written into an address. */
+export const LONE_SURROGATE = '\ud800';
+
+/**
+ * Ids the brief rules out (it promises a-z, 0-9 and "-", unique), in case hidden data holds one anyway.
+ * Each project still has its card, and its page at the address built from its id exactly as the file
+ * writes it as well as at the address its card links to. The one id that cannot be an address at all
+ * keeps its card, without a link, and costs no other project anything.
+ */
+function oddIds(): unknown {
+  const project = (id: string, name: string, more: Record<string, unknown> = {}): Record<string, unknown> => ({
+    id, name, status: 'released', summary: `${name}: the page of a project whose id is not what the format promises.`, ...more,
+  });
+  return {
+    company: { name: 'Kestrel Forge', tagline: 'Field tools with identifiers nobody planned for.' },
+    projects: [
+      project('50%', 'Percent sign', { featured: true, tagline: 'Not a percent-encoding at all.' }),
+      project('a%20b', 'Percent-encoded space', { status: 'beta' }),
+      project('a/b', 'Slash inside'),
+      project('#/', 'Hash and slash', { status: 'in_development', parent: 'a/b' }),
+      project('<b>id</b>', 'Markup', { parent: '50%' }),
+      project('  kestrel-padded  ', 'White space around', { status: 'beta', parent: ' <b>id</b> ' }),
+      project('Kestrel-Case', 'Upper case', { status: 'archived' }),
+      project('kestrel-case', 'Lower case', { parent: 'Kestrel-Case' }),
+      project('kestrel-tail', 'No closing slash'),
+      project('kestrel-tail/', 'Closing slash', { status: 'sunset', parent: 'kestrel-tail' }),
+      project('жоба қ?x=1&y=2', 'Other scripts, a space and a query', { status: 'beta' }),
+      project(`kestrel${LONE_SURROGATE}lone`, 'Half a surrogate pair', { featured: true, parent: '#/' }),
+    ],
+  };
+}
+
 export const datasets: Dataset[] = [
   { name: 'public', data: readJson('../../public/site.json') },
   { name: 'stress', data: readJson('../fixtures/site.stress.json') },
   { name: 'hostile-40', data: hostile40() },
+  { name: 'odd-ids', data: oddIds() },
   { name: 'one', data: { company: { name: 'Solo Works' }, projects: [{ id: 'only-one', name: 'Only project', status: 'released' }] } },
 ];

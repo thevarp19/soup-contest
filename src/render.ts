@@ -17,8 +17,10 @@ const defaults: Builders = { home: homeView, project: projectView };
 function viewFor(site: Site, route: Route, b: Builders): View {
   if (route.name === 'home') return b.home(site);
   if (route.name === 'project') {
-    const project = site.byId.get(route.id);
-    if (project) return b.project(site, project);
+    for (const id of route.ids) {
+      const project = site.byId.get(id);
+      if (project) return b.project(site, project);
+    }
   }
   return notFoundView(site);
 }

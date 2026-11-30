@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Project, Site } from '../../src/data/types';
 import { h } from '../../src/dom';
+import { normalizeSite } from '../../src/data/normalize';
 import { createRenderer, type Builders } from '../../src/render';
+import { parseHash, projectHref } from '../../src/router';
 
 const project = { id: 'p1', name: 'P1' } as Project;
 const site = { company: { name: 'Co' }, byId: new Map([['p1', project]]) } as unknown as Site;
@@ -25,7 +27,7 @@ describe('createRenderer', () => {
     expect(() => render({ name: 'home' })).not.toThrow();
     expect(root.querySelector('h1')?.textContent).toBe('Content unavailable');
     expect(document.title).toBe('Content unavailable');
-    expect(() => render({ name: 'project', id: 'p1' })).not.toThrow();
+    expect(() => render({ name: 'project', ids: ['p1'] })).not.toThrow();
     expect(root.querySelector('h1')?.textContent).toBe('Content unavailable');
   });
 
@@ -43,7 +45,7 @@ describe('createRenderer', () => {
 
   it('renders not-found for an unknown project id and for not-found routes', () => {
     const render = createRenderer(root, site, ok);
-    render({ name: 'project', id: 'missing' });
+    render({ name: 'project', ids: ['missing'] });
     expect(root.querySelector('h1')?.textContent).toBe('Page not found');
     expect(document.title).toBe('Page not found — Co');
     render({ name: 'not-found' });
@@ -55,8 +57,46 @@ describe('createRenderer', () => {
     render({ name: 'home' });
     expect(document.title).toBe('Home');
     expect(document.activeElement).toBe(document.body);
-    render({ name: 'project', id: 'p1' });
+    render({ name: 'project', ids: ['p1'] });
     expect(document.title).toBe('P1');
     expect(document.activeElement).toBe(root.querySelector('h1'));
+  });
+});
+
+describe('a project address', () => {
+  // Ids outside the alphabet of the brief (a-z, 0-9, "-"): each still has a page at the address built from it.
+  const ODD_IDS = ['50%', 'a%20b', 'a/b', '#/', '<b>id</b>', 'tail', 'tail/', 'Case', 'case', 'жоба қ'];
+  const odd = normalizeSite({
+    company: { name: 'Co' },
+    projects: [...ODD_IDS, '  padded  '].map((id) => ({ id, name: `Name of ${id.trim()}` })),
+  }, 'http://127.0.0.1/site.json');
+  const heading = (hash: string): string | null | undefined => {
+    createRenderer(root, odd, ok)(parseHash(hash));
+    return root.querySelector('h1')?.textContent;
+  };
+
+  it.each(ODD_IDS)('opens the project with the id %j, written as it is in the data and percent-encoded', (id) => {
+    expect(heading(`#/projects/${id}`)).toBe(`Name of ${id}`);
+    expect(heading(projectHref(id))).toBe(`Name of ${id}`);
+  });
+
+  it('opens a project whose id has white space around it in the data, with or without that white space', () => {
+    // The model trims the id; a browser writes the spaces of an address as %20.
+    for (const hash of ['#/projects/padded', '#/projects/%20%20padded%20%20', '#/projects/  padded  ', projectHref('  padded  ')]) {
+      expect(heading(hash), hash).toBe('Name of padded');
+    }
+  });
+
+  it('may end in one slash, unless that slash is part of another id', () => {
+    expect(heading('#/projects/case/')).toBe('Name of case');
+    expect(heading('#/projects/tail/')).toBe('Name of tail/');
+    expect(heading('#/projects/tail//')).toBe('Name of tail/');
+    expect(heading('#/projects/case//')).toBe('Page not found');
+  });
+
+  it('of no project is not found', () => {
+    for (const hash of ['#/projects/CASE', '#/projects/50', '#/projects/%E0%A4%A', '#/projects/a b c']) {
+      expect(heading(hash), hash).toBe('Page not found');
+    }
   });
 });
