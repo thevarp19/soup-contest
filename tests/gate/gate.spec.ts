@@ -866,6 +866,24 @@ test.describe('a card', () => {
   });
 });
 
+// ---- Fonts -----------------------------------------------------------------------------------------
+
+test.describe('Kazakh text', () => {
+  test.use({ data: dataset('stress'), viewport: DESKTOP });
+  test('is set in the fonts of the page, not in a system font', async ({ page, gate }) => {
+    // Қ, ә, ң and the other letters Kazakh adds to the Russian alphabet are in the "cyrillic-ext" files.
+    const project = [...gate.site.byId.values()].find((p) => /[\u0492-\u04e9]/.test(p.name))!;
+    expect(project, 'a project with a Kazakh name').toBeDefined();
+    await gate.open(page, projectHref(project.id));
+    const loaded = await page.evaluate(() => [...document.fonts]
+      .filter((face) => face.status === 'loaded' && face.unicodeRange.toUpperCase().includes('U+460-52F'))
+      .map((face) => face.family.replace(/"/g, '')).sort());
+    expect(loaded, 'families whose Kazakh letters were loaded').toEqual(['Golos Text Variable', 'Literata Variable']);
+    const files = gate.served.requests.filter((r) => /cyrillic-ext[^/]*\.woff2$/.test(r.path));
+    expect(files.map((r) => r.status), 'the two files came from the build').toEqual([200, 200]);
+  });
+});
+
 // ---- Back to the home page -------------------------------------------------------------------------
 
 test.describe('the home page, on return from a project', () => {
