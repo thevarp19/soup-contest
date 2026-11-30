@@ -222,6 +222,16 @@ describe('projectCard', () => {
     expect(details.getAttribute('aria-label')).toBe('Details: Soup CLI');
   });
 
+  it('the title takes its direction from the name, with a link in it or without', () => {
+    const s = site({ name: 'A' }, [{ id: 'rtl', name: 'مشروع الرياح' }, { name: 'مشروع بلا صفحة' }]);
+    const [linked, plain] = s.projects.map((p) => projectCard(p).querySelector('h3')!);
+    expect(linked!.getAttribute('dir')).toBe('auto');
+    // A link with a direction of its own would be skipped when the direction of the heading is worked out.
+    expect(linked!.querySelector('a')!.hasAttribute('dir')).toBe(false);
+    expect(plain!.getAttribute('dir')).toBe('auto');
+    expect(plain!.children).toHaveLength(0);
+  });
+
   it('a plain card is not featured', () => {
     const card = projectCard(byId(real, 'soup-wall'));
     expect(card.className).toBe('card card--link');
