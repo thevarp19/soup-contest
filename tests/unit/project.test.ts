@@ -44,7 +44,7 @@ const items = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter((x): x is Raw 
 /** Every value the raw project holds that the page has to show, each as the text it must contain. */
 function expectedTexts(raw: Raw): string[] {
   const out: string[] = [];
-  for (const k of ['name', 'tagline', 'summary', 'audience', 'status_note', 'category', 'license', 'install', 'updated', 'id', 'image']) {
+  for (const k of ['name', 'tagline', 'summary', 'audience', 'status', 'status_note', 'category', 'license', 'install', 'updated', 'id', 'image']) {
     out.push(...shown(raw[k]));
   }
   for (const tag of Array.isArray(raw.tags) ? raw.tags : []) out.push(...shown(tag));
@@ -128,7 +128,7 @@ describe('projectView: order and sections', () => {
       p.highlights[0]!.value!, p.highlights[0]!.label!, 'Install', p.install!, 'Copy', 'Links', p.links[0]!.label,
       'About this project', p.description[0]!, 'Who it is for', p.audience!, 'What it does', p.features[0]!.title!,
       'Details', 'Category', p.category!, 'Tags', p.tags[0]!, 'License', p.license!, 'Last updated', p.updated!,
-      'Project ID', 'Related projects', 'Includes', 'Layer streaming',
+      'Status', 'released', 'Project ID', 'Related projects', 'Includes', 'Layer streaming',
     ];
     let from = 0;
     for (const part of order) {
@@ -143,7 +143,7 @@ describe('projectView: order and sections', () => {
   it('a section without data is not created', () => {
     const bare = viewOf(stress, 'acme-bare');
     expect(headings(bare)).toEqual(['Details']);
-    expect(bare.textContent).toBe('All projectsBareAvailable nowDetailsProject IDacme-bare');
+    expect(bare.textContent).toBe('All projectsBareAvailable nowDetailsStatusreleasedProject IDacme-bare');
     expect(bare.querySelector('figure, img, pre, button, ul, .lead, time')).toBeNull();
 
     expect(headings(viewOf(stress, 'acme-nulls'))).toEqual(['Details']);
@@ -206,6 +206,28 @@ describe('projectView: status and featured', () => {
     const node = viewOf(stress, 'acme-status');
     expect(node.querySelector('.badge[data-status="other"]')!.textContent).toBe('sunset_2027');
   });
+
+  it('also gives the status value exactly as the data holds it, in the details, for a known status and for any other', () => {
+    const value = (status: unknown): string | undefined => {
+      const row = [...page({ id: 'a', name: 'A', status }).querySelectorAll('.project__facts > .dl__row')]
+        .find((r) => r.querySelector('dt')!.textContent === 'Status');
+      if (row) expect(row.querySelector('dd > [dir="auto"]')!.textContent).toBe(row.querySelector('dd')!.textContent);
+      return row?.querySelector('dd')!.textContent ?? undefined;
+    };
+    for (const status of ['released', 'beta', 'in_development', 'archived', 'sunset_2027', 'RELEASED', '<b>x</b>']) {
+      expect(value(status)).toBe(status);
+    }
+    expect(value('  beta  ')).toBe('beta');
+    expect(value(0)).toBe('0');
+    // The friendly words stay at the top of the page.
+    expect(page({ id: 'a', name: 'A', status: 'in_development' }).querySelector('.project__head .badge')!.textContent).toBe('In development');
+  });
+
+  it('a project without a status has no status row', () => {
+    for (const status of [undefined, null, '', '  ', []]) {
+      expect(texts(page({ id: 'a', name: 'A', status }), '.project__facts dt')).toEqual(['Project ID']);
+    }
+  });
 });
 
 describe('projectView: markup in data', () => {
@@ -226,6 +248,23 @@ describe('projectView: markup in data', () => {
 });
 
 describe('projectView: links', () => {
+  it('shows a kind the brief does not list exactly as the data gives it, and a link without a kind as a plain link', () => {
+    const links = [
+      { kind: 'changelog', label: 'What changed', url: 'https://a.example/changes' },
+      { kind: '  Release Notes ', label: 'Notes', url: 'https://a.example/notes' },
+      { kind: '<b>kind</b>', label: 'Markup', url: 'https://a.example/markup' },
+      { kind: 'DOCS', label: 'Manual', url: 'https://a.example/manual' },
+      { label: 'Kindless', url: 'https://a.example/plain' },
+      { kind: ' ', label: 'Blank kind', url: 'https://a.example/blank' },
+    ];
+    const list = page({ id: 'a', name: 'A', links }).querySelector('.link-list')!;
+    expect(texts(list, '.link-icon__kind')).toEqual(['changelog', 'Release Notes', '<b>kind</b>', 'Docs', 'Link', 'Link']);
+    for (const kind of list.querySelectorAll('.link-icon__kind')) {
+      expect(kind.getAttribute('dir')).toBe('auto');
+      expect(kind.children).toHaveLength(0);
+    }
+  });
+
   it('shows each link with its kind word and written-out address', () => {
     const p = byId(real, 'soup-cli');
     const list = viewOf(real, 'soup-cli').querySelector('.link-list')!;
@@ -326,9 +365,9 @@ describe('projectView: details', () => {
   it('lists category, tags, license, date and id under their labels', () => {
     const rows = [...viewOf(real, 'soup-cli').querySelectorAll('.project__facts > .dl__row')];
     expect(rows.map((row) => row.querySelector('dt')!.textContent)).toEqual(
-      ['Category', 'Tags', 'License', 'Last updated', 'Project ID']);
+      ['Category', 'Tags', 'License', 'Last updated', 'Status', 'Project ID']);
     expect(rows.map((row) => row.querySelector('dd')!.textContent)).toEqual(
-      ['Developer tool', 'Fine-tuningLoRACLIApple Silicon', 'Apache-2.0', '2026-11-20', 'soup-cli']);
+      ['Developer tool', 'Fine-tuningLoRACLIApple Silicon', 'Apache-2.0', '2026-11-20', 'released', 'soup-cli']);
     expect(texts(rows[1]!, 'li')).toEqual(['Fine-tuning', 'LoRA', 'CLI', 'Apple Silicon']);
   });
 
@@ -362,7 +401,7 @@ describe('projectView: related projects', () => {
     expect(detail(child, 'Parent project')!.querySelector('dd')!.textContent).toBe('acme-01');
     expect(detail(child, 'Parent project')!.querySelector('dd > span')!.getAttribute('dir')).toBe('auto');
     expect(detail(child, 'Parent project')!.querySelector('a')).toBeNull();
-    expect(texts(child, '.project__facts dt')).toEqual(['Parent project', 'Project ID']);
+    expect(texts(child, '.project__facts dt')).toEqual(['Status', 'Parent project', 'Project ID']);
 
     const orphan = viewOf(stress, 'acme-orphan');
     expect(detail(orphan, 'Parent project')!.querySelector('dd')!.textContent).toBe('no-such-project');

@@ -94,6 +94,16 @@ describe('normalizeSite robustness', () => {
     expect(dup.byId.get('a')!.name).toBe('One');
     expect(dup.byId.get('7')!.status).toMatchObject({ kind: 'other', label: 'true' });
   });
+  it('keeps the status value as given beside the words it is shown in', () => {
+    const statuses = mk([{ id: 'a', status: 'in_development' }, { id: 'b', status: ' sunset_2027 ' }, { id: 'c', status: 0 }, { id: 'd' }, { id: 'e', status: ' ' }])
+      .projects.map((p) => p.status);
+    expect(statuses[0]).toEqual({ kind: 'in_development', key: 'in_development', label: 'In development', raw: 'in_development' });
+    expect(statuses[1]).toEqual({ kind: 'other', key: 'sunset_2027', label: 'sunset_2027', raw: 'sunset_2027' });
+    expect(statuses[2]).toEqual({ kind: 'other', key: '0', label: '0', raw: '0' });
+    expect(statuses[3]).toEqual({ kind: 'other', key: 'Status unknown', label: 'Status unknown' });
+    expect(statuses[4]).toEqual(statuses[3]);
+  });
+
   it('name falls back to id; missing status is unknown', () => {
     const [p] = mk([{ id: 'only-id' }]).projects;
     expect(p).toMatchObject({ name: 'only-id', routable: true });

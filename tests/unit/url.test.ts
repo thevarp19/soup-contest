@@ -22,12 +22,22 @@ describe('toLink', () => {
     expect(l?.href).toBeUndefined();
   });
   it('maps kind labels and falls back label to kindLabel', () => {
-    expect(toLink({ kind: 'weird', url: 'https://a.example' })).toMatchObject({ kindLabel: 'Link', label: 'Link' });
+    expect(toLink({ url: 'https://a.example' })).toMatchObject({ kind: '', kindLabel: 'Link', label: 'Link' });
+    expect(toLink({ kind: '  ', url: 'https://a.example' })).toMatchObject({ kind: '', kindLabel: 'Link', label: 'Link' });
     expect(toLink({ kind: 'github', url: 'https://a.example' })).toMatchObject({ kindLabel: 'GitHub', label: 'GitHub' });
     expect(toLink({ kind: 'docs', label: 'Read', url: 'https://a.example/d' })).toMatchObject({
       kindLabel: 'Docs', label: 'Read', href: 'https://a.example/d', address: 'https://a.example/d',
     });
   });
+  it('shows a kind outside the eight of the brief as given, trimmed', () => {
+    expect(toLink({ kind: 'weird', url: 'https://a.example' })).toMatchObject({ kind: 'weird', kindLabel: 'weird', label: 'weird' });
+    expect(toLink({ kind: '  Release Notes ', label: 'Notes', url: 'https://a.example' })).toMatchObject({ kindLabel: 'Release Notes', label: 'Notes' });
+    expect(toLink({ kind: 7, label: 'Seven' })).toMatchObject({ kindLabel: '7' });
+    // Names every object has are not kinds of the brief, and the eight are matched whatever their case.
+    for (const kind of ['constructor', 'toString', '__proto__']) expect(toLink({ kind, label: 'L' })).toMatchObject({ kindLabel: kind });
+    expect(toLink({ kind: 'SITE', label: 'L' })).toMatchObject({ kindLabel: 'Website' });
+  });
+
   it('label without url has no address; empty link is dropped', () => {
     const l = toLink({ kind: 'site', label: 'Only label' });
     expect(l).toMatchObject({ label: 'Only label' });

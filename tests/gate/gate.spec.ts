@@ -204,10 +204,14 @@ function companyFields(raw: any): Expected[] {
   return out;
 }
 
+/** The kinds of link the brief lists; the page names these in interface words and shows any other kind as given. */
+const LISTED_KINDS = ['site', 'docs', 'github', 'download', 'paper', 'video', 'community', 'social'];
+
 /** Every field of a raw project that holds a value, straight from the file: the model is not asked. */
 function projectFields(raw: any): Expected[] {
   const out: Expected[] = [];
-  for (const key of ['id', 'name', 'tagline', 'summary', 'description', 'audience', 'status_note', 'category', 'license', 'install', 'updated', 'parent']) {
+  // The status is here as the file holds it ("in_development"); the words the page puts it in are checked against the model.
+  for (const key of ['id', 'name', 'tagline', 'summary', 'description', 'audience', 'status', 'status_note', 'category', 'license', 'install', 'updated', 'parent']) {
     add(out, key, raw[key]);
   }
   if (typeof raw.image === 'string') add(out, 'image', raw.image);
@@ -215,6 +219,9 @@ function projectFields(raw: any): Expected[] {
   items(raw.links).forEach((link, i) => {
     add(out, `links[${i}].label`, link.label);
     add(out, `links[${i}].url`, link.url);
+    // A kind is shown with its link, so only a link that has something to show has one to check.
+    const isLink = given(link.label) !== undefined || given(link.url) !== undefined;
+    if (isLink && !LISTED_KINDS.includes(String(link.kind).trim().toLowerCase())) add(out, `links[${i}].kind`, link.kind);
   });
   items(raw.highlights).forEach((highlight, i) => {
     add(out, `highlights[${i}].value`, highlight.value);
@@ -306,9 +313,9 @@ async function projectDefects(page: Page, { site, dataset: served, pictureOf }: 
   if (project.summary !== undefined) fields.push(['summary', project.summary]);
   fields.push(...projectFields(served.data.projects[Number(project.key.slice(1))]));
   // A known status is shown in interface words, an unknown one as given; the model knows which.
-  fields.push(['status', project.status.label]);
+  fields.push(['status, in words', project.status.label]);
   if (project.featured) fields.push(['featured', 'Featured']);
-  // The kind of a link is a word of the format; the page shows it in interface words ("Docs", or "Link" for any other).
+  // The kind of a link is a word of the format; the page shows a listed kind in interface words ("Docs") and any other as given.
   project.links.forEach((link, i) => fields.push([`kind of links[${i}]`, link.kindLabel]));
   // The parent is always shown as the data names it (a raw field, above). When it is a project of the set
   // it is also shown by its name with a link to its page, and so is every child.
@@ -319,6 +326,17 @@ async function projectDefects(page: Page, { site, dataset: served, pictureOf }: 
     ...missingFrom(texts.main, fields).map((line) => `not in the text: ${line}`),
     ...missingFrom(texts.drawnMain, fields, true).map((line) => `not drawn: ${line}`),
   ];
+
+  /*
+   * The text checks above find "Link", the word for a link without a kind, in the heading "Links" too.
+   * So each kind is also read from the element that holds it: one per link, in the order of the data.
+   */
+  const kinds = await page.locator('main .link-list .link-icon__kind').evaluateAll((list) => list.map((el) => (el as HTMLElement).innerText));
+  project.links.forEach((link, i) => {
+    if (kinds[i] === undefined) defects.push(`links[${i}] does not show its kind, "${squash(link.kindLabel).slice(0, 40)}"`);
+    else if (squash(kinds[i]) !== squash(link.kindLabel)) defects.push(`links[${i}] shows its kind as "${squash(kinds[i]).slice(0, 40)}", not "${squash(link.kindLabel).slice(0, 40)}"`);
+  });
+  if (kinds.length > project.links.length) defects.push(`${kinds.length} kinds are shown for ${project.links.length} links`);
 
   const links = await page.locator('main a[href]').evaluateAll((list) => list.map((a) => a.getAttribute('href')));
   for (const other of [...(parent?.project ? [parent.project] : []), ...children]) {
@@ -678,12 +696,13 @@ test.describe('the checks catch a planted defect', () => {
     await settle(page);
   }
 
-  /** A project with most fields, and one that belongs to another. */
-  const samples = ({ site }: Gate): { full: Project; child: Project } => {
+  /** A project with most fields, one that belongs to another, and one with links. */
+  const samples = ({ site }: Gate): { full: Project; child: Project; linked: Project } => {
     const projects = [...site.byId.values()];
     return {
       full: projects.find((p) => p.install !== undefined && p.tags.length > 0 && p.summary !== undefined)!,
       child: projects.find((p) => p.parent?.project !== undefined)!,
+      linked: projects.find((p) => p.links.length > 1)!,
     };
   };
 
@@ -698,7 +717,7 @@ test.describe('the checks catch a planted defect', () => {
   });
 
   test('of missing content', async ({ page, gate }) => {
-    const { full, child } = samples(gate);
+    const { full, child, linked } = samples(gate);
     const home: [RegExp, Plant][] = [
       [/no card for project/, { css: '.card:first-of-type { display: none }' }],
       [/not in the text: name of project/, { css: '.card__title { text-transform: uppercase }' }],
@@ -718,7 +737,12 @@ test.describe('the checks catch a planted defect', () => {
       [full, /not in the text: summary/, { css: '.lead { display: none }' }],
       [full, /not drawn: tags\[0\]/, { css: '.chip { font-size: 0 }' }],
       [full, /not drawn: install/, { css: '.install code { visibility: hidden }' }],
-      [full, /not in the text: status/, { run: () => document.querySelector('main .badge')!.remove() }],
+      [full, /not in the text: status, in words/, { run: () => document.querySelector('main .badge')!.remove() }],
+      // The status value as the file holds it: the row of the details that gives it, taken away.
+      [full, /not in the text: status: /, { run: () => [...document.querySelectorAll('main .dl__row')].find((row) => row.querySelector('dt')!.textContent === 'Status')!.remove() }],
+      // A kind may not pass because its word is somewhere else on the page: "Link" is in the heading "Links".
+      [linked, /links\[0\] shows its kind as "Link"/, { run: () => { document.querySelector('main .link-icon__kind')!.textContent = 'Link'; } }],
+      [linked, /links\[0\] does not show its kind/, { run: () => document.querySelectorAll('main .link-icon__kind').forEach((kind) => kind.remove()) }],
       [full, /the title is/, { run: () => { document.title = 'Something else'; } }],
       [full, /a picture that the data does not name/, { run: () => document.querySelector('main')!.append(new Image()) }],
       [child, /no link to the related project/, { run: () => document.querySelectorAll('main .related a').forEach((a) => a.removeAttribute('href')) }],

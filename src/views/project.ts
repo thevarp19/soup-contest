@@ -86,13 +86,15 @@ function imageFact(image: ProjectImage): HTMLElement {
 }
 
 function facts(project: Project): HTMLElement | undefined {
-  const { category, tags, license, updated, image, parent, id } = project;
+  const { category, tags, license, updated, status, image, parent, id } = project;
   const rows = [
     category !== undefined && fact('Category', h('span', { dir: 'auto' }, category)),
     tags.length > 0 && fact('Tags', h('ul', { class: 'chips' }, tags.map((tag) => text('li', 'chip', tag)))),
     license !== undefined && fact('License', h('span', { dir: 'auto' }, license)),
     updated !== undefined && fact('Last updated',
       h('time', { dir: 'auto', attrs: isDate(updated) ? { datetime: updated } : {} }, updated)),
+    // The status value itself, beside the plain words for it at the top of the page.
+    status.raw !== undefined && fact('Status', h('span', { dir: 'auto' }, status.raw)),
     image !== undefined && fact('Image', imageFact(image)),
     // The parent exactly as the data names it, whether or not a project has that id.
     parent !== undefined && fact('Parent project', h('span', { dir: 'auto' }, parent.id)),

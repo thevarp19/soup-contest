@@ -16,7 +16,7 @@ function linkItem(link: SafeLink, showAddress: boolean): HTMLElement {
   const addressShown = (showAddress || href === undefined) && address !== undefined && address !== link.label;
   const words = h('span', { class: 'link-icon__text' },
     text('span', 'link-icon__label', link.label),
-    showAddress && [' ', h('span', { class: 'link-icon__kind' }, link.kindLabel)],
+    showAddress && [' ', text('span', 'link-icon__kind', link.kindLabel)],
     addressShown && [' ', text('span', 'link-icon__address', address)],
   );
   return href !== undefined

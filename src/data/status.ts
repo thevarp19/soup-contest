@@ -20,9 +20,9 @@ export function toStatus(raw: unknown, note: unknown): Status {
   const n = str(note);
   let status: Status;
   if (s !== undefined && has(LABELS, s)) {
-    status = { kind: s as StatusKind, key: s, label: LABELS[s]! };
+    status = { kind: s as StatusKind, key: s, label: LABELS[s]!, raw: s };
   } else if (s !== undefined) {
-    status = { kind: 'other', key: s, label: s };
+    status = { kind: 'other', key: s, label: s, raw: s };
   } else {
     status = { kind: 'other', key: 'Status unknown', label: 'Status unknown' };
   }

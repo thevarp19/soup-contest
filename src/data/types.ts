@@ -1,5 +1,6 @@
 export type StatusKind = 'released' | 'beta' | 'in_development' | 'archived' | 'other';
-export interface Status { kind: StatusKind; key: string; label: string; note?: string }
+/** `raw` is the status value as given (trimmed), kept to be shown as it is; a project without a status has none. */
+export interface Status { kind: StatusKind; key: string; label: string; raw?: string; note?: string }
 export interface SafeLink { kind: string; kindLabel: string; label: string; href?: string; address?: string }
 export interface Highlight { value?: string; label?: string }
 export interface Feature { title?: string; text?: string }

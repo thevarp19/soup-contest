@@ -24,7 +24,8 @@ export function toLink(raw: unknown): SafeLink | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const r = raw as Record<string, unknown>;
   const kind = str(r.kind) ?? '';
-  const kindLabel = has(KIND_LABELS, kind.toLowerCase()) ? KIND_LABELS[kind.toLowerCase()]! : 'Link';
+  // One of the eight kinds is named in interface words; any other is shown as given; without a kind it is a plain link.
+  const kindLabel = has(KIND_LABELS, kind.toLowerCase()) ? KIND_LABELS[kind.toLowerCase()]! : kind || 'Link';
   const address = str(r.url);
   const label = str(r.label) ?? (address === undefined ? undefined : kindLabel);
   if (label === undefined) return undefined;

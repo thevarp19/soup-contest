@@ -256,6 +256,8 @@ a.link-icon:hover > .icon {
 /*
  * --detailed: a directory, one link per ruled line. Each line reads label, kind, address;
  * from 40rem the three stand in columns, below that the address goes under the label.
+ * A kind the format does not list is shown as the data gives it, so it can be long:
+ * it wraps inside its column, which on a phone is at most half of the line.
  */
 .link-list--detailed {
   flex-direction: column;
@@ -274,7 +276,7 @@ a.link-icon:hover > .icon {
 .link-list--detailed .link-icon__text {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
   align-items: baseline;
   gap: 0 var(--space-4);
 }
