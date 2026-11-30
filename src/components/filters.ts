@@ -1,5 +1,5 @@
 import type { Project, Site, StatusGroup } from '../data/types';
-import { clear, h } from '../dom';
+import { clear, h, text } from '../dom';
 import { icon } from './icons';
 
 /** What the reader is looking for. `status` is a Status.key, `category` a category as written in the data. */
@@ -33,6 +33,9 @@ export function matches(project: Project, state: FilterState): boolean {
   return words.every((word) => haystack.includes(word));
 }
 
+/** A number of projects in words: "1 project", "12 projects". */
+export const projectCount = (n: number): string => (n === 1 ? '1 project' : `${n} projects`);
+
 /** Empties the search and lifts every filter, on the page and for the rest of the session. */
 export function clearFilters(): void {
   session = NONE;
@@ -48,10 +51,10 @@ function statusToggle(group: StatusGroup, onPress: () => void): HTMLButtonElemen
   const n = group.projects.length;
   return h('button', {
     type: 'button', class: 'btn filters__status', on: { click: onPress },
-    aria: { label: `${group.label} ${n} ${n === 1 ? 'project' : 'projects'}` },
+    aria: { label: `${group.label} ${projectCount(n)}` },
   },
     icon(`status-${group.kind}`), icon('check'),
-    h('span', { dir: 'auto' }, group.label), ' ',
+    text('span', null, group.label), ' ',
     h('span', { class: 'filters__n' }, String(n)),
   );
 }
@@ -62,12 +65,7 @@ function categorySelect(categories: string[], onChoose: (category: string | null
     on: { change: () => onChoose(select.value === '' ? null : select.value) },
   },
     h('option', { attrs: { value: '' } }, 'All categories'),
-    categories.map((category) => {
-      const option = h('option', { dir: 'auto' });
-      option.value = category;
-      option.textContent = category;
-      return option;
-    }),
+    categories.map((category) => text('option', { attrs: { value: category } }, category)),
   );
   return select;
 }
@@ -134,7 +132,7 @@ export function filtersBar(site: Site, onChange: (state: FilterState) => void): 
     if (input.value !== session.query) input.value = session.query;
     if (select) select.value = session.category ?? '';
     for (const [key, toggle] of toggles) toggle.setAttribute('aria-pressed', String(session.status === key));
-    count.textContent = shown === 0 ? 'No projects match.' : `Showing ${shown} of ${total} projects`;
+    count.textContent = shown === 0 ? 'No projects match.' : `Showing ${shown} of ${projectCount(total)}`;
     count.toggleAttribute('data-empty', shown === 0);
     if (!active) clear(result);
     else if (count.parentNode !== result) result.append(count, back);

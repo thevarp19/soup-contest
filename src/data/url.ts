@@ -1,12 +1,11 @@
 import type { ProjectImage, SafeLink } from './types';
-import { str } from './text';
+import { has, str } from './text';
 
-const KIND_LABELS: Record<string, string> = {
+/** The eight kinds of link the format lists, in interface words. */
+const KIND_LABELS = {
   site: 'Website', docs: 'Docs', github: 'GitHub', download: 'Download',
   paper: 'Paper', video: 'Video', community: 'Community', social: 'Social',
 };
-
-const has = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 
 /** The trimmed url when it parses and is http:, https: or mailto:; otherwise undefined. */
 export function safeHref(url: unknown): string | undefined {
@@ -24,8 +23,9 @@ export function toLink(raw: unknown): SafeLink | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const r = raw as Record<string, unknown>;
   const kind = str(r.kind) ?? '';
-  // One of the eight kinds is named in interface words; any other is shown as given; without a kind it is a plain link.
-  const kindLabel = has(KIND_LABELS, kind.toLowerCase()) ? KIND_LABELS[kind.toLowerCase()]! : kind || 'Link';
+  const listed = kind.toLowerCase();
+  // A listed kind is named in interface words; any other is shown as given; without a kind it is a plain link.
+  const kindLabel = has(KIND_LABELS, listed) ? KIND_LABELS[listed] : kind || 'Link';
   const address = str(r.url);
   const label = str(r.label) ?? (address === undefined ? undefined : kindLabel);
   if (label === undefined) return undefined;

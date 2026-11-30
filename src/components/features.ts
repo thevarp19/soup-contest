@@ -10,7 +10,7 @@ export function features(items: Feature[]): HTMLElement | undefined {
   if (shown.length === 0) return undefined;
   return h('ul', { class: 'features' },
     shown.map((item) => h('li', { class: 'features__item' },
-      item.title !== undefined && text('h3', 'features__title', item.title),
-      item.text !== undefined && text('p', 'features__text', item.text),
+      item.title !== undefined && text('h3', { class: 'features__title' }, item.title),
+      item.text !== undefined && text('p', { class: 'features__text' }, item.text),
     )));
 }

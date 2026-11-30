@@ -50,12 +50,10 @@ function head(project: Project): HTMLElement {
   const { name, tagline, summary, image } = project;
   return h('header', { class: 'project__head' },
     h('div', { class: 'project__intro' },
-      h('h1', { class: 'project__name', tabIndex: -1, dir: 'auto', dataset: { scale: nameScale(name) } }, name),
+      text('h1', { class: 'project__name', tabIndex: -1, dataset: { scale: nameScale(name) } }, name),
       h('div', { class: 'project__status' }, statusBadge(project.status), project.featured && featuredMarker()),
-      tagline !== undefined && h('p', {
-        class: 'project__tagline', dir: 'auto', dataset: { scale: tagline.length > 80 ? 's' : 'l' },
-      }, tagline),
-      summary !== undefined && text('p', 'lead', summary),
+      tagline !== undefined && text('p', { class: 'project__tagline', dataset: { scale: tagline.length > 80 ? 's' : 'l' } }, tagline),
+      summary !== undefined && text('p', { class: 'lead' }, summary),
     ),
     image?.kind === 'local' && figure(image.src, name),
   );
@@ -76,7 +74,7 @@ function fact(label: string, value: Child): HTMLElement {
  * so it also gets a link to open it.
  */
 function imageFact(image: ProjectImage): HTMLElement {
-  const raw = h('span', { dir: 'auto' }, image.kind === 'text' ? image.text : image.raw);
+  const raw = text('span', null, image.kind === 'text' ? image.text : image.raw);
   if (image.kind !== 'external') return raw;
   return h('div', { class: 'project__image-fact' },
     raw, ' ',
@@ -88,17 +86,17 @@ function imageFact(image: ProjectImage): HTMLElement {
 function facts(project: Project): HTMLElement | undefined {
   const { category, tags, license, updated, status, image, parent, id } = project;
   const rows = [
-    category !== undefined && fact('Category', h('span', { dir: 'auto' }, category)),
-    tags.length > 0 && fact('Tags', h('ul', { class: 'chips' }, tags.map((tag) => text('li', 'chip', tag)))),
-    license !== undefined && fact('License', h('span', { dir: 'auto' }, license)),
+    category !== undefined && fact('Category', text('span', null, category)),
+    tags.length > 0 && fact('Tags', h('ul', { class: 'chips' }, tags.map((tag) => text('li', { class: 'chip' }, tag)))),
+    license !== undefined && fact('License', text('span', null, license)),
     updated !== undefined && fact('Last updated',
-      h('time', { dir: 'auto', attrs: isDate(updated) ? { datetime: updated } : {} }, updated)),
+      text('time', { attrs: isDate(updated) ? { datetime: updated } : {} }, updated)),
     // The status value itself, beside the plain words for it at the top of the page.
-    status.raw !== undefined && fact('Status', h('span', { dir: 'auto' }, status.raw)),
+    status.raw !== undefined && fact('Status', text('span', null, status.raw)),
     image !== undefined && fact('Image', imageFact(image)),
     // The parent exactly as the data names it, whether or not a project has that id.
-    parent !== undefined && fact('Parent project', h('span', { dir: 'auto' }, parent.id)),
-    id !== '' && fact('Project ID', h('span', { dir: 'auto' }, id)),
+    parent !== undefined && fact('Parent project', text('span', null, parent.id)),
+    id !== '' && fact('Project ID', text('span', null, id)),
   ].filter((r): r is HTMLElement => r !== false);
   return rows.length > 0 ? h('dl', { class: 'dl' }, rows) : undefined;
 }
@@ -107,11 +105,11 @@ function facts(project: Project): HTMLElement | undefined {
 function related(projects: Project[]): HTMLElement {
   return h('ul', { class: 'related' }, projects.map((p) => h('li', { class: 'related__item' },
     p.routable
-      ? h('a', { class: 'related__name', href: projectHref(p.id), dir: 'auto' }, p.name)
-      : text('span', 'related__name', p.name),
+      ? text('a', { class: 'related__name', href: projectHref(p.id) }, p.name)
+      : text('span', { class: 'related__name' }, p.name),
     ' ',
     statusBadge({ kind: p.status.kind, key: p.status.key, label: p.status.label }),
-    p.tagline !== undefined && [' ', text('span', 'related__tagline', p.tagline)],
+    p.tagline !== undefined && [' ', text('span', { class: 'related__tagline' }, p.tagline)],
   )));
 }
 
@@ -147,8 +145,8 @@ export function projectView(site: Site, project: Project): View {
       install !== undefined && row('install', 'Install', installBlock(install), 'Run this command in a terminal.'),
       links && row('links', 'Links', links),
       description.length > 0 && row('about', 'About this project',
-        h('div', { class: 'prose' }, description.map((p) => h('p', { dir: 'auto' }, p)))),
-      audience !== undefined && row('audience', 'Who it is for', h('div', { class: 'prose' }, h('p', { dir: 'auto' }, audience))),
+        h('div', { class: 'prose' }, description.map((p) => text('p', null, p)))),
+      audience !== undefined && row('audience', 'Who it is for', h('div', { class: 'prose' }, text('p', null, audience))),
       featureList && row('features', 'What it does', featureList),
       factList && row('details', 'Details', factList),
       relationList && row('related', 'Related projects', relationList),

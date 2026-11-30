@@ -245,10 +245,18 @@ describe('projectCard', () => {
     expect(card.querySelector('.chip, .card__body')).toBeNull();
   });
 
-  it('an unknown status is shown as given and keyed by its raw value', () => {
+  it('an unknown status is shown as given', () => {
     const card = projectCard(byId(stress, 'acme-status'));
-    expect(card.dataset.status).toBe('sunset_2027');
     expect(card.querySelector('.badge')!.textContent).toBe('sunset_2027');
+  });
+
+  it('data-status is the kind of status wherever it stands: on a card as on its badge, its group and its count', () => {
+    const { node } = homeView(stress);
+    const marked = [...node.querySelectorAll<HTMLElement>('[data-status]')];
+    expect(marked.length).toBeGreaterThan(stress.projects.length * 2);
+    for (const el of marked) expect(['released', 'beta', 'in_development', 'archived', 'other']).toContain(el.dataset.status);
+    expect(cardOf(node, byId(stress, 'acme-status')).dataset.status).toBe('other');
+    expect(cardOf(node, byId(stress, 'acme-02')).dataset.status).toBe('in_development');
   });
 
   it('a project without a page of its own has no link at all', () => {

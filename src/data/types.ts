@@ -21,6 +21,7 @@ export interface Project {
 }
 export interface Company { name: string; tagline?: string; about: string[];
   email?: { text: string; href?: string }; links: SafeLink[] }
-export interface StatusGroup { key: string; kind: StatusKind; label: string; heading: string; projects: Project[] }
+/** The projects of one status. `heading` stands over them on the home page; `counted` follows their number ("3 available now"). */
+export interface StatusGroup { key: string; kind: StatusKind; label: string; heading: string; counted: string; projects: Project[] }
 export interface Site { company: Company; projects: Project[]; groups: StatusGroup[];
   byId: Map<string, Project>; categories: string[] }

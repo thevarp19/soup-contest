@@ -32,7 +32,7 @@ function nameOnlyCard(project: Project): HTMLElement {
     /* the name alone */
   }
   return h('article', { class: 'card', dataset: { projectKey: project.key } },
-    h('div', { class: 'card__head' }, text('h3', 'card__title', project.name), badge));
+    h('div', { class: 'card__head' }, text('h3', { class: 'card__title' }, project.name), badge));
 }
 
 /**
@@ -55,33 +55,35 @@ function fullCard(project: Project): HTMLElement {
   const href = project.routable ? projectHref(project.id) : undefined;
   const parent = project.parent?.project;
 
-  const title = h('h3', { class: 'card__title', dir: 'auto' }, href !== undefined ? h('a', { href }, name) : name);
+  const title = href !== undefined
+    ? h('h3', { class: 'card__title', dir: 'auto' }, text('a', { href }, name))
+    : text('h3', { class: 'card__title' }, name);
   const head = h('div', { class: 'card__head' },
     featured
       ? h('div', { class: 'card__top' }, title, featuredMarker())
       : title,
     statusBadge(project.status),
-    tagline !== undefined && text('p', 'card__tagline', tagline),
+    tagline !== undefined && text('p', { class: 'card__tagline' }, tagline),
   );
 
   const hasBody = summary !== undefined || audience !== undefined;
   const body = hasBody && h('div', { class: 'card__body' },
-    summary !== undefined && text('p', 'card__summary', summary),
+    summary !== undefined && text('p', { class: 'card__summary' }, summary),
     audience !== undefined && h('p', { class: 'card__audience' },
-      h('span', { class: 'label' }, 'For:'), ' ', h('span', { dir: 'auto' }, audience)),
+      h('span', { class: 'label' }, 'For:'), ' ', text('span', null, audience)),
   );
 
   const hasFooter = category !== undefined || parent !== undefined || href !== undefined;
   const footer = hasFooter && h('div', { class: 'card__footer' },
-    category !== undefined && text('span', 'chip', category),
+    category !== undefined && text('span', { class: 'chip' }, category),
     parent !== undefined && h('span', null,
-      'Part of ', h('a', { href: projectHref(parent.id), dir: 'auto' }, parent.name)),
+      'Part of ', text('a', { href: projectHref(parent.id) }, parent.name)),
     href !== undefined && h('a', { class: 'card__more', href, aria: { label: `Details: ${name}` } }, 'Details'),
   );
 
   return h('article', {
     class: ['card', featured && 'card--featured', href !== undefined && 'card--link'].filter(Boolean).join(' '),
-    dataset: { projectKey: project.key, status: project.status.key },
+    dataset: { projectKey: project.key, status: project.status.kind },
     on: href !== undefined ? { click: openOnPress(href) } : {},
   }, head, body, footer);
 }

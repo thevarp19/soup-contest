@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearFilters, filtersBar, matches, type FilterState } from '../../src/components/filters';
+import { clearFilters, filtersBar, matches, projectCount, type FilterState } from '../../src/components/filters';
 import { normalizeSite } from '../../src/data/normalize';
 import type { Project, Site } from '../../src/data/types';
 import { homeView } from '../../src/views/home';
@@ -473,5 +473,11 @@ describe('filtersBar', () => {
       expect(filled, el.outerHTML.slice(0, 120)).toBe(true);
     }
     expect(bar.textContent).not.toMatch(/\bnull\b|\bundefined\b/);
+  });
+});
+
+describe('projectCount', () => {
+  it('says a number of projects in words', () => {
+    expect([0, 1, 2, 40].map(projectCount)).toEqual(['0 projects', '1 project', '2 projects', '40 projects']);
   });
 });

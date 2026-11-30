@@ -6,6 +6,11 @@ export function str(v: unknown): string | undefined {
   return t === '' ? undefined : t;
 }
 
+/** True when `key` is a key of the object itself: "constructor" and other inherited names are not. */
+export function has<T extends object>(o: T, key: PropertyKey): key is keyof T {
+  return Object.prototype.hasOwnProperty.call(o, key);
+}
+
 export function list(v: unknown): unknown[] {
   return Array.isArray(v) ? v : [];
 }

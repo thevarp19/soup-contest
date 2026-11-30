@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { list, paragraphs, str } from '../../src/data/text';
+import { has, list, paragraphs, str } from '../../src/data/text';
 
 describe('text helpers', () => {
   it('str trims strings and stringifies numbers/booleans', () => {
@@ -11,6 +11,11 @@ describe('text helpers', () => {
   });
   it('str maps empty and non-scalar values to undefined', () => {
     for (const v of [undefined, null, '', '   ', {}, [], ['a']]) expect(str(v)).toBeUndefined();
+  });
+  it('has finds only the keys an object holds itself', () => {
+    const words = { beta: 'Beta' };
+    expect(has(words, 'beta')).toBe(true);
+    for (const key of ['released', 'constructor', 'toString', '__proto__', 'hasOwnProperty']) expect(has(words, key)).toBe(false);
   });
   it('list returns arrays and [] for everything else', () => {
     expect(list([1, 2])).toEqual([1, 2]);

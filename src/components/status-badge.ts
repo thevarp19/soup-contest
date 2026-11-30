@@ -6,11 +6,11 @@ import { icon } from './icons';
 export function statusBadge(status: Status): HTMLElement {
   const badge = h('span', { class: 'badge', dataset: { status: status.kind } },
     icon(`status-${status.kind}`),
-    text('span', 'badge__label', status.label),
+    text('span', { class: 'badge__label' }, status.label),
   );
   return h('span', { class: 'status' },
     badge,
-    status.note !== undefined && text('span', 'status__note', status.note),
+    status.note !== undefined && text('span', { class: 'status__note' }, status.note),
   );
 }
 

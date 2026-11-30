@@ -1,7 +1,7 @@
 import type { Company, Feature, Highlight, Project, Site, StatusGroup } from './types';
 import { list, paragraphs, str } from './text';
 import { resolveImage, toLink } from './url';
-import { groupHeading, STATUS_ORDER, toStatus } from './status';
+import { groupWords, STATUS_ORDER, toStatus } from './status';
 
 export class SiteDataError extends Error {}
 
@@ -99,7 +99,7 @@ function buildGroups(projects: Project[]): StatusGroup[] {
   for (const p of projects) {
     let g = byKey.get(p.status.key);
     if (!g) {
-      g = { key: p.status.key, kind: p.status.kind, label: p.status.label, heading: groupHeading(p.status), projects: [] };
+      g = { key: p.status.key, kind: p.status.kind, label: p.status.label, ...groupWords(p.status), projects: [] };
       byKey.set(p.status.key, g);
     }
     g.projects.push(p);

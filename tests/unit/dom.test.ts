@@ -22,10 +22,19 @@ describe('dom helpers', () => {
     expect(el.getAttribute('tabindex')).toBe('-1');
   });
   it('text sets dir=auto and textContent', () => {
-    const el = text('p', 'c', '<b>x</b>');
+    const el = text('p', { class: 'c' }, '<b>x</b>');
     expect(el.getAttribute('dir')).toBe('auto');
     expect(el.className).toBe('c');
     expect(el.children).toHaveLength(0);
+    expect(el.textContent).toBe('<b>x</b>');
+  });
+  it('text takes the props of h, or none, and always leaves the direction to the browser', () => {
+    const bare = text('span', null, 'مرحبا');
+    expect(bare.outerHTML).toBe('<span dir="auto">مرحبا</span>');
+    const link = text('a', { href: '#/', class: 'x', dir: 'ltr', dataset: { k: 'v' } }, 'Home');
+    expect(link.getAttribute('href')).toBe('#/');
+    expect(link.dataset.k).toBe('v');
+    expect(link.getAttribute('dir')).toBe('auto');
   });
   it('clear removes children', () => {
     const el = h('div', null, 'a', h('b'));

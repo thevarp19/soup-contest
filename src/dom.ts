@@ -49,9 +49,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-/** Data text: textContent only, direction chosen by the browser. */
-export function text(tag: keyof HTMLElementTagNameMap, cls: string, value: string): HTMLElement {
-  const el = h(tag, { class: cls, dir: 'auto' });
+/**
+ * An element whose content is one string of the data. Every such string enters the page here:
+ * as a text node, never as markup, with its direction left to the browser (the text may be right-to-left).
+ */
+export function text<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props | null, value: string): HTMLElementTagNameMap[K] {
+  const el = h(tag, { ...props, dir: 'auto' });
   el.textContent = value;
   return el;
 }

@@ -14,8 +14,8 @@ export function highlights(items: Highlight[]): HTMLElement | undefined {
   if (shown.length === 0) return undefined;
   return h('ul', { class: 'highlights', dataset: { scale: scale(shown), count: String(shown.length) }, aria: { label: 'Highlights' } },
     shown.map(({ value, label }) => h('li', { class: 'highlights__item' },
-      value !== undefined && text('span', 'highlights__value', value),
+      value !== undefined && text('span', { class: 'highlights__value' }, value),
       value !== undefined && label !== undefined && ' ',
-      label !== undefined && text('span', 'highlights__label', label),
+      label !== undefined && text('span', { class: 'highlights__label' }, label),
     )));
 }

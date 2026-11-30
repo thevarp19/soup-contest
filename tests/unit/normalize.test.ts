@@ -66,6 +66,19 @@ describe('normalizeSite with fixtures', () => {
     ]);
     expect(stress.groups.reduce((n, g) => n + g.projects.length, 0)).toBe(stress.projects.length);
   });
+  it('gives each status its words once: on a badge, over its group and after a count', () => {
+    expect(stress.groups.map((g) => [g.label, g.heading, g.counted])).toEqual([
+      ['Available now', 'Available now', 'available now'],
+      ['Beta', 'In beta — try it early', 'in beta'],
+      ['In development', 'In development — not ready yet', 'in development'],
+      ['Archived', 'Archived — no longer maintained', 'archived'],
+      ['sunset_2027', 'sunset_2027', 'sunset_2027'],
+    ]);
+    // A status named like something every object has is still an unknown one.
+    for (const status of ['constructor', 'toString', '__proto__', 'Released']) {
+      expect(mk([{ id: 'a', status }]).groups[0]).toMatchObject({ kind: 'other', label: status, heading: status, counted: status });
+    }
+  });
   it('real data normalizes', () => {
     const real = normalizeSite(realJson, BASE);
     expect(real.projects).toHaveLength(realJson.projects.length);

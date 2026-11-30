@@ -1,6 +1,6 @@
 import { hasAbout } from '../data/about';
 import type { Site } from '../data/types';
-import { h } from '../dom';
+import { h, text } from '../dom';
 import { forgetPlace, reveal } from '../reveal';
 import { parseHash } from '../router';
 import { themeSwitch } from './theme-switch';
@@ -42,8 +42,8 @@ export function siteHeader(site: Site): HTMLElement {
   if (site.projects.length > 0) controls.push(navButton('Projects', 'projects'));
   if (hasAbout(site.company)) controls.push(navButton('About', 'about'));
 
-  const wordmark = h('a', {
-    class: 'wordmark', href: '#/', dir: 'auto',
+  const wordmark = text('a', {
+    class: 'wordmark', href: '#/',
     // Always the top of the home page: from another route, not the place the reader left on it.
     on: { click: () => (onHome() ? window.scrollTo(0, 0) : forgetPlace()) },
   }, site.company.name);
