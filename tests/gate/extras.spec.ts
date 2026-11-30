@@ -204,6 +204,19 @@ test.describe('the home page, on return from a project', () => {
     await page.goBack();
     await expectBack(left, 'Back');
 
+    // Forward to the project and Back again. A browser left to restore scroll positions itself moves the page
+    // before the route change is reported, and the place kept for the home page is then the wrong one.
+    await page.goForward();
+    await expect(heading).toHaveText(project.name);
+    await settle(page);
+    expect(await page.evaluate(() => window.scrollY), 'a project page reached by Forward starts at its top').toBe(0);
+    await page.goBack();
+    await expectBack(left, 'Back, Forward, Back');
+    await page.goForward();
+    await expect(heading).toHaveText(project.name);
+    await page.goBack();
+    await expectBack(left, 'Back, Forward, Back, Forward, Back');
+
     left = await scrollToCard();
     await card.locator('.card__more').click();
     await expect(heading).toHaveText(project.name);

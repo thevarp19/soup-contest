@@ -35,7 +35,22 @@ export function projectHref(id: string): string {
   return '#' + PROJECTS + encodeURIComponent(id);
 }
 
+/**
+ * The renderer puts every view where it belongs: a project page at its top, the home page where the
+ * reader left it. On Back and Forward the browser would also restore a scroll position of its own, and
+ * it does so before the route change is reported, so the place kept for the home page would be measured
+ * on a page already moved. It is told to leave scrolling to the page.
+ */
+function ownScrollPositions(): void {
+  try {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  } catch {
+    /* a browser that does not allow it keeps its own way */
+  }
+}
+
 export function startRouter(render: (route: Route) => void): void {
+  ownScrollPositions();
   const run = () => render(parseHash(window.location.hash));
   window.addEventListener('hashchange', run);
   run();

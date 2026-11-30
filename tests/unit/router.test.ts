@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { parseHash, projectHref } from '../../src/router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { parseHash, projectHref, startRouter } from '../../src/router';
 
 const ids = (hash: string): string[] | undefined => {
   const route = parseHash(hash);
@@ -46,5 +46,37 @@ describe('parseHash', () => {
     for (const id of ['soup-cli', '50%', '50%25', 'a b', 'a%20b', 'a%2520b', 'a/b', '#/', '<b>id</b>', 'tail/', 'жоба қ', '?x=1&y=2']) {
       expect(ids(projectHref(id))![0], id).toBe(id);
     }
+  });
+});
+
+describe('startRouter', () => {
+  const withScrollRestoration = (descriptor: PropertyDescriptor): void => {
+    Object.defineProperty(window.history, 'scrollRestoration', { configurable: true, ...descriptor });
+  };
+
+  afterEach(() => {
+    Reflect.deleteProperty(window.history, 'scrollRestoration');
+  });
+
+  it('renders the route of the address the page was opened with', () => {
+    const render = vi.fn();
+    startRouter(render);
+    expect(render).toHaveBeenCalledTimes(1);
+    expect(render).toHaveBeenCalledWith(parseHash(window.location.hash));
+  });
+
+  it('takes scroll positions on Back and Forward away from the browser: the renderer sets every one', () => {
+    withScrollRestoration({ value: 'auto', writable: true });
+    startRouter(() => {});
+    expect(window.history.scrollRestoration).toBe('manual');
+  });
+
+  it('starts all the same in a browser that does not let it', () => {
+    withScrollRestoration({ get: () => 'auto', set: () => { throw new Error('denied'); } });
+    const render = vi.fn();
+    expect(() => startRouter(render)).not.toThrow();
+    expect(render).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(window.history, 'scrollRestoration');
+    expect(() => startRouter(() => {})).not.toThrow();
   });
 });
