@@ -55,8 +55,10 @@ function fullCard(project: Project): HTMLElement {
   const href = project.routable ? projectHref(project.id) : undefined;
   const parent = project.parent?.project;
 
+  // The one data string not set by text(): the link is inside the heading, and the heading takes its direction
+  // from the name. A link with a direction of its own would be left out when the browser works that out.
   const title = href !== undefined
-    ? h('h3', { class: 'card__title', dir: 'auto' }, text('a', { href }, name))
+    ? h('h3', { class: 'card__title', dir: 'auto' }, h('a', { href }, name))
     : text('h3', { class: 'card__title' }, name);
   const head = h('div', { class: 'card__head' },
     featured
