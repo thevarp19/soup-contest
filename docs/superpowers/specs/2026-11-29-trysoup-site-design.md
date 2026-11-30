@@ -1,5 +1,9 @@
 # The new trysoup.dev — design
 
+> A process document, written before implementation. Where it differs from the code or the
+> README, the code and the README are authoritative; the differences known at the end are
+> listed under "Changed during the build" at the bottom.
+
 Date: 2026-11-29. Source of truth for requirements: `frontend-brief-en.pdf` (repo root).
 Kit: `frontend-kit/` (`site.json`, `site.stress.json`, `images/`).
 
@@ -54,7 +58,7 @@ file with unseen data (another company, up to 40 projects, hostile and awkward v
 - Stack: Vite + TypeScript, no UI framework. Plain CSS with custom properties.
 - Two views behind a hash router: home `#/` and project `#/projects/<id>` (a separate
   view, not an expanded card).
-- Interface language: English *(my call — the data is English; not yet confirmed by user)*.
+- Interface language: English (the data is English).
 
 ## Architecture
 
@@ -185,9 +189,22 @@ all. Back link to the home list. Unknown id → not-found view with a way home.
 - README: build command, live link placeholder, notes ≤ 300 words (audience, decisions,
   what next, AI use).
 - Publishing the GitHub repository and the `submission` release is done with the user's
-  account (the `gh` CLI is not installed on this machine).
+  account.
 
 ## Left to the builder
 
 Exact visual design, fonts, icon set, interface wording, CSS organisation, helper APIs,
 test tooling details.
+
+## Changed during the build
+
+- Featured cards are emphasised (accent border, larger title) rather than wider: every card
+  is a full-width row.
+- The accent is terracotta, the one thing taken from the current site.
+- The image value is shown in Details; the figure is removed when the file fails to load,
+  and the image is not loaded lazily.
+- The install command wraps instead of scrolling.
+- A press anywhere on a card opens the project through a click handler, not a stretched link.
+- Details also gives the raw `parent`, `status`, `image` and `id` values as rows.
+- The filter bar appears from 4 projects.
+- No visually hidden text anywhere.

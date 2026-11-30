@@ -1,5 +1,8 @@
 # The new trysoup.dev Implementation Plan
 
+> A process document, written before implementation. Where it differs from the code or the
+> README, the code and the README are authoritative.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A static two-view site (home + project page) that renders any `site.json` safely, clearly and beautifully, and passes the contest's automatic gate.
