@@ -208,3 +208,27 @@ describe('the place of the reader on the home page', () => {
     expect(document.activeElement).toBe(root.querySelector('h1'));
   });
 });
+
+describe('an id and its own percent-encoding in one data set', () => {
+  const PAIRS = ['a b', 'a%20b', '50%', '50%25'];
+  const paired = normalizeSite({
+    company: { name: 'Co' },
+    projects: PAIRS.map((id) => ({ id, name: `Name of ${id}` })),
+  }, 'http://127.0.0.1/site.json');
+  const heading = (hash: string): string | null | undefined => {
+    createRenderer(root, paired, ok)(parseHash(hash));
+    return root.querySelector('h1')?.textContent;
+  };
+
+  it.each(PAIRS)('the link of the card of %j opens that project, not the other of its pair', (id) => {
+    expect(heading(projectHref(id))).toBe(`Name of ${id}`);
+  });
+
+  it('an address written by hand is read percent-decoded first, and as written when that is no id', () => {
+    expect(heading('#/projects/a b')).toBe('Name of a b');
+    expect(heading('#/projects/a%20b')).toBe('Name of a b');
+    // "50%" is not percent-encoding, so it can only be the id as written.
+    expect(heading('#/projects/50%')).toBe('Name of 50%');
+    expect(heading('#/projects/50%25')).toBe('Name of 50%');
+  });
+});

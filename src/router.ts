@@ -1,18 +1,21 @@
-/** A project route carries every id its address may mean, the most literal reading first. */
+/** A project route carries every id its address may mean, the likeliest reading first. */
 export type Route = { name: 'home' } | { name: 'project'; ids: string[] } | { name: 'not-found' };
 
 const PROJECTS = '/projects/';
 
 /**
  * The ids an address may mean. A visitor may write the id as it is in the data or percent-encoded,
- * and the data may hold an id with "%", "/" or spaces in it, so nothing is ruled out here:
- * the address as written, then percent-decoded, then each without the white space around it,
- * then each without one closing "/". The first that is a project's id is the one meant (render.ts).
+ * and the data may hold an id with "%", "/" or spaces in it, so nothing is ruled out here.
+ * The percent-decoded reading comes first: decoding what projectHref() encoded always gives the id back,
+ * so the link of a card opens its own project even when another id looks like its encoding ("a b" and
+ * "a%20b"). Then the address as written ("50%" is an id, not an encoding), then each of the two without
+ * the white space around it, then each without one closing "/".
+ * The first that is a project's id is the one meant (render.ts).
  */
 function readings(written: string): string[] {
   const exact = [written];
   try {
-    exact.push(decodeURIComponent(written));
+    exact.unshift(decodeURIComponent(written));
   } catch {
     /* not percent-encoding: the address stands as written */
   }

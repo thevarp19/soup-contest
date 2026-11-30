@@ -15,7 +15,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test as base } from '@playwright/test';
 import { normalizeSite } from '../../src/data/normalize';
-import type { Site } from '../../src/data/types';
+import type { Project, Site } from '../../src/data/types';
 import { projectHref } from '../../src/router';
 import { tagByText } from './audit';
 import { datasets, LONE_SURROGATE } from './datasets';
@@ -123,6 +123,10 @@ base.describe('build and tools', () => {
     expect(odd.filter((id: string) => id !== id.trim()), 'an id with white space around it').toHaveLength(1);
     expect(odd.filter((id: string) => id.toLowerCase() === 'kestrel-case'), 'ids that differ only by case').toHaveLength(2);
     expect(odd.filter((id: string) => id.replace(/\/$/, '') === 'kestrel-tail'), 'ids that differ only by a closing slash').toHaveLength(2);
+    // An id next to its own percent-encoding, one where the plain id is valid encoding itself and one where it is not.
+    for (const id of ['kestrel pair', '50%']) expect(odd, `${id} and its percent-encoding`).toEqual(expect.arrayContaining([id, encodeURIComponent(id)]));
+    // "a%20b" stands alone: with no "a b" in the set, its address as written must still open it.
+    expect(odd).not.toContain('a b');
     const pageless = normalizeSite(JSON.parse(JSON.stringify(dataset('odd-ids').data)), 'http://127.0.0.1/site.json').projects.filter((p) => !p.routable);
     expect(pageless.map((p) => p.id.includes(LONE_SURROGATE)), 'only the id that cannot be an address has no page').toEqual([true]);
     expect(dataset('one').data).toEqual({ company: { name: expect.any(String) }, projects: [{ id: expect.any(String), name: expect.any(String), status: expect.any(String) }] });
@@ -130,6 +134,16 @@ base.describe('build and tools', () => {
 });
 
 // ---- The gate, for every data set at every size ---------------------------------------------------
+
+/** The project whose id `written` is the percent-encoding of, when it is another id of the set; the suite's own reading, not the router's. */
+function encodes(written: string, site: Site): Project | undefined {
+  try {
+    const decoded = decodeURIComponent(written);
+    return decoded === written ? undefined : site.byId.get(decoded);
+  } catch {
+    return undefined;
+  }
+}
 
 /** The texts of the links and image values that are not web or mail addresses, page by page. */
 function unsafeTexts(site: Site): [hash: string, texts: string[]][] {
@@ -181,12 +195,16 @@ for (const data of datasets) {
           /*
            * The address as the brief writes it: the id exactly as the file holds it, not as the model reads it.
            * When the id is not made of a-z, 0-9 and "-", the address its card links to is another one: both open the page.
+           * One exception: an id that is the percent-encoding of another id of the set. Written out, its address
+           * is also the encoded address of that other project, and that is how it is read; its own page is at
+           * the address its card links to.
            */
-          const written: unknown = gate.dataset.data.projects[Number(project.key.slice(1))].id;
-          for (const hash of new Set([`#/projects/${String(written)}`, projectHref(project.id)])) {
+          const written = String(gate.dataset.data.projects[Number(project.key.slice(1))].id);
+          const readAs = encodes(written, gate.site) ?? project;
+          for (const [hash, shown] of new Map([[`#/projects/${written}`, readAs], [projectHref(project.id), project]])) {
             const page = await context.newPage();
             await gate.open(page, hash);
-            await expectProject(page, gate, project, `/${hash}`);
+            await expectProject(page, gate, shown, `/${hash}`);
             await page.close();
           }
         }

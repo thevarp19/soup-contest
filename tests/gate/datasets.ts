@@ -314,6 +314,8 @@ export const LONE_SURROGATE = '\ud800';
  * Each project still has its card, and its page at the address built from its id exactly as the file
  * writes it as well as at the address its card links to. The one id that cannot be an address at all
  * keeps its card, without a link, and costs no other project anything.
+ * Two pairs are an id and its own percent-encoding ("50%" and "50%25", "kestrel pair" and
+ * "kestrel%20pair"): the link of each card must open its own project, not the other of the pair.
  */
 function oddIds(): unknown {
   const project = (id: string, name: string, more: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -333,6 +335,9 @@ function oddIds(): unknown {
       project('kestrel-tail', 'No closing slash'),
       project('kestrel-tail/', 'Closing slash', { status: 'sunset', parent: 'kestrel-tail' }),
       project('жоба қ?x=1&y=2', 'Other scripts, a space and a query', { status: 'beta' }),
+      project('50%25', 'The percent-encoding of another id', { status: 'archived', parent: '50%' }),
+      project('kestrel pair', 'A space inside', { status: 'beta' }),
+      project('kestrel%20pair', 'The percent-encoding of the id with a space', { parent: 'kestrel pair' }),
       project(`kestrel${LONE_SURROGATE}lone`, 'Half a surrogate pair', { featured: true, parent: '#/' }),
     ],
   };

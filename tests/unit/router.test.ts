@@ -17,12 +17,13 @@ describe('parseHash', () => {
     expect(parseHash('#/projects/soup-cli')).toEqual({ name: 'project', ids: ['soup-cli'] });
   });
 
-  it('reads an address every way it may be meant, the most literal first', () => {
-    // As written, then percent-decoded.
-    expect(ids('#/projects/a%20b')).toEqual(['a%20b', 'a b']);
-    expect(ids('#/projects/%3Cb%3Eid%3C/b%3E')).toEqual(['%3Cb%3Eid%3C/b%3E', '<b>id</b>']);
+  it('reads an address every way it may be meant, the percent-decoded reading first', () => {
+    // Decoded first: that is the reading under which the link of every card leads to its own project.
+    expect(ids('#/projects/a%20b')).toEqual(['a b', 'a%20b']);
+    expect(ids('#/projects/%3Cb%3Eid%3C/b%3E')).toEqual(['<b>id</b>', '%3Cb%3Eid%3C/b%3E']);
+    expect(ids('#/projects/50%2525')).toEqual(['50%25', '50%2525']);
     // Then each of those without the white space around it.
-    expect(ids('#/projects/%20%20padded%20')).toEqual(['%20%20padded%20', '  padded ', 'padded']);
+    expect(ids('#/projects/%20%20padded%20')).toEqual(['  padded ', '%20%20padded%20', 'padded']);
     // Then each without one closing slash: "/" may be part of an id, so the reading with it comes first.
     expect(ids('#/projects/soup-cli/')).toEqual(['soup-cli/', 'soup-cli']);
     expect(ids('#/projects/a/b')).toEqual(['a/b']);
@@ -40,10 +41,10 @@ describe('parseHash', () => {
     expect(parseHash('#/garbage')).toEqual({ name: 'not-found' });
   });
 
-  it('builds project hrefs that lead back to the id', () => {
+  it('builds project hrefs whose first reading is the id itself', () => {
     expect(projectHref('a b')).toBe('#/projects/a%20b');
-    for (const id of ['soup-cli', '50%', 'a%20b', 'a/b', '#/', '<b>id</b>', 'tail/', 'жоба қ', '?x=1&y=2']) {
-      expect(ids(projectHref(id)), id).toContain(id);
+    for (const id of ['soup-cli', '50%', '50%25', 'a b', 'a%20b', 'a%2520b', 'a/b', '#/', '<b>id</b>', 'tail/', 'жоба қ', '?x=1&y=2']) {
+      expect(ids(projectHref(id))![0], id).toBe(id);
     }
   });
 });
