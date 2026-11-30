@@ -1,3 +1,8 @@
+/*
+ * Packs the built dist/ into dist.zip with index.html at the root of the archive.
+ * Needs the `zip` command. -X leaves out macOS file attributes; dotfiles such as
+ * .DS_Store are excluded, so the archive holds only the files of the build.
+ */
 import { existsSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
@@ -11,4 +16,4 @@ if (!existsSync(resolve(dist, "index.html"))) {
   process.exit(1);
 }
 rmSync(out, { force: true });
-execFileSync("zip", ["-r", "../dist.zip", "."], { cwd: dist, stdio: "inherit" });
+execFileSync("zip", ["-r", "-X", out, ".", "-x", ".*", "*/.*"], { cwd: dist, stdio: "inherit" });

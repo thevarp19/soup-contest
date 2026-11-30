@@ -1,7 +1,10 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node"],
+    "allowJs": true,
+    "checkJs": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["unit", "gate", "../vite.config.ts", "../playwright.config.ts"]
+  "include": ["unit", "gate", "../scripts", "../vite.config.ts", "../playwright.config.ts"]
 }

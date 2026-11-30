@@ -1,21 +1,28 @@
 {
-  "name": "site",
+  "name": "trysoup-site",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.0.0",
+  "description": "Static site that presents a company and all of its projects from site.json, read at runtime (entry for the \"new trysoup.dev\" contest task).",
   "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && tsc --noEmit -p tests && vite build",
     "test": "vitest run",
     "check": "npm run build && playwright test",
-    "zip": "node scripts/zip.mjs"
+    "zip": "node scripts/zip.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/golos-text": "^5.3.0",
     "@fontsource-variable/literata": "^5.3.0",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
+    "chrome-launcher": "^1.2.3",
     "jsdom": "^31.0.1",
+    "lighthouse": "^13.6.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

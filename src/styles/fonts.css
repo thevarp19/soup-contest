@@ -1,6 +1,7 @@
 /*
  * Self-hosted fonts (SIL Open Font License 1.1), bundled from the
- * @fontsource-variable packages. Only the latin, latin-ext and cyrillic
+ * @fontsource-variable packages; the licence texts are in public/licenses/
+ * and travel with the build. Only the latin, latin-ext and cyrillic
  * subsets are declared, so only those files reach dist; the browser fetches
  * a subset only when the page contains its characters.
  * The two latin files are preloaded from index.html (see vite.config.ts).

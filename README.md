@@ -1,0 +1,103 @@
+# The new trysoup.dev
+
+An entry for the "new trysoup.dev" contest task: a static site that presents a company and all
+of its projects. Every text about the company and the projects is read from `./site.json` when
+the page opens; the code holds only interface words.
+
+Live copy: (to be added)
+
+## Quick start
+
+Needs Node.js 22.22+, 24.15+ or 26+ (the range the build and test tools declare).
+
+```sh
+npm ci && npm run build                 # builds dist/ (index.html at its root)
+npm run zip                             # packs dist/ into dist.zip (uses the zip command)
+python3 -m http.server -d dist 8080     # preview: http://127.0.0.1:8080/
+```
+
+Any plain static file server works; nothing is rewritten or compressed. Routes are hash routes:
+`/#/` and `/#/projects/<id>`.
+
+To try other data, replace `dist/site.json` and reload:
+
+```sh
+cp tests/fixtures/site.stress.json dist/site.json
+```
+
+## Checks
+
+```sh
+npm test                                # unit tests
+npx playwright install chromium         # once
+npm run check                           # build + gate replay
+npm run lighthouse                      # after a build
+```
+
+- `npm test` — Vitest in jsdom: normalising awkward data, link safety, ordering, and that each
+  view shows every field and never an empty box, `null` or `undefined`.
+- `npm run check` — builds, then Playwright (Chromium) replays the contest's automatic gate
+  against `dist/` on a plain static server at 360, 768 and 1440 px, with the public data, the
+  stress data, a generated hostile set of 40 projects and a single-project set: names and
+  summaries present, no errors, no request outside 127.0.0.1, inert HTML and `javascript:`
+  links, no horizontal scroll, no overlapping, clipped or empty elements, size limits.
+- `npm run lighthouse` — Lighthouse, mobile preset, on the home page and one project page of
+  the public and the stress data; prints the median of three runs and fails below
+  95 Performance or 100 Accessibility. Reports go to `.lighthouse/`.
+
+## Project structure
+
+```
+index.html         neutral shell: no company text, theme applied before first paint
+public/            site.json and images/ (copied into dist/ as they are), favicon, font licences
+src/main.ts        boot: load the data, build the page frame, start the router
+src/data/          the only place raw JSON is read: fetch, normalise, link safety, statuses
+src/router.ts      hash routes; src/render.ts picks the view and never throws
+src/views/         home, project, not-found, load-error
+src/components/    project card, status badge, filters, link list, install block, header, footer
+src/dom.ts         element helper; data enters the DOM only as text nodes (no innerHTML anywhere)
+src/styles/        tokens (light and dark), fonts, base, layout, components
+tests/unit/        Vitest tests
+tests/gate/        Playwright gate replay, its static server and data sets
+scripts/           zip.mjs, lighthouse.mjs
+docs/superpowers/  design spec and implementation plan
+```
+
+Views and components receive only the normalised model; they never see raw JSON.
+
+## Fonts
+
+Literata and Golos Text, both under the SIL Open Font License 1.1, self-hosted from the
+`@fontsource-variable` packages. The licence texts ship in `dist/licenses/`.
+
+## Notes
+
+**Who it is for.** A reader who does not work in IT and gives the page ten seconds. After the
+first screen they should know what the company is; after the home page, what each project
+does, who it is for and whether it can be used today. The data can be any company, with
+awkward or hostile values.
+
+**Main decisions.**
+
+- Vite and TypeScript, no framework: two views do not need one.
+- Raw JSON is normalised in one layer; views get a clean model.
+- Data reaches the DOM only as text, never through `innerHTML`; only http, https and mailto
+  links are clickable.
+- Projects are grouped by status under plain-words headings, so "what can I use today" is
+  answered at a glance.
+- A project page shows every present field with its literal value.
+- No request leaves the page origin: fonts are self-hosted; images on other sites are shown
+  as links.
+- No text is truncated; long words wrap.
+- A Playwright suite replays the contest gate, also on generated hostile data.
+
+**What next.** Test in Firefox and Safari (the suite runs Chromium only); remove the layout
+shift when a project's image file is missing; add a filter by tag; try it with a screen reader
+and with readers outside IT.
+
+**AI tools.** I built the site by directing Claude Code, Anthropic's coding agent. I set the
+requirements and made the product and design decisions: the stack, an own visual style with
+only a terracotta accent from the current site, and a review of screenshots at each stage.
+Claude agents wrote the design spec, the implementation plan, the code and the tests; each
+task was implemented by one agent and reviewed by another. The process documents are in
+`docs/superpowers/`.
