@@ -3,7 +3,7 @@
  * so every one of them is self-contained: no imports, no helpers from this module.
  */
 
-export interface AuditOptions {
+interface AuditOptions {
   /** A string from a data field outside the brief's table; it must never be shown. */
   ignoredMarker: string;
 }
@@ -342,7 +342,7 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
   return findings;
 }
 
-export interface PageTexts {
+interface PageTexts {
   title: string;
   /** What a reader can select and copy: `innerText`, so anything `display: none` is not in it. */
   body: string;

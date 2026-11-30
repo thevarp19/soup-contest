@@ -6,7 +6,7 @@ import { icon } from './icons';
 export function statusBadge(status: Status): HTMLElement {
   const badge = h('span', { class: 'badge', dataset: { status: status.kind } },
     icon(`status-${status.kind}`),
-    text('span', { class: 'badge__label' }, status.label),
+    text('span', null, status.label),
   );
   return h('span', { class: 'status' },
     badge,

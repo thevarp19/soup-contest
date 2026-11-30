@@ -6,7 +6,7 @@ import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** One answered request: the path as asked (with its query), the status sent and the size of the body sent. */
-export interface ServedRequest { path: string; status: number; bytes: number }
+interface ServedRequest { path: string; status: number; bytes: number }
 
 export interface Served {
   /** `http://127.0.0.1:<port>/` */
