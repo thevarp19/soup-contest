@@ -1,11 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Project, Site } from '../../src/data/types';
 import { h } from '../../src/dom';
 import { normalizeSite } from '../../src/data/normalize';
 import { createRenderer, type Builders } from '../../src/render';
-import { parseHash, projectHref } from '../../src/router';
+import { forgetPlace } from '../../src/reveal';
+import { parseHash, projectHref, type Route } from '../../src/router';
 
-const project = { id: 'p1', name: 'P1' } as Project;
+const project = { key: 'p0', id: 'p1', name: 'P1' } as Project;
 const site = { company: { name: 'Co' }, byId: new Map([['p1', project]]) } as unknown as Site;
 let root: HTMLElement;
 
@@ -18,6 +19,7 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="app"></div>';
   root = document.getElementById('app') as HTMLElement;
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  forgetPlace();
 });
 
 describe('createRenderer', () => {
@@ -98,5 +100,111 @@ describe('a project address', () => {
     for (const hash of ['#/projects/CASE', '#/projects/50', '#/projects/%E0%A4%A', '#/projects/a b c']) {
       expect(heading(hash), hash).toBe('Page not found');
     }
+  });
+});
+
+describe('the place of the reader on the home page', () => {
+  /** A home view with the card of the one project, as the real one marks it. */
+  const withCard: Builders = {
+    ...ok,
+    home: () => ({
+      title: 'Home',
+      node: h('section', null,
+        h('h1', { tabIndex: -1 }, 'Home'),
+        h('article', { class: 'card', dataset: { projectKey: project.key } },
+          h('h3', { class: 'card__title' }, h('a', { href: projectHref(project.id) }, project.name)))),
+    }),
+  };
+  const scrolledTo = (): unknown[][] => vi.mocked(window.scrollTo).mock.calls;
+  const lastScroll = (): unknown[] | undefined => scrolledTo().slice(-1)[0];
+  const scrollPageTo = (top: number): void => {
+    Object.defineProperty(window, 'scrollY', { value: top, configurable: true });
+  };
+  const HOME: Route = { name: 'home' };
+  const PROJECT: Route = { name: 'project', ids: ['p1'] };
+  const cardLink = (): Element | null => root.querySelector('.card__title a');
+
+  afterEach(() => {
+    scrollPageTo(0);
+    vi.restoreAllMocks();
+  });
+
+  it('is given back on return from a project: the page where it was, focus on the card that was opened', () => {
+    const render = createRenderer(root, site, withCard);
+    render(HOME);
+    scrollPageTo(8038);
+    render(PROJECT);
+    expect(lastScroll()).toEqual([0, 0]);
+    scrollPageTo(300);
+
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    render(HOME);
+    expect(lastScroll()).toEqual([0, 8038]);
+    expect(document.activeElement).toBe(cardLink());
+    // Focus must not move the page off the place it was just put back to.
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+  });
+
+  it('is kept across several pages before the return', () => {
+    const render = createRenderer(root, site, withCard);
+    render(HOME);
+    scrollPageTo(500);
+    render(PROJECT);
+    scrollPageTo(40);
+    render({ name: 'not-found' });
+    render(PROJECT);
+    render(HOME);
+    expect(lastScroll()).toEqual([0, 500]);
+    expect(document.activeElement).toBe(cardLink());
+  });
+
+  it('is given back once: the next visit to the home page starts from its own place', () => {
+    const render = createRenderer(root, site, withCard);
+    render(HOME);
+    scrollPageTo(500);
+    render(PROJECT);
+    render(HOME);
+    scrollPageTo(120);
+    render(PROJECT);
+    render(HOME);
+    expect(lastScroll()).toEqual([0, 120]);
+  });
+
+  it('is not looked for on a first load: the page starts at the top and focus is left alone', () => {
+    createRenderer(root, site, withCard)(HOME);
+    expect(scrolledTo()).toEqual([[0, 0]]);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('is dropped by forgetPlace: the home page then starts at the top, focus on its heading', () => {
+    const render = createRenderer(root, site, withCard);
+    render(HOME);
+    scrollPageTo(500);
+    render(PROJECT);
+    forgetPlace();
+    render(HOME);
+    expect(lastScroll()).toEqual([0, 0]);
+    expect(document.activeElement).toBe(root.querySelector('h1'));
+  });
+
+  it('without the card that was opened, the page is put back and focus goes to the heading, without scrolling', () => {
+    const render = createRenderer(root, site, { ...withCard, home: ok.home });
+    render(HOME);
+    scrollPageTo(500);
+    render(PROJECT);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    render(HOME);
+    expect(lastScroll()).toEqual([0, 500]);
+    expect(document.activeElement).toBe(root.querySelector('h1'));
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+  });
+
+  it('is not kept when the home page is shown again over itself', () => {
+    const render = createRenderer(root, site, withCard);
+    render(HOME);
+    scrollPageTo(500);
+    render(HOME);
+    expect(lastScroll()).toEqual([0, 0]);
+    expect(document.activeElement).toBe(root.querySelector('h1'));
   });
 });

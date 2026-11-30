@@ -5,6 +5,7 @@ import { statusBadge } from '../../src/components/status-badge';
 import { hasAbout } from '../../src/data/about';
 import { normalizeSite } from '../../src/data/normalize';
 import type { Site } from '../../src/data/types';
+import { forgetPlace, keepPlace, returnToPlace } from '../../src/reveal';
 
 const LONG_NAME = 'W'.repeat(60);
 
@@ -153,6 +154,50 @@ describe('section controls', () => {
     await new Promise<void>((resolve) => window.addEventListener('hashchange', () => resolve(), { once: true }));
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
     expect(document.activeElement?.id).toBe('projects');
+  });
+});
+
+describe('header controls and the place the reader left on the home page', () => {
+  /** Whether a place is still remembered; asking takes it. */
+  const placeKept = (): boolean => returnToPlace(document.createElement('div'));
+
+  /** jsdom follows a "#/" link a moment after the click: waited for, so the change does not land in the next test. */
+  const routeChanged = (): Promise<void> =>
+    new Promise((resolve) => window.addEventListener('hashchange', () => resolve(), { once: true }));
+
+  beforeEach(() => forgetPlace());
+
+  it('the wordmark, on another route, leads to the top of the home page: the place is dropped', async () => {
+    await setHash('#/projects/p1');
+    const root = mount(fullSite());
+    keepPlace('p0');
+    root.querySelector<HTMLElement>('.wordmark')!.click();
+    expect(placeKept()).toBe(false);
+    await routeChanged();
+  });
+
+  it('the wordmark, on the home page, scrolls to the top', async () => {
+    const root = mount(fullSite());
+    root.querySelector<HTMLElement>('.wordmark')!.click();
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    await routeChanged();
+  });
+
+  it('a section control, on another route, leads to its section: the place is dropped', async () => {
+    await setHash('#/projects/p1');
+    const root = mount(fullSite());
+    keepPlace('p0');
+    navButton(root, 'About').click();
+    expect(placeKept()).toBe(false);
+    await routeChanged();
+  });
+
+  it('nothing else drops it', () => {
+    const root = mount(fullSite());
+    keepPlace('p0');
+    root.querySelector<HTMLElement>('.theme-switch')!.click();
+    root.querySelector<HTMLElement>('.skip-link')!.click();
+    expect(placeKept()).toBe(true);
   });
 });
 

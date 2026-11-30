@@ -1,7 +1,7 @@
 import { hasAbout } from '../data/about';
 import type { Site } from '../data/types';
 import { h } from '../dom';
-import { reveal } from '../reveal';
+import { forgetPlace, reveal } from '../reveal';
 import { parseHash } from '../router';
 import { themeSwitch } from './theme-switch';
 
@@ -17,12 +17,14 @@ function revealSection(id: string, smooth: boolean): void {
  * The hash belongs to the router, so sections are reached by script, not by "#id" links.
  * From another route: go home first, then scroll once the router has rendered it
  * (this listener is added after the router's, so it runs after the render).
+ * The control names where to go, so the place the reader left on the home page is not returned to.
  */
 function goToSection(id: string): void {
   if (onHome()) {
     revealSection(id, true);
     return;
   }
+  forgetPlace();
   window.addEventListener('hashchange', () => revealSection(id, false), { once: true });
   window.location.hash = '#/';
 }
@@ -42,7 +44,8 @@ export function siteHeader(site: Site): HTMLElement {
 
   const wordmark = h('a', {
     class: 'wordmark', href: '#/', dir: 'auto',
-    on: { click: () => { if (onHome()) window.scrollTo(0, 0); } },
+    // Always the top of the home page: from another route, not the place the reader left on it.
+    on: { click: () => (onHome() ? window.scrollTo(0, 0) : forgetPlace()) },
   }, site.company.name);
 
   return h('header', { class: 'site-header' },

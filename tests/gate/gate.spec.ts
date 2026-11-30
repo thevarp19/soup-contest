@@ -866,6 +866,75 @@ test.describe('a card', () => {
   });
 });
 
+// ---- Back to the home page -------------------------------------------------------------------------
+
+test.describe('the home page, on return from a project', () => {
+  test.use({ data: dataset('stress'), viewport: PHONE });
+  test('is where the reader left it, by Back and by "All projects"; the header controls go where they say', async ({ page, gate }) => {
+    await gate.open(page);
+    // The last card of the list: the one furthest from the top.
+    const card = page.locator('article.card--link').last();
+    const key = (await card.getAttribute('data-project-key'))!;
+    const project = gate.site.projects.find((p) => p.key === key)!;
+    const heading = page.locator('#main h1');
+    const place = (): Promise<{ scroll: number; cardTop: number; focus: string | null }> => page.evaluate((k) => ({
+      scroll: window.scrollY,
+      cardTop: document.querySelector(`[data-project-key="${k}"]`)!.getBoundingClientRect().top,
+      focus: document.activeElement?.closest('[data-project-key]')?.getAttribute('data-project-key') ?? document.activeElement?.tagName ?? null,
+    }), key);
+    /** Shows the card in the middle of the window, as a reader who scrolled to it has it. */
+    const scrollToCard = async (): Promise<{ scroll: number; cardTop: number }> => {
+      await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const { scroll, cardTop } = await place();
+      expect(scroll, 'the card is far down the page').toBeGreaterThan(2000);
+      return { scroll, cardTop };
+    };
+    const expectBack = async (left: { scroll: number; cardTop: number }, how: string): Promise<void> => {
+      await expect(heading).toHaveText(gate.site.company.name);
+      await settle(page);
+      const now = await place();
+      expect.soft(Math.abs(now.scroll - left.scroll), `${how}: the page is ${now.scroll}px down, it was left at ${left.scroll}px`).toBeLessThanOrEqual(2);
+      expect.soft(Math.abs(now.cardTop - left.cardTop), `${how}: the card is where it was in the window`).toBeLessThanOrEqual(2);
+      expect.soft(now.focus, `${how}: focus is on the card that was opened`).toBe(key);
+    };
+
+    let left = await scrollToCard();
+    await card.locator('.card__title a').click();
+    await expect(heading).toHaveText(project.name);
+    expect(await page.evaluate(() => window.scrollY), 'a project page starts at its top').toBe(0);
+    await page.goBack();
+    await expectBack(left, 'Back');
+
+    left = await scrollToCard();
+    await card.locator('.card__more').click();
+    await expect(heading).toHaveText(project.name);
+    await page.locator('.back-link').click();
+    await expectBack(left, '"All projects"');
+    expect.soft(await layoutDefects(page), 'the home page, on return').toEqual([]);
+
+    // The company name in the header leads to the top of the home page, not back to the card.
+    await scrollToCard();
+    await card.locator('.card__title a').click();
+    await expect(heading).toHaveText(project.name);
+    await page.locator('.wordmark').click();
+    await expect(heading).toHaveText(gate.site.company.name);
+    expect(await place(), 'the wordmark').toMatchObject({ scroll: 0, focus: 'H1' });
+
+    // A section control leads to its section.
+    await scrollToCard();
+    await card.locator('.card__title a').click();
+    await expect(heading).toHaveText(project.name);
+    await page.locator('.site-nav button', { hasText: 'Projects' }).click();
+    await expect(heading).toHaveText(gate.site.company.name);
+    const section = await page.evaluate(() => ({
+      top: document.getElementById('projects')!.getBoundingClientRect().top,
+      focused: document.activeElement?.id,
+    }));
+    expect(section.focused, 'the control moves focus to its section').toBe('projects');
+    expect(Math.abs(section.top), 'the section is at the top of the window').toBeLessThan(80);
+  });
+});
+
 // ---- Keyboard --------------------------------------------------------------------------------------
 
 test.describe('keyboard', () => {
