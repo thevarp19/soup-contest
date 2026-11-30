@@ -61,7 +61,9 @@ src/dom.ts         element helper; data enters the DOM only as text nodes and ve
 src/styles/        tokens (light and dark), fonts, base, layout; components/ has one sheet per
                    group of components (card, home, filters, project ...)
 tests/unit/        Vitest tests
-tests/gate/        Playwright gate replay, its static server and data sets
+tests/gate/        Playwright suite: the gate replay (gate.spec), each check against a planted
+                   defect (planted.spec), dark theme, motion and keyboard (extras.spec), the
+                   in-page audit, the static server and the data sets
 tests/fixtures/    site.stress.json, the awkward data of the contest kit
 scripts/           zip.mjs, lighthouse.mjs
 docs/superpowers/  design spec and implementation plan
