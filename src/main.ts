@@ -33,4 +33,5 @@ async function main(): Promise<void> {
   }
 }
 
+// main() catches everything it awaits; what could still reject here is its own error view failing, and nothing is left to show then.
 main().catch(() => {});

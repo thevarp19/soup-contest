@@ -22,7 +22,10 @@ function currentTheme(): Theme {
   return isTheme(chosen) ? chosen : systemTheme();
 }
 
-/** Applies a stored choice. index.html runs the same lines inline before first paint. */
+/**
+ * Applies a stored choice. index.html runs the same three lines inline, before the bundle has loaded,
+ * so a stored theme never flashes in after the first paint; this copy is the one the tests can reach.
+ */
 export function initTheme(): void {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
