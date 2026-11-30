@@ -854,6 +854,51 @@ test.describe('motion', () => {
   });
 });
 
+test.describe('a jump inside the page', () => {
+  test.use({ data: dataset('stress'), viewport: DESKTOP });
+  test('marks the heading it lands on for a moment, and not at all under prefers-reduced-motion', async ({ page, gate }) => {
+    await gate.open(page);
+    const jump = page.locator('.status-jump').last();
+    const group = gate.site.groups[gate.site.groups.length - 1]!;
+    const marked = (): Promise<string[]> => page.locator('[data-landed]').evaluateAll((list) => list.map((el) => (el as HTMLElement).innerText.trim()));
+    const scrollEnded = (): Promise<void> => page.evaluate(() => new Promise<void>((done) => {
+      let last = -1;
+      const look = (): void => {
+        if (window.scrollY === last) done();
+        else {
+          last = window.scrollY;
+          setTimeout(look, 120);
+        }
+      };
+      look();
+    }));
+
+    await jump.click();
+    // The mark is put on with the click and stays for two seconds: the page is looked at while it is on.
+    expect.soft(await layoutDefects(page), 'the page while the mark is on').toEqual([]);
+    expect(await marked(), 'the heading of the group the count leads to').toEqual([group.heading]);
+    const heading = page.locator('[data-landed]');
+    expect(await heading.evaluate((el) => getComputedStyle(el).animationName), 'the mark is an animation').not.toBe('none');
+    await scrollEnded();
+    expect(await page.evaluate(() => document.querySelector('[data-landed]')?.getBoundingClientRect().top ?? -1), 'the marked heading is in the window')
+      .toBeGreaterThanOrEqual(0);
+    await expect(heading, 'the mark comes off when it has faded').toHaveCount(0, { timeout: 5000 });
+    expect.soft(await layoutDefects(page), 'the page after the mark').toEqual([]);
+
+    // A section control of the header marks the first heading of its section.
+    await page.locator('.site-nav button', { hasText: 'About' }).click();
+    expect(await marked(), 'the heading of the section the control leads to').toEqual(['About']);
+    await expect(heading).toHaveCount(0, { timeout: 5000 });
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await jump.click();
+    expect(await marked(), 'no mark under prefers-reduced-motion').toEqual([]);
+    await scrollEnded();
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-group')), 'the jump itself still works').toBe(group.key);
+    expect(await marked(), 'no mark under prefers-reduced-motion').toEqual([]);
+  });
+});
+
 // ---- Cards -----------------------------------------------------------------------------------------
 
 test.describe('a card', () => {

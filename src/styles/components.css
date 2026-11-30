@@ -794,6 +794,35 @@ a.link-icon:hover > .icon {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
 }
 
+/* ---------- Landing ---------- */
+
+/*
+ * A jump inside the page (a count in the hero, a section control of the header) stops at a section,
+ * and reveal.ts marks the heading there with data-landed. The heading is tinted for a moment and
+ * the tint fades, so the eye finds where the page stopped. The tint is a background with a shadow of
+ * the same colour around it: no element is added and nothing moves.
+ * Under prefers-reduced-motion nothing is marked and this rule does not apply.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-landed] {
+    border-radius: var(--radius-s);
+    animation: landed 1.8s ease-out;
+  }
+}
+
+@keyframes landed {
+  0%,
+  35% {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 var(--space-2) var(--accent-soft);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 var(--space-2) transparent;
+  }
+}
+
 /* ---------- Home: search and filters ---------- */
 
 /*

@@ -8,14 +8,34 @@ function prefersReducedMotion(): boolean {
   }
 }
 
+const LANDED = 'data-landed';
+/** How long a heading stays marked: a little longer than the fade it gets in components.css ("Landing"). */
+const LANDED_MS = 2000;
+
+/**
+ * Marks the first heading of the place a jump has landed on, so the eye finds it: the style sheet
+ * answers the mark with a tint that fades. Nothing is added to the page and nothing in it moves.
+ * The mark comes off by the clock, not when the fade ends: a fade that is cut short (a filter hides
+ * the section) reports no end, and a mark left behind would play again when the section comes back.
+ */
+function markLanding(target: HTMLElement): void {
+  const heading = [...target.querySelectorAll('h2')].find((h2) => h2.closest('[hidden]') === null);
+  if (!heading || heading.hasAttribute(LANDED)) return;
+  heading.setAttribute(LANDED, '');
+  setTimeout(() => heading.removeAttribute(LANDED), LANDED_MS);
+}
+
 /**
  * Scrolls to a part of the current view and moves focus there.
  * The hash belongs to the router, so jumps inside a page are scripted, never "#id" links.
+ * Under prefers-reduced-motion the page is there at once and nothing is marked.
  */
 export function reveal(target: HTMLElement, smooth = true): void {
-  target.scrollIntoView({ behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto', block: 'start' });
+  const still = prefersReducedMotion();
+  target.scrollIntoView({ behavior: smooth && !still ? 'smooth' : 'auto', block: 'start' });
   if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
   target.focus({ preventScroll: true });
+  if (!still) markLanding(target);
 }
 
 /** Where the reader was on the home page when they left it: how far down, and the card of the project they opened. */
