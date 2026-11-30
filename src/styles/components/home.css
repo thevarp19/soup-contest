@@ -209,6 +209,7 @@
  * the tint fades, so the eye finds where the page stopped. The tint is a background with a shadow of
  * the same colour around it: no element is added and nothing moves.
  * Under prefers-reduced-motion nothing is marked and this rule does not apply.
+ * reveal.ts takes the mark off after 2 s: the animation has to be shorter than that.
  */
 @media (prefers-reduced-motion: no-preference) {
   [data-landed] {
