@@ -4,6 +4,8 @@ An entry for the "new trysoup.dev" contest task: a static site that presents a c
 of its projects. Every text about the company and the projects is read from `./site.json` when
 the page opens; the code holds only interface words.
 
+Live copy: https://thevarp19.github.io/soup-contest/
+
 ## Quick start
 
 Needs Node.js 22.22.2+, 24.15+ or 26+ (the range the build and test tools declare).
