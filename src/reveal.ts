@@ -41,9 +41,28 @@ export function reveal(target: HTMLElement, smooth = true): void {
 /** Where the reader was on the home page when they left it: how far down, and the card of the project they opened. */
 let place: { top: number; projectKey: string | undefined } | undefined;
 
-/** Called while the home page is still on screen, just before another view replaces it. */
+/**
+ * How far down the page was when the last Back, Forward or hash change began. WebKit, on Forward, moves
+ * the page to the top of the entry it goes to before the route change is reported, even with
+ * history.scrollRestoration set to manual; "popstate" comes first, while the page is still where it was.
+ */
+let traversal: { top: number; hash: string } | undefined;
+
+/** Started once with the router: notes the position at every "popstate". */
+export function watchTraversals(): void {
+  window.addEventListener('popstate', () => {
+    traversal = { top: window.scrollY, hash: window.location.hash };
+  });
+}
+
+/**
+ * Called while the home page is still on screen, just before another view replaces it. The position
+ * noted at "popstate" counts only if it belongs to this change of address.
+ */
 export function keepPlace(projectKey?: string): void {
-  place = { top: window.scrollY, projectKey };
+  const top = traversal?.hash === window.location.hash ? traversal.top : window.scrollY;
+  traversal = undefined;
+  place = { top, projectKey };
 }
 
 /** For a control that sends the reader to the top of the home page, not back to where they were. */

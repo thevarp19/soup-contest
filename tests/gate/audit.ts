@@ -85,6 +85,24 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
   };
   const ownText = (el: Element): boolean =>
     [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
+  /**
+   * Whether a character that leaves ink is where `outside` says. A line's box can reach past its block by
+   * a space nothing draws: Firefox keeps the space before a bidi control (U+202E) at the end of a line.
+   */
+  const inkOutside = (node: Text, outside: (r: DOMRect) => boolean): boolean => {
+    const piece = document.createRange();
+    let at = 0;
+    for (const ch of node.data) {
+      const end = at + ch.length;
+      if (!/^[\s\p{Cf}]$/u.test(ch)) {
+        piece.setStart(node, at);
+        piece.setEnd(node, end);
+        if ([...piece.getClientRects()].some(outside)) return true;
+      }
+      at = end;
+    }
+    return false;
+  };
   const INTERACTIVE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
   /** What a reader sees or presses: elements that carry text of their own, controls, pictures and icons. */
   const pieces = visible
@@ -128,9 +146,10 @@ export function auditPage({ ignoredMarker }: AuditOptions): string[] {
     for (const node of el.childNodes) {
       if (node.nodeType !== Node.TEXT_NODE || (node.textContent ?? '').trim() === '') continue;
       range.selectNodeContents(node);
-      const out = [...range.getClientRects()].find((r) => r.width > 0 && r.height > 0
-        && (r.left < c.left - 1 || r.right > c.right + 1 || r.top < c.top - slack || r.bottom > c.bottom + slack));
-      if (!out) continue;
+      const outside = (r: DOMRect): boolean => r.width > 0 && r.height > 0
+        && (r.left < c.left - 1 || r.right > c.right + 1 || r.top < c.top - slack || r.bottom > c.bottom + slack);
+      const out = [...range.getClientRects()].find(outside);
+      if (!out || !inkOutside(node as Text, outside)) continue;
       // Text that a scrolling box holds back is not a spill: the cut-off check below decides about that box.
       let held = false;
       for (let a: Element | null = block; a && a !== document.body && !held; a = a.parentElement) held = clips(a);

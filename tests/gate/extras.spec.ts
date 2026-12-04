@@ -251,14 +251,16 @@ test.describe('the home page, on return from a project', () => {
 
 test.describe('keyboard', () => {
   test.use({ data: dataset('public'), viewport: DESKTOP });
-  test('Tab reaches the skip link first, then every control, each with a visible focus', async ({ page, gate }) => {
+  test('Tab reaches the skip link first, then every control, each with a visible focus', async ({ page, gate, browserName }) => {
+    // Safari moves to links on Tab only with Option held (or with "Press Tab to highlight each item" turned on).
+    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
     await gate.open(page);
     // Nothing draws an outline before the keyboard is used, so an outline on a stop below is its focus indicator.
     expect(await page.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => getComputedStyle(el).outlineStyle !== 'none').length)).toBe(0);
 
     const stops: FocusStop[] = [];
     for (let i = 0; i < 200; i += 1) {
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(tab);
       const stop = await page.evaluate(describeFocus);
       if (stop === null) break;
       stops.push(stop);

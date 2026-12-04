@@ -1,3 +1,5 @@
+import { watchTraversals } from './reveal';
+
 /** A project route carries every id its address may mean, the likeliest reading first. */
 export type Route = { name: 'home' } | { name: 'project'; ids: string[] } | { name: 'not-found' };
 
@@ -51,6 +53,7 @@ function ownScrollPositions(): void {
 
 export function startRouter(render: (route: Route) => void): void {
   ownScrollPositions();
+  watchTraversals();
   const run = () => render(parseHash(window.location.hash));
   window.addEventListener('hashchange', run);
   run();

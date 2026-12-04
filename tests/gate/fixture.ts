@@ -93,12 +93,17 @@ export const test = base.extend<{ data: Dataset; gate: Gate }>({
     context.on('requestfailed', (request) => {
       if (!missingImages.has(request.url())) problems.push(`failed request: ${request.url()} (${request.failure()?.errorText ?? 'no reason'})`);
     });
-    context.on('weberror', (error) => problems.push(`uncaught error: ${error.error().message}`));
+    // WebKit gives a rejected promise as "Error: <message>"; the others give the message alone.
+    context.on('weberror', (error) => problems.push(`uncaught error: ${error.error().message.replace(/^Error: /, '')}`));
     context.on('console', (message) => {
       if (message.type() !== 'error' && message.type() !== 'warning') return;
       const aboutMissingImage = message.type() === 'error' && message.text().startsWith('Failed to load resource')
         && missingImages.has(message.location().url);
-      if (!aboutMissingImage) problems.push(`console ${message.type()}: ${message.text()} (${message.location().url})`);
+      // WebKit never hands a fetch() the response of a <link rel="preload" as="fetch">, so it asks for the data
+      // twice and says so. Chromium and Firefox use the preload: there the same warning is still a defect.
+      const webkitUnusedPreload = context.browser()?.browserType().name() === 'webkit' && message.type() === 'warning'
+        && message.text() === `The resource ${served.url}site.json was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.`;
+      if (!aboutMissingImage && !webkitUnusedPreload) problems.push(`console ${message.type()}: ${message.text()} (${message.location().url})`);
     });
     context.on('dialog', (dialog) => {
       problems.push(`dialog: ${dialog.type()} "${dialog.message()}"`);

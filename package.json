@@ -12,6 +12,7 @@
     "build": "tsc --noEmit && tsc --noEmit -p tests && vite build",
     "test": "vitest run",
     "check": "npm run build && playwright test",
+    "check:browsers": "npm run build && playwright test -c playwright.browsers.config.ts",
     "zip": "node scripts/zip.mjs",
     "lighthouse": "node scripts/lighthouse.mjs"
   },

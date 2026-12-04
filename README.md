@@ -29,6 +29,8 @@ cp tests/fixtures/site.stress.json dist/site.json
 npm test                                # unit tests
 npx playwright install chromium         # once
 npm run check                           # build + gate replay
+npx playwright install firefox webkit   # once
+npm run check:browsers                  # the same replay in Firefox and WebKit (Safari's engine)
 npm run lighthouse                      # after a build
 ```
 
@@ -41,6 +43,8 @@ npm run lighthouse                      # after a build
   field of the file on its project page, no errors, no request outside 127.0.0.1, inert HTML
   and `javascript:` links, no horizontal scroll, no overlapping, clipped or empty elements,
   size limits. Each check is also run against a page with that defect planted in it.
+- `npm run check:browsers` — the same suite in Firefox and WebKit, for the brief's "current Chrome,
+  Firefox and Safari".
 - `npm run lighthouse` — Lighthouse, mobile preset, on the home page and one project page of
   the public and the stress data; prints the median of three runs and fails below
   95 Performance or 100 Accessibility. Reports go to `.lighthouse/`.
@@ -98,7 +102,7 @@ awkward or hostile values.
 - Nothing is truncated; long words wrap.
 - A Playwright suite replays the contest gate, also on generated hostile data.
 
-**What next.** Test in Firefox and Safari (the suite runs Chromium only); remove the layout
+**What next.** Test on real Safari and iOS devices (the suite runs WebKit); remove the layout
 shift when a project's image file is missing; add a filter by tag; try it with a screen reader
 and with readers outside IT.
 

@@ -19,15 +19,23 @@ type Expected = [what: string, text: string];
 const plain = (text: string): boolean => text === text.trim() && !/[^\S \n]| {2}| \n|\n |\n{3}/.test(text);
 
 /**
+ * Without the invisible marks that set the direction of text (U+202A–U+202E, U+2066–U+2069). They are in
+ * the page as given, but Firefox leaves them out of `innerText`, so they are left out on both sides.
+ */
+const unbidi = (text: string): string => text.replace(/[\u202A-\u202E\u2066-\u2069]/g, '');
+
+/**
  * The expected texts that `pageText` does not contain. Plain text must be there character for character,
  * line breaks included, the way a check that knows nothing of the page would look for it; text with
  * tabs, runs of spaces or spaces around a line break is compared with its white space squashed, as the
  * browser lays it out.
  * `joined` is for page text that was put together from separate pieces: there all white space is squashed.
  */
-function missingFrom(pageText: string, expected: Expected[], joined = false): string[] {
+function missingFrom(shown: string, expected: Expected[], joined = false): string[] {
+  const pageText = unbidi(shown);
   const squashed = squash(pageText);
   return expected
+    .map(([what, text]): Expected => [what, unbidi(text)])
     .filter(([, text]) => !(plain(text) && !joined ? pageText.includes(text) : squashed.includes(squash(text))))
     .map(([what, text]) => `${what}: "${squash(text).slice(0, 70)}"`);
 }

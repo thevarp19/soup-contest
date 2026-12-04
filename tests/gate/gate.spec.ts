@@ -219,7 +219,8 @@ for (const data of datasets) {
         await page.waitForTimeout(3500);
         // The limit leaves out pictures from the data. The home page asks for none, so every request counts.
         const counted = gate.served.requests;
-        expect(counted.filter((r) => /\.(svg|png|jpe?g|gif|webp|avif)$/i.test(r.path)), 'pictures asked for by the home page').toEqual([]);
+        // Firefox asks for the favicon with the page: it is a file of the build, not a picture from the data.
+        expect(counted.filter((r) => r.path !== '/favicon.svg' && /\.(svg|png|jpe?g|gif|webp|avif)$/i.test(r.path)), 'pictures asked for by the home page').toEqual([]);
         const total = counted.reduce((sum, r) => sum + r.bytes, 0);
         console.log(`first load, ${data.name}: ${total} bytes in ${counted.length} requests (limit ${FIRST_LOAD_LIMIT}): `
           + counted.map((r) => `${r.path} ${r.bytes}`).join(', '));

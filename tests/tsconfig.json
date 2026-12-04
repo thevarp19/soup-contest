@@ -6,5 +6,5 @@
     "checkJs": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["unit", "gate", "../scripts", "../vite.config.ts", "../playwright.config.ts"]
+  "include": ["unit", "gate", "../scripts", "../vite.config.ts", "../playwright.config.ts", "../playwright.browsers.config.ts"]
 }

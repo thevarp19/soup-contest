@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-/** The gate replay: Chromium only, as the jury runs it, against the built `dist/` (see tests/gate). */
+/** The gate replay in Chromium, as the jury runs it, against the built `dist/` (see tests/gate). Firefox and WebKit: playwright.browsers.config.ts. */
 export default defineConfig({
   testDir: 'tests/gate',
   outputDir: 'test-results',

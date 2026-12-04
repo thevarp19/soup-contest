@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from '../../src/dom';
-import { reveal } from '../../src/reveal';
+import { keepPlace, returnToPlace, reveal, watchTraversals } from '../../src/reveal';
 
 /** A section as the home page builds one: a heading, then content. `hidden` sections are those a filter has emptied. */
 const section = (title: string, hidden = false): HTMLElement => {
@@ -87,5 +87,42 @@ describe('reveal', () => {
     document.body.append(target);
     expect(() => reveal(target)).not.toThrow();
     expect(landed(document)).toEqual([]);
+  });
+});
+
+describe('the place on the home page, on Back and Forward', () => {
+  /** WebKit, on Forward, has already moved the page to the entry's top when the route change is reported. */
+  const traverse = (hash: string, from: number, to: number): void => {
+    window.history.replaceState(null, '', hash);
+    window.scrollY = from;
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollY = to;
+  };
+  const home = (): HTMLElement => h('div', null, h('h1', null, 'Company'));
+
+  beforeEach(() => {
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    watchTraversals();
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, '', '#/');
+    window.scrollY = 0;
+  });
+
+  it('is measured before the browser moved the page', () => {
+    traverse('#/projects/a', 8000, 0);
+    keepPlace('a');
+    expect(returnToPlace(home())).toBe(true);
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 8000);
+  });
+
+  it('is measured now when the last traversal was to another address', () => {
+    traverse('#/projects/b', 8000, 0);
+    window.history.replaceState(null, '', '#/projects/a');
+    window.scrollY = 500;
+    keepPlace('a');
+    returnToPlace(home());
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 500);
   });
 });
