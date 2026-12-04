@@ -1,15 +1,19 @@
-/* The card of one project on the home page. */
+/*
+ * The card of one project on the home page. Its top edge is drawn in the colour of its status, so
+ * "can I use it" is answered before a word is read; the mark of the project sits beside its name.
+ */
 
 .card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding: var(--space-5);
   border: 1px solid var(--line);
-  border-radius: var(--radius-l);
+  border-block-start: 4px solid var(--status-fg);
+  border-radius: 1rem;
   background: var(--surface);
-  transition: border-color 0.12s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .card > * {
@@ -17,10 +21,31 @@
 }
 
 .card__title {
+  font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 650;
-  line-height: var(--leading-heading);
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+/* The mark, and beside it the name with the status under it. */
+.card__ident {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  align-self: stretch;
+}
+
+.card__name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.card__name > * {
+  max-width: 100%;
 }
 
 .card__title > a {
@@ -58,9 +83,14 @@
 
 /* The project's own one-line statement, in the voice of the page. */
 .card__tagline {
+  font-size: var(--text-md);
+  font-weight: 560;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+.card__summary {
   color: var(--ink-2);
-  font-family: var(--font-display);
-  line-height: 1.45;
 }
 
 /* "For:" and who it is for, as two columns: the answer wraps beside the label, not under it. */
@@ -100,11 +130,14 @@
 }
 
 .card--link:hover {
-  border-color: var(--line-strong);
+  border-inline-color: var(--line-strong);
+  border-block-end-color: var(--line-strong);
+  box-shadow: var(--shadow-1);
 }
 
 .card--featured.card--link:hover {
-  border-color: var(--accent-hover);
+  border-inline-color: var(--accent-hover);
+  border-block-end-color: var(--accent-hover);
 }
 
 /* The title answers a pointer anywhere on the card as it answers one on itself ... */
@@ -124,42 +157,36 @@
 }
 
 /*
- * Featured: an accent border, lifted off the page, taller, with a display-size title.
- * The side padding stays that of a plain card so the text of both lines up.
+ * Featured: an accent outline and a larger name. From 56rem it takes a whole row of the grid
+ * (home.css) and becomes a row itself: what it is on the left, what it does on the right.
+ * The top edge keeps the colour of its status.
  */
 .card--featured {
-  gap: var(--space-4);
-  padding-block: clamp(var(--space-5), 0.9rem + 2.6vw, var(--space-6));
-  border-color: var(--accent);
+  border-inline-color: var(--accent);
+  border-block-end-color: var(--accent);
   box-shadow: var(--shadow-1);
 }
 
 .card--featured .card__title {
-  font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 560;
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
-/*
- * From 48rem a project card is a row: what it is on the left, what it does on the right,
- * so names, statuses and summaries line up down the page. A card with no summary or
- * audience has nothing for the right side and stays one block.
- */
-@media (min-width: 48rem) {
-  .card:has(> .card__body) {
+@media (min-width: 56rem) {
+  .card--featured:has(> .card__body) {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     grid-template-rows: auto 1fr;
     align-items: start;
-    gap: var(--space-3) var(--space-6);
+    gap: var(--space-4) var(--space-7);
+    padding: var(--space-6);
   }
 
-  .card:has(> .card__body) > .card__body {
+  .card--featured:has(> .card__body) > .card__body {
     grid-area: 1 / 2 / span 2;
   }
 
-  .card:has(> .card__body) > .card__footer {
+  .card--featured:has(> .card__body) > .card__footer {
     grid-area: 2 / 1;
     align-self: end;
   }

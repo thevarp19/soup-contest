@@ -34,7 +34,7 @@ const LAYOUT_PLANTS: [check: string, on: 'home' | 'project', defect: Plant][] = 
   ['cut-off text', 'project', { css: '.install > pre { display: block; max-width: 6em; overflow-x: auto; white-space: pre }' }],
   // The usual recipe for text only screen readers get: a clipped 1px box.
   ['cut-off text', 'home', { css: '.section__note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }' }],
-  ['cut-off text', 'home', { css: '.section__note { display: block; width: 1px; height: 1px }' }],
+  ['cut-off text', 'home', { css: '#projects .section__note { display: block; width: 1px; height: 1px; padding: 0; border: 0 }' }],
   ['empty box', 'home', { run: () => document.querySelector('main')!.insertAdjacentHTML('beforeend', '<div style="border: 1px solid; height: 40px"></div>') }],
   ['empty box', 'home', { run: () => { document.querySelector('.card__summary')!.textContent = ''; } }],
   ['empty box', 'project', { run: () => { document.querySelector('main dd')!.textContent = ''; } }],
@@ -98,11 +98,11 @@ test.describe('the checks catch a planted defect', () => {
     const { full, child, linked } = samples(gate);
     const home: [RegExp, Plant][] = [
       [/no card for project/, { css: '.card:first-of-type { display: none }' }],
-      [/not in the text: name of project/, { css: '.card__title { text-transform: uppercase }' }],
-      [/not drawn: name of project/, { css: '.card__title a { color: transparent; transition: none }' }],
+      [/not in the text: name of project/, { css: '.card__title, .glance__name { text-transform: uppercase }' }],
+      [/not drawn: name of project/, { css: '.card__title a, .glance__name { color: transparent; transition: none }' }],
       [/not drawn: company name/, { css: '.hero__name, .wordmark, .site-footer__name { opacity: 0 }' }],
       [/not in the text: company\.tagline/, { css: '.hero__statement { display: none }' }],
-      [/has no link to its page/, { run: () => document.querySelectorAll('.card a').forEach((a) => a.removeAttribute('href')) }],
+      [/has no link to its page/, { run: () => document.querySelectorAll('.card a, .glance a').forEach((a) => a.removeAttribute('href')) }],
       [/"Soup" from the public data/, { run: () => document.querySelector('footer')!.setAttribute('data-made-with', 'soup') }],
       [/text of the public data/, { run: (text) => document.querySelector('footer')!.append(text), arg: dataset('public').data.company.tagline }],
     ];

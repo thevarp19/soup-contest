@@ -43,7 +43,7 @@ export function siteHeader(site: Site): HTMLElement {
   if (hasAbout(site.company)) controls.push(navButton('About', 'about'));
 
   const wordmark = text('a', {
-    class: 'wordmark', href: '#/',
+    class: 'wordmark', href: '#/', attrs: { translate: 'no' },
     // Always the top of the home page: from another route, not the place the reader left on it.
     on: { click: () => (onHome() ? window.scrollTo(0, 0) : forgetPlace()) },
   }, site.company.name);

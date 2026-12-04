@@ -5,6 +5,7 @@ import './styles/layout.css';
 import './styles/components/common.css';
 import './styles/components/frame.css';
 import './styles/components/controls.css';
+import './styles/components/emblem.css';
 import './styles/components/card.css';
 import './styles/components/home.css';
 import './styles/components/filters.css';

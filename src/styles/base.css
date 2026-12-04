@@ -48,20 +48,20 @@ ol[class] {
 h1,
 h2 {
   font-family: var(--font-display);
-  font-weight: 560;
+  font-weight: 600;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--text-3xl);
   line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 h2 {
   font-size: var(--text-2xl);
   line-height: 1.18;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 
 h3,
@@ -113,6 +113,16 @@ textarea {
 
 button {
   cursor: pointer;
+}
+
+/* A tap acts at once (no double-tap zoom wait) and shows the control's own pressed state, not a grey flash. */
+a,
+button,
+select,
+input,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 code,

@@ -60,9 +60,28 @@
   line-height: 1.6;
 }
 
-/* The install command: a prompt sign, the command, and the Copy button with its status beside it. */
+/*
+ * The install command: a prompt sign, the command, and the Copy button with its status beside it.
+ * It is drawn as a terminal, near-black in both themes, as on the company's own site.
+ */
 .install {
+  --focus: var(--brand-ink);
+
   max-width: var(--measure);
+  border-color: rgb(255 255 255 / 0.12);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.install .btn {
+  border-color: rgb(255 255 255 / 0.22);
+  background: transparent;
+  color: var(--brand-ink);
+}
+
+.install .btn:hover {
+  border-color: var(--brand-ink-2);
+  background: rgb(255 255 255 / 0.08);
 }
 
 /* The prompt is a column of its own: the lines of a wrapped command start level with its first. */
@@ -74,7 +93,7 @@
 .install > pre::before {
   content: "$";
   flex: none;
-  color: var(--ink-3);
+  color: #e07b4f;
 }
 
 .install > pre > code {
@@ -90,7 +109,7 @@
 }
 
 .install__status {
-  color: var(--ink-2);
+  color: var(--brand-ink-2);
   font-size: var(--text-sm);
   font-weight: 550;
 }
@@ -121,16 +140,17 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--ink);
+  padding-block-start: var(--space-4);
+  border-block-start: 3px solid var(--accent);
 }
 
 .highlights__value {
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: 560;
+  font-weight: 640;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.045em;
 }
 
 .highlights[data-scale="m"] .highlights__value {
@@ -207,8 +227,24 @@
 
 /* ---------- Project page ---------- */
 
-.project {
+/*
+ * The head of the page continues the brand band of the header: what the project is and whether it can
+ * be used today, in the band's own ink. The rest of the page is on paper below it.
+ */
+.project__band {
   padding-block-start: var(--space-3);
+}
+
+.project__band a {
+  text-decoration-color: currentColor;
+}
+
+.project__band a:hover {
+  color: inherit;
+}
+
+.project__body {
+  padding-block-start: clamp(var(--space-6), 1.5rem + 2vw, var(--space-8));
 }
 
 .back-link {
@@ -220,6 +256,10 @@
   font-size: var(--text-sm);
   font-weight: 550;
   text-decoration-line: none;
+}
+
+.project__band .back-link {
+  color: var(--brand-ink-2);
 }
 
 .back-link:hover {
@@ -234,7 +274,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
-  padding-block: clamp(var(--space-3), 0.33rem + 1.85vw, var(--space-6)) var(--space-7);
+  padding-block: clamp(var(--space-3), 0.33rem + 1.85vw, var(--space-6)) clamp(var(--space-7), 2rem + 3vw, 5rem);
+}
+
+/* The mark of the project and its name, side by side; a long name wraps beside the mark. */
+.project__title {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-4), 0.6rem + 1.5vw, var(--space-6));
+  max-width: 100%;
 }
 
 .project__intro {
@@ -248,8 +296,8 @@
 .project__name {
   font-size: var(--text-4xl);
   font-weight: 640;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
 }
 
 .project__name[data-scale="m"] {
@@ -278,18 +326,25 @@
 }
 
 .project__status .status__note {
+  color: var(--brand-ink-2);
   font-size: var(--text-md);
+}
+
+/* On the band the featured marker is a terracotta pill, as the company's own buttons are. */
+.project__band .badge--accent {
+  padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
+  border-color: var(--mark);
+  background: var(--mark);
+  color: #ffffff;
 }
 
 /* The project's own statement, in the voice of the page. */
 .project__tagline {
   max-width: 60rem;
   margin-block-start: var(--space-2);
-  color: var(--ink-2);
-  font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 460;
-  line-height: 1.2;
+  font-weight: 560;
+  line-height: 1.25;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -301,6 +356,7 @@
 }
 
 .project__intro > .lead {
+  color: var(--brand-ink-2);
   font-size: clamp(var(--text-md), 0.897rem + 0.735vw, var(--text-lg));
 }
 
@@ -313,9 +369,9 @@
   inline-size: 100%;
   max-inline-size: 30rem;
   aspect-ratio: 3 / 2;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
+  border-radius: 1.25rem;
   background: var(--surface);
+  box-shadow: var(--shadow-2);
 }
 
 .project__figure > img {
@@ -343,7 +399,7 @@
   }
 }
 
-.project > .highlights {
+.project__body > .highlights {
   padding-block-end: var(--space-7);
 }
 

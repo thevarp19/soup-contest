@@ -1,19 +1,26 @@
 /*
  * Design tokens — every visual value used by base, layout and component CSS.
  *
- * Colour   The chrome is neutral paper and ink. Two kinds of colour sit on it:
- *          the project statuses, which only ever mean "how ready is it", and
- *          one terracotta accent, which marks what the reader can act on and
- *          what is put forward (featured). Never use one for the other's job.
+ * Colour   The palette of the company's own site: near-black, bone and terracotta.
+ *          The top of every view is a near-black band (the brand); below it the page is
+ *          paper in the light theme and stays near-black in the dark one. Two kinds of
+ *          colour sit on it: terracotta, which marks the projects (their marks), what the
+ *          reader can act on and what is put forward (featured); and the project statuses,
+ *          which only ever mean "how ready is it". Never use one for the other's job.
  *            --bg            page
  *            --surface       raised panel (cards, buttons)
  *            --fill          quiet fill (chips, code, hover)
  *            --ink           text            --ink-2  secondary text
  *            --ink-3         quiet text (still AA on bg, surface and fill)
  *            --line          hairline        --line-strong  control border (3:1)
+ *            --brand         the band at the top of every view
+ *            --mark          tile of a project's mark (white text on it, AA)
+ *            --brand-ink     text on --brand (AA)   --brand-ink-2  quieter text on --brand (AA)
+ *            --brand-line    hairline on --brand, and the grid drawn on the band
+ *            --brand-glow    the warm light at the foot of the band
  *            --accent        fills and rules: primary button, link underline,
  *                            featured card border, focus ring (3:1 or better
- *                            on bg, surface and fill; not for small text)
+ *                            on bg, surface and fill)
  *            --accent-hover  --accent under the pointer
  *            --accent-ink    text and icons on --accent / --accent-hover (AA)
  *            --accent-text   accent-coloured text and icons on bg, surface,
@@ -28,8 +35,8 @@
  *          to itself and its children as --status-fg, --status-bg, --status-line
  *          (see components/common.css); unknown values get the neutral "other" set.
  *
- * Type     --font-display  h1, h2 and lead statements (Literata)
- *          --font-text     everything else (Golos Text)
+ * Type     --font-display  names, headings and key numbers: Geist, as all text, set tight and heavy
+ *          --font-text     everything else (Geist)
  *          --font-mono     commands and code (system monospace)
  *          --text-xs … --text-4xl: a modular scale; from xl up the steps are
  *          fluid between 360 px and 1440 px.
@@ -48,14 +55,20 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #fbfbf9;
+  --bg: #f6f6f5;
   --surface: #ffffff;
-  --fill: #f1f1ee;
-  --ink: #17191c;
-  --ink-2: #474b52;
-  --ink-3: #63676e;
-  --line: #e1e1dc;
-  --line-strong: #83868c;
+  --fill: #eeeeec;
+  --ink: #141414;
+  --ink-2: #4a4a4a;
+  --ink-3: #666666;
+  --line: #e2e2df;
+  --line-strong: #85858a;
+  --brand: #0a0a0a;
+  --brand-ink: #e7e2da;
+  --brand-ink-2: #a8a8a8;
+  --brand-line: rgb(255 255 255 / 0.05);
+  --brand-glow: rgb(224 123 79 / 0.2);
+  --mark: #c0512d;
   --accent: #c0512d;
   --accent-hover: #a54220;
   --accent-ink: #ffffff;
@@ -63,31 +76,29 @@
   --accent-soft: #fbece5;
   --focus: var(--accent);
 
-  --status-released-fg: #0a6638;
-  --status-released-bg: #e3f4e9;
-  --status-released-line: #a9d9bc;
-  --status-beta-fg: #1a47b8;
-  --status-beta-bg: #e6edfd;
-  --status-beta-line: #b3c5f3;
-  --status-in_development-fg: #824600;
-  --status-in_development-bg: #fcefd8;
-  --status-in_development-line: #e8c98f;
-  --status-archived-fg: #4f545c;
-  --status-archived-bg: #ecedef;
-  --status-archived-line: #c9ccd1;
+  --status-released-fg: #0a6b3c;
+  --status-released-bg: #ddf3e6;
+  --status-released-line: #9ed6b5;
+  --status-beta-fg: #0b6577;
+  --status-beta-bg: #dcf1f5;
+  --status-beta-line: #9cd3de;
+  --status-in_development-fg: #765600;
+  --status-in_development-bg: #fbf0c9;
+  --status-in_development-line: #e3cd7f;
+  --status-archived-fg: #4f5153;
+  --status-archived-bg: #e8e8e6;
+  --status-archived-line: #c6c6c3;
   --status-other-fg: var(--ink-2);
   --status-other-bg: var(--fill);
   --status-other-line: var(--line-strong);
 
-  --shadow-1: 0 1px 2px rgb(23 25 28 / 0.07), 0 2px 8px -2px rgb(23 25 28 / 0.08);
-  --shadow-2: 0 4px 10px -2px rgb(23 25 28 / 0.1), 0 16px 32px -12px rgb(23 25 28 / 0.22);
+  --shadow-1: 0 1px 2px rgb(10 10 10 / 0.06), 0 4px 12px -4px rgb(10 10 10 / 0.08);
+  --shadow-2: 0 6px 14px -4px rgb(0 0 0 / 0.3), 0 24px 48px -16px rgb(0 0 0 / 0.5);
 
-  --font-text: "Golos Text Variable", "Golos Text Fallback", system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", "Geeza Pro", "Noto Sans Arabic", "PingFang SC", "Hiragino Sans",
-    "Microsoft YaHei", "Noto Sans CJK SC", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  --font-display: "Literata Variable", "Literata Fallback", Georgia, "Times New Roman", "Noto Serif", "Geeza Pro",
-    "Noto Naskh Arabic", "Songti SC", "Hiragino Mincho ProN", "SimSun", "Noto Serif CJK SC", "Apple Color Emoji",
-    "Segoe UI Emoji", "Noto Color Emoji", serif;
+  --font-text: "Geist Variable", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", "Geeza Pro", "Noto Sans Arabic", "PingFang SC", "Hiragino Sans", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  --font-display: var(--font-text);
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   --text-xs: 0.8125rem;
@@ -126,68 +137,80 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #131416;
-    --surface: #1b1d20;
-    --fill: #25272b;
-    --ink: #f0f0ee;
-    --ink-2: #c3c6cb;
-    --ink-3: #a0a4ab;
-    --line: #2e3136;
-    --line-strong: #6f737c;
+    --bg: #0a0a0a;
+    --surface: #121212;
+    --fill: #1c1c1c;
+    --ink: #ededed;
+    --ink-2: #a8a8a8;
+    --ink-3: #8f8f8f;
+    --line: #262626;
+    --line-strong: #6b6b6b;
+    --brand: #0a0a0a;
+    --brand-ink: #e7e2da;
+    --brand-ink-2: #a8a8a8;
+    --brand-line: rgb(255 255 255 / 0.05);
+    --brand-glow: rgb(224 123 79 / 0.16);
+    --mark: #c0512d;
     --accent: #e07b4f;
     --accent-hover: #e88a61;
-    --accent-ink: #131416;
-    --accent-text: #e07b4f;
-    --accent-soft: #33201a;
+    --accent-ink: #0a0a0a;
+    --accent-text: #e8875c;
+    --accent-soft: #2a1a12;
 
-    --status-released-fg: #74dba0;
-    --status-released-bg: #12301f;
-    --status-released-line: #24583b;
-    --status-beta-fg: #a8bfff;
-    --status-beta-bg: #18264f;
-    --status-beta-line: #2f4587;
-    --status-in_development-fg: #f0b866;
-    --status-in_development-bg: #38260a;
-    --status-in_development-line: #6a4a17;
-    --status-archived-fg: #b9bec6;
-    --status-archived-bg: #26292e;
-    --status-archived-line: #454a52;
+    --status-released-fg: #6fdc9f;
+    --status-released-bg: #0f2e1f;
+    --status-released-line: #1f5a3b;
+    --status-beta-fg: #6fd3e6;
+    --status-beta-bg: #0d2b33;
+    --status-beta-line: #1c5562;
+    --status-in_development-fg: #e8c35a;
+    --status-in_development-bg: #2e2508;
+    --status-in_development-line: #5e4c12;
+    --status-archived-fg: #b5b5b5;
+    --status-archived-bg: #222222;
+    --status-archived-line: #474747;
 
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 8px -2px rgb(0 0 0 / 0.4);
-    --shadow-2: 0 4px 10px -2px rgb(0 0 0 / 0.5), 0 16px 32px -12px rgb(0 0 0 / 0.7);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px -4px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 6px 14px -4px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.7);
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #131416;
-  --surface: #1b1d20;
-  --fill: #25272b;
-  --ink: #f0f0ee;
-  --ink-2: #c3c6cb;
-  --ink-3: #a0a4ab;
-  --line: #2e3136;
-  --line-strong: #6f737c;
+  --bg: #0a0a0a;
+  --surface: #121212;
+  --fill: #1c1c1c;
+  --ink: #ededed;
+  --ink-2: #a8a8a8;
+  --ink-3: #8f8f8f;
+  --line: #262626;
+  --line-strong: #6b6b6b;
+  --brand: #0a0a0a;
+  --brand-ink: #e7e2da;
+  --brand-ink-2: #a8a8a8;
+  --brand-line: rgb(255 255 255 / 0.05);
+  --brand-glow: rgb(224 123 79 / 0.16);
+  --mark: #c0512d;
   --accent: #e07b4f;
   --accent-hover: #e88a61;
-  --accent-ink: #131416;
-  --accent-text: #e07b4f;
-  --accent-soft: #33201a;
+  --accent-ink: #0a0a0a;
+  --accent-text: #e8875c;
+  --accent-soft: #2a1a12;
 
-  --status-released-fg: #74dba0;
-  --status-released-bg: #12301f;
-  --status-released-line: #24583b;
-  --status-beta-fg: #a8bfff;
-  --status-beta-bg: #18264f;
-  --status-beta-line: #2f4587;
-  --status-in_development-fg: #f0b866;
-  --status-in_development-bg: #38260a;
-  --status-in_development-line: #6a4a17;
-  --status-archived-fg: #b9bec6;
-  --status-archived-bg: #26292e;
-  --status-archived-line: #454a52;
+  --status-released-fg: #6fdc9f;
+  --status-released-bg: #0f2e1f;
+  --status-released-line: #1f5a3b;
+  --status-beta-fg: #6fd3e6;
+  --status-beta-bg: #0d2b33;
+  --status-beta-line: #1c5562;
+  --status-in_development-fg: #e8c35a;
+  --status-in_development-bg: #2e2508;
+  --status-in_development-line: #5e4c12;
+  --status-archived-fg: #b5b5b5;
+  --status-archived-bg: #222222;
+  --status-archived-line: #474747;
 
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 8px -2px rgb(0 0 0 / 0.4);
-  --shadow-2: 0 4px 10px -2px rgb(0 0 0 / 0.5), 0 16px 32px -12px rgb(0 0 0 / 0.7);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px -4px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 6px 14px -4px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.7);
 }
 
 :root[data-theme="light"] {

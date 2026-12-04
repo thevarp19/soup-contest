@@ -21,7 +21,11 @@ function preloadFonts(): Plugin {
 
 export default defineConfig({
   base: './',
-  build: { target: 'es2020' },
+  build: {
+    target: 'es2020',
+    // A font is always a file of its own, however small: its subset is only fetched when the page needs it.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+  },
   plugins: [preloadFonts()],
   test: {
     environment: 'jsdom',

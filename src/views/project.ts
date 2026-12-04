@@ -1,3 +1,4 @@
+import { emblem } from '../components/emblem';
 import { features } from '../components/features';
 import { highlights } from '../components/highlights';
 import { icon } from '../components/icons';
@@ -50,7 +51,10 @@ function head(project: Project): HTMLElement {
   const { name, tagline, summary, image } = project;
   return h('header', { class: 'project__head' },
     h('div', { class: 'project__intro' },
-      text('h1', { class: 'project__name', tabIndex: -1, dataset: { scale: nameScale(name) } }, name),
+      h('div', { class: 'project__title' },
+        emblem(project, 'l'),
+        text('h1', { class: 'project__name', tabIndex: -1, dataset: { scale: nameScale(name) }, attrs: { translate: 'no' } }, name),
+      ),
       h('div', { class: 'project__status' }, statusBadge(project.status), project.featured && featuredMarker()),
       tagline !== undefined && text('p', { class: 'project__tagline', dataset: { scale: tagline.length > 80 ? 's' : 'l' } }, tagline),
       summary !== undefined && text('p', { class: 'lead' }, summary),
@@ -138,18 +142,24 @@ export function projectView(site: Site, project: Project): View {
 
   return {
     title: `${project.name} — ${site.company.name}`,
-    node: h('article', { class: 'container project' },
-      h('a', { class: 'back-link', href: '#/' }, icon('arrow-left'), 'All projects'),
-      head(project),
-      highlights(project.highlights),
-      install !== undefined && row('install', 'Install', installBlock(install), 'Run this command in a terminal.'),
-      links && row('links', 'Links', links),
-      description.length > 0 && row('about', 'About this project',
+    node: h('article', { class: 'project' },
+      h('div', { class: 'project__band band' },
+        h('div', { class: 'container' },
+          h('a', { class: 'back-link', href: '#/' }, icon('arrow-left'), 'All projects'),
+          head(project),
+        ),
+      ),
+      h('div', { class: 'container project__body' },
+        highlights(project.highlights),
+        install !== undefined && row('install', 'Install', installBlock(install), 'Run this command in a terminal.'),
+        links && row('links', 'Links', links),
+        description.length > 0 && row('about', 'About this project',
         h('div', { class: 'prose' }, description.map((p) => text('p', null, p)))),
-      audience !== undefined && row('audience', 'Who it is for', h('div', { class: 'prose' }, text('p', null, audience))),
-      featureList && row('features', 'What it does', featureList),
-      factList && row('details', 'Details', factList),
-      relationList && row('related', 'Related projects', relationList),
+        audience !== undefined && row('audience', 'Who it is for', h('div', { class: 'prose' }, text('p', null, audience))),
+        featureList && row('features', 'What it does', featureList),
+        factList && row('details', 'Details', factList),
+        relationList && row('related', 'Related projects', relationList),
+      ),
     ),
   };
 }

@@ -77,8 +77,8 @@ Views and components receive only the normalised model; they never see raw JSON.
 
 ## Fonts
 
-Literata and Golos Text, both under the SIL Open Font License 1.1, self-hosted from the
-`@fontsource-variable` packages. The licence texts ship in `dist/licenses/`.
+Geist, the face of the company's own site, under the SIL Open Font License 1.1, self-hosted from the
+`@fontsource-variable/geist` package. The licence text ships in `dist/licenses/`.
 
 ## Notes
 
@@ -89,26 +89,25 @@ awkward or hostile values.
 
 **Main decisions.**
 
-- Vite and TypeScript, no framework: two main views (plus not-found and error views) do not
-  need one.
+- Vite and TypeScript, no framework: two views do not need one.
 - Raw JSON is normalised in one layer; views get a clean model.
 - Data reaches the DOM only as text and vetted attributes, never through `innerHTML`; only
   http, https and mailto links are clickable.
-- Projects are grouped by status under plain-words headings, so "what can I use today" is
-  answered at once.
+- The first screen names the company and lists its projects with their status, so "what is
+  it, what can I use today" is answered before any scroll. Below, projects are grouped by
+  status under plain-words headings.
+- The look follows the current site: near-black, bone and terracotta, Geist.
 - A project page shows every present field with its literal value.
-- No request leaves the page origin: fonts are self-hosted; images on other sites are shown
-  as links.
-- Nothing is truncated; long words wrap.
-- A Playwright suite replays the contest gate, also on generated hostile data.
+- No request leaves the page origin; images on other sites are shown as links.
+- A Playwright suite replays the contest gate, also on hostile data.
 
 **What next.** Test on real Safari and iOS devices (the suite runs WebKit); remove the layout
 shift when a project's image file is missing; add a filter by tag; try it with a screen reader
 and with readers outside IT.
 
 **AI tools.** I built the site by directing Claude Code, Anthropic's coding agent. I set the
-requirements and made the product and design decisions: the stack, my own visual style with
-only a terracotta accent from the current site, and a review of screenshots at each stage.
-Claude agents wrote the design spec, the implementation plan, the code and the tests; one
-agent implemented each task and another reviewed it. The process documents are in
+requirements and made the product and design decisions: the stack, a look built on the
+current site's own, and a review of screenshots at each stage.
+Claude agents wrote the spec, plan, code and tests; one implemented each task, another
+reviewed it. The process documents are in
 `docs/superpowers/`.

@@ -1,6 +1,7 @@
 import type { Project } from '../data/types';
 import { h, text } from '../dom';
 import { projectHref } from '../router';
+import { emblem } from './emblem';
 import { featuredMarker, statusBadge } from './status-badge';
 
 /**
@@ -58,13 +59,18 @@ function fullCard(project: Project): HTMLElement {
   // The one data string not set by text(): the link is inside the heading, and the heading takes its direction
   // from the name. A link with a direction of its own would be left out when the browser works that out.
   const title = href !== undefined
-    ? h('h3', { class: 'card__title', dir: 'auto' }, h('a', { href }, name))
-    : text('h3', { class: 'card__title' }, name);
+    ? h('h3', { class: 'card__title', dir: 'auto', attrs: { translate: 'no' } }, h('a', { href }, name))
+    : text('h3', { class: 'card__title', attrs: { translate: 'no' } }, name);
   const head = h('div', { class: 'card__head' },
-    featured
-      ? h('div', { class: 'card__top' }, title, featuredMarker())
-      : title,
-    statusBadge(project.status),
+    h('div', { class: 'card__ident' },
+      emblem(project),
+      h('div', { class: 'card__name' },
+        featured
+          ? h('div', { class: 'card__top' }, title, featuredMarker())
+          : title,
+        statusBadge(project.status),
+      ),
+    ),
     tagline !== undefined && text('p', { class: 'card__tagline' }, tagline),
   );
 

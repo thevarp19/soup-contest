@@ -7,7 +7,7 @@ import { linkList } from './link-list';
 export function siteFooter(company: Company): HTMLElement {
   return h('footer', { class: 'site-footer' },
     h('div', { class: 'container site-footer__inner' },
-      text('p', { class: 'site-footer__name' }, company.name),
+      text('p', { class: 'site-footer__name', attrs: { translate: 'no' } }, company.name),
       linkList(contactLinks(company)),
     ),
   );
