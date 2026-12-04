@@ -1,7 +1,7 @@
 import type { Project } from '../data/types';
 import { h, text } from '../dom';
 import { projectHref } from '../router';
-import { emblem } from './emblem';
+import { cover } from './cover';
 import { featuredMarker, statusBadge } from './status-badge';
 
 /**
@@ -15,8 +15,11 @@ function openOnPress(href: string): (event: MouseEvent) => void {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const { target } = event;
     if (target instanceof Element && target.closest('a, button, input, select, label')) return;
+    // A press that starts and ends on the cover cannot be the end of a selection drag, and some browsers
+    // keep an old selection when a picture is pressed: there it opens the project whatever is selected.
+    const onCover = target instanceof Element && target.closest('.cover') !== null;
     const selection = window.getSelection();
-    if (selection && !selection.isCollapsed) return;
+    if (!onCover && selection && !selection.isCollapsed) return;
     window.location.hash = href;
   };
 }
@@ -62,14 +65,11 @@ function fullCard(project: Project): HTMLElement {
     ? h('h3', { class: 'card__title', dir: 'auto', attrs: { translate: 'no' } }, h('a', { href }, name))
     : text('h3', { class: 'card__title', attrs: { translate: 'no' } }, name);
   const head = h('div', { class: 'card__head' },
-    h('div', { class: 'card__ident' },
-      emblem(project),
-      h('div', { class: 'card__name' },
-        featured
-          ? h('div', { class: 'card__top' }, title, featuredMarker())
-          : title,
-        statusBadge(project.status),
-      ),
+    h('div', { class: 'card__name' },
+      featured
+        ? h('div', { class: 'card__top' }, title, featuredMarker())
+        : title,
+      statusBadge(project.status),
     ),
     tagline !== undefined && text('p', { class: 'card__tagline' }, tagline),
   );
@@ -93,5 +93,5 @@ function fullCard(project: Project): HTMLElement {
     class: ['card', featured && 'card--featured', href !== undefined && 'card--link'].filter(Boolean).join(' '),
     dataset: { projectKey: project.key, status: project.status.kind },
     on: href !== undefined ? { click: openOnPress(href) } : {},
-  }, head, body, footer);
+  }, cover(project, 'banner'), head, body, footer);
 }

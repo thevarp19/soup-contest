@@ -145,7 +145,7 @@ describe('projectView: order and sections', () => {
   it('a section without data is not created', () => {
     const bare = viewOf(stress, 'acme-bare');
     expect(headings(bare)).toEqual(['Details']);
-    expect(bare.textContent).toBe('All projectsBBareAvailable nowDetailsStatusreleasedProject IDacme-bare');
+    expect(bare.textContent).toBe('All projectsBareAvailable nowDetailsStatusreleasedProject IDacme-bare');
     expect(bare.querySelector('figure, img, pre, button, ul, .lead, time')).toBeNull();
 
     expect(headings(viewOf(stress, 'acme-nulls'))).toEqual(['Details']);
@@ -313,15 +313,17 @@ describe('projectView: image', () => {
     const node = imageOf('images/missing.png');
     node.querySelector('img')!.dispatchEvent(new Event('error'));
     expect(node.querySelector('figure, figcaption, img')).toBeNull();
-    expect(node.querySelector('.project__head')!.textContent).toBe('AAlphaStatus unknown');
+    expect(node.querySelector('.project__head')!.textContent).toBe('AlphaStatus unknown');
     expect(imageCell(node).textContent).toBe('images/missing.png');
-    expect(node.textContent).toBe('All projectsAAlphaStatus unknownDetailsImageimages/missing.pngProject IDa');
+    expect(node.textContent).toBe('All projectsAlphaStatus unknownDetailsImageimages/missing.pngProject IDa');
   });
 
   it('a failed image leaves no empty element behind, beside a summary or without one', () => {
     for (const node of [imageOf('images/missing.png'), viewOf(stress, 'acme-img')]) {
       node.querySelector('img')!.dispatchEvent(new Event('error'));
+      // A box holds text, or a drawing (the cover): only one with neither is empty.
       for (const el of node.querySelectorAll('header, div, p, span, figure, dl, dd')) {
+        if (el.querySelector('svg') !== null) continue;
         expect(el.textContent!.trim(), el.outerHTML.slice(0, 80)).not.toBe('');
       }
     }
@@ -331,7 +333,7 @@ describe('projectView: image', () => {
   it('an image on another site is never loaded: the details give its address as written and a link to open it', () => {
     const node = imageOf('https://cdn.example.com/shot.png');
     expect(node.querySelector('img, figure')).toBeNull();
-    expect(node.querySelector('.project__head')!.textContent).toBe('AAlphaStatus unknown');
+    expect(node.querySelector('.project__head')!.textContent).toBe('AlphaStatus unknown');
     expect(node.querySelector('.project__head a')).toBeNull();
     const cell = imageCell(node);
     expect(cell.textContent).toBe('https://cdn.example.com/shot.png Open image');
@@ -348,7 +350,7 @@ describe('projectView: image', () => {
   it('anything else is only its text, in the details', () => {
     const node = imageOf('javascript:alert(1)');
     expect(node.querySelector('img, figure, a[href^="javascript"]')).toBeNull();
-    expect(node.querySelector('.project__head')!.textContent).toBe('AAlphaStatus unknown');
+    expect(node.querySelector('.project__head')!.textContent).toBe('AlphaStatus unknown');
     const cell = imageCell(node);
     expect(cell.textContent).toBe('javascript:alert(1)');
     expect(cell.querySelector('a')).toBeNull();

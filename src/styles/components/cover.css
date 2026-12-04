@@ -1,0 +1,118 @@
+/*
+ * The cover of a project (cover.ts): a pattern drawn from its id in one of eight palettes.
+ * Each palette is three inks: the ground (--cover-bg), the figure (--cover-fg) and a second
+ * figure (--cover-mid). The palettes are the only loud colour of the page; they never carry a
+ * meaning, so they are free to differ from the status colours and the accent.
+ * The picture fills its box: the box sets the shape (thumb, banner, poster).
+ */
+
+.cover {
+  --cover-bg: #f1d9c9;
+  --cover-fg: #b4492a;
+  --cover-mid: #2d3a6b;
+
+  display: block;
+  overflow: hidden;
+  border-radius: var(--cover-radius, 0.75rem);
+  background: var(--cover-bg);
+}
+
+.cover__art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.cover__bg {
+  fill: var(--cover-bg);
+}
+
+.cover__fg {
+  fill: var(--cover-fg);
+}
+
+.cover__mid {
+  fill: var(--cover-mid);
+}
+
+/* Terracotta on peach, with ink blue. */
+.cover[data-palette="0"] {
+  --cover-bg: #f1d9c9;
+  --cover-fg: #b4492a;
+  --cover-mid: #2d3a6b;
+}
+
+/* Mustard on deep green. */
+.cover[data-palette="1"] {
+  --cover-bg: #1f3b36;
+  --cover-fg: #e8c770;
+  --cover-mid: #6fa58f;
+}
+
+/* Violet on lilac, with coral. */
+.cover[data-palette="2"] {
+  --cover-bg: #e7e3f4;
+  --cover-fg: #4a3aa8;
+  --cover-mid: #f08a6c;
+}
+
+/* Coral on ink, with periwinkle. */
+.cover[data-palette="3"] {
+  --cover-bg: #20232e;
+  --cover-fg: #ef7b55;
+  --cover-mid: #8aa1d8;
+}
+
+/* Green on mint, with saffron. */
+.cover[data-palette="4"] {
+  --cover-bg: #d8ead9;
+  --cover-fg: #1f6b4f;
+  --cover-mid: #f0b847;
+}
+
+/* Blue on butter, with vermilion. */
+.cover[data-palette="5"] {
+  --cover-bg: #f5e6b8;
+  --cover-fg: #2b4fa0;
+  --cover-mid: #e06a4e;
+}
+
+/* Pink on plum, with sea green. */
+.cover[data-palette="6"] {
+  --cover-bg: #2b2140;
+  --cover-fg: #f2a7c3;
+  --cover-mid: #7fd0c0;
+}
+
+/* Navy on sky, with orange. */
+.cover[data-palette="7"] {
+  --cover-bg: #dfe8f2;
+  --cover-fg: #213a5c;
+  --cover-mid: #e57a3c;
+}
+
+/* In the dark theme the light grounds are dimmed a little, so a cover does not glare off the page. */
+:root[data-theme="dark"] .cover {
+  filter: brightness(0.88) saturate(0.95);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cover {
+    filter: brightness(0.88) saturate(0.95);
+  }
+}
+
+/* The three shapes. */
+.cover--thumb {
+  aspect-ratio: 16 / 9;
+}
+
+.cover--banner {
+  block-size: clamp(5.5rem, 4rem + 4vw, 8rem);
+}
+
+.cover--poster {
+  --cover-radius: 1.25rem;
+
+  block-size: clamp(8rem, 5rem + 12vw, 15rem);
+}

@@ -159,7 +159,7 @@ test.describe('Kazakh text', () => {
     const loaded = await page.evaluate(() => [...document.fonts]
       .filter((face) => face.status === 'loaded' && face.unicodeRange.toUpperCase().includes('U+460-52F'))
       .map((face) => face.family.replace(/"/g, '')).sort());
-    expect(loaded, 'families whose Kazakh letters were loaded').toEqual(['Geist Variable']);
+    expect(loaded, 'families whose Kazakh letters were loaded').toEqual(['Geologica Variable']);
     const files = gate.served.requests.filter((r) => /cyrillic-ext[^/]*\.woff2$/.test(r.path));
     expect(files.map((r) => r.status), 'the file came from the build').toEqual([200]);
   });

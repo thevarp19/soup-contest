@@ -2,13 +2,9 @@
 
 /* ---------- Header ---------- */
 
-/* The header sits on the brand band, as does the top of every view under it (hero, project head). */
+/* The header is a quiet line of paper: the name of the company and the two places to go. */
 .site-header {
-  --focus: var(--brand-ink);
-
-  border-block-end: 1px solid rgb(255 255 255 / 0.1);
-  background: var(--brand);
-  color: var(--brand-ink);
+  border-block-end: 1px solid var(--line);
 }
 
 .site-header__inner {
@@ -61,11 +57,6 @@
   transition: background-color 0.15s, color 0.15s;
 }
 
-.site-header .nav-link,
-.site-header .icon-btn {
-  color: var(--brand-ink-2);
-}
-
 .nav-link {
   padding-inline: var(--space-3);
   font-size: var(--text-sm);
@@ -84,22 +75,10 @@
   color: var(--ink);
 }
 
-.site-header .nav-link:hover,
-.site-header .icon-btn:hover {
-  background: rgb(255 255 255 / 0.12);
-  color: var(--brand-ink);
-}
-
 .nav-link:active,
 .icon-btn:active,
 .icon-btn[aria-pressed="true"] {
   color: var(--accent-text);
-}
-
-.site-header .nav-link:active,
-.site-header .icon-btn:active,
-.site-header .icon-btn[aria-pressed="true"] {
-  color: var(--brand-ink);
 }
 
 /* The switch shows the theme that is on: sun for light, moon for dark. */
@@ -110,18 +89,11 @@
 
 /* ---------- Footer ---------- */
 
-/* The footer closes the page as the header opens it: on the near-black band. */
 .site-footer {
-  --focus: var(--brand-ink);
-
   border-block-start: 1px solid var(--line);
-  background: var(--brand);
-  color: var(--brand-ink-2);
+  background: var(--fill);
+  color: var(--ink-2);
   font-size: var(--text-sm);
-}
-
-.site-footer a:hover {
-  color: var(--brand-ink);
 }
 
 .site-footer__inner {
@@ -135,7 +107,7 @@
 
 .site-footer__name {
   max-width: 100%;
-  color: var(--brand-ink);
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: var(--text-md);
   font-weight: 650;

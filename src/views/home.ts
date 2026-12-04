@@ -1,5 +1,5 @@
 import { clearFilters, filtersBar, matches, projectCount, type FilterState } from '../components/filters';
-import { emblem } from '../components/emblem';
+import { cover } from '../components/cover';
 import { icon } from '../components/icons';
 import { linkList } from '../components/link-list';
 import { projectCard } from '../components/project-card';
@@ -68,7 +68,7 @@ function glanceRow(project: Project): HTMLElement | undefined {
 function fullGlanceRow(project: Project): HTMLElement {
   const { name, tagline, status } = project;
   return h('li', { class: 'glance__item', dataset: { status: status.kind } },
-    emblem(project, 's'),
+    cover(project, 'thumb'),
     h('div', { class: 'glance__text' },
       project.routable
         ? h('a', { class: 'glance__name', href: projectHref(project.id), dir: 'auto', attrs: { translate: 'no' } }, name)
@@ -119,7 +119,7 @@ function glance(site: Site, rows: GroupRow[]): HTMLElement {
       readinessBar(rows, listed.length),
       h('ul', { class: 'hero__jumps' }, rows.map((row) => h('li', null, jumpButton(row)))),
     ),
-    h('ul', { class: 'glance__list' }, shown.map(glanceRow)),
+    h('ul', { class: 'glance__list', dataset: { count: String(shown.length) } }, shown.map(glanceRow)),
     more > 0 && h('p', { class: 'glance__more' }, `And ${more} more below.`),
   );
 }
@@ -128,7 +128,7 @@ function glance(site: Site, rows: GroupRow[]): HTMLElement {
 function hero(site: Site, rows: GroupRow[]): HTMLElement {
   const { company } = site;
   const [intro] = company.about;
-  return h('section', { class: 'hero band', dataset: { projects: rows.length > 0 ? 'yes' : 'no' } },
+  return h('section', { class: 'hero', dataset: { projects: rows.length > 0 ? 'yes' : 'no' } },
     h('div', { class: 'container hero__inner' },
       h('div', { class: 'hero__text' },
         h('div', { class: 'hero__intro', dataset: { scale: heroScale(company) } },

@@ -251,8 +251,7 @@ describe('projectCard', () => {
 
   it('a project with only id, name and status is a name, a badge and a way in', () => {
     const card = projectCard(byId(stress, 'acme-bare'));
-    // The first letter of the name is the project's mark (emblem.ts), drawn before it.
-    expect(card.textContent).toBe('BBareAvailable nowDetails');
+    expect(card.textContent).toBe('BareAvailable nowDetails');
     expect(card.querySelector('.chip, .card__body')).toBeNull();
   });
 
@@ -440,7 +439,7 @@ describe('a part of the home page that cannot be built', () => {
     const { node } = homeView(s);
     expect(texts(node, 'article[data-project-key] h3')).toEqual(['First', 'Second', 'Third']);
     expect(node.querySelector('h1')!.textContent).toBe('A');
-    expect(cardOf(node, s.projects[0]!).textContent).toBe('FFirstAvailable nowOne.Details');
+    expect(cardOf(node, s.projects[0]!).textContent).toBe('FirstAvailable nowOne.Details');
     expect(node.querySelectorAll('section[data-group]')).toHaveLength(2);
   });
 

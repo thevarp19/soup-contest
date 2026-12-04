@@ -62,25 +62,25 @@
 
 /*
  * The install command: a prompt sign, the command, and the Copy button with its status beside it.
- * It is drawn as a terminal, near-black in both themes, as on the company's own site.
+ * It is drawn as a terminal, ink-dark in both themes: the one thing on the page the reader types.
  */
 .install {
-  --focus: var(--brand-ink);
+  --focus: #ededef;
 
   max-width: var(--measure);
-  border-color: rgb(255 255 255 / 0.12);
-  background: var(--brand);
-  color: var(--brand-ink);
+  border-color: #2c2c32;
+  background: #17171a;
+  color: #ededef;
 }
 
 .install .btn {
-  border-color: rgb(255 255 255 / 0.22);
+  border-color: #55555e;
   background: transparent;
-  color: var(--brand-ink);
+  color: #ededef;
 }
 
 .install .btn:hover {
-  border-color: var(--brand-ink-2);
+  border-color: #a9a9b2;
   background: rgb(255 255 255 / 0.08);
 }
 
@@ -93,7 +93,7 @@
 .install > pre::before {
   content: "$";
   flex: none;
-  color: #e07b4f;
+  color: #ea9271;
 }
 
 .install > pre > code {
@@ -109,7 +109,7 @@
 }
 
 .install__status {
-  color: var(--brand-ink-2);
+  color: #a9a9b2;
   font-size: var(--text-sm);
   font-weight: 550;
 }
@@ -228,19 +228,23 @@
 /* ---------- Project page ---------- */
 
 /*
- * The head of the page continues the brand band of the header: what the project is and whether it can
- * be used today, in the band's own ink. The rest of the page is on paper below it.
+ * The top of the page: the way back, the project's cover as a wide poster, then what the project is
+ * and whether it can be used today. The rest of the page is ruled rows below it.
  */
-.project__band {
+.project__top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
   padding-block-start: var(--space-3);
 }
 
-.project__band a {
-  text-decoration-color: currentColor;
+.project__top > * {
+  max-width: 100%;
 }
 
-.project__band a:hover {
-  color: inherit;
+.project__top > .cover {
+  align-self: stretch;
 }
 
 .project__body {
@@ -258,10 +262,6 @@
   text-decoration-line: none;
 }
 
-.project__band .back-link {
-  color: var(--brand-ink-2);
-}
-
 .back-link:hover {
   text-decoration-line: underline;
 }
@@ -274,15 +274,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
-  padding-block: clamp(var(--space-3), 0.33rem + 1.85vw, var(--space-6)) clamp(var(--space-7), 2rem + 3vw, 5rem);
-}
-
-/* The mark of the project and its name, side by side; a long name wraps beside the mark. */
-.project__title {
-  display: flex;
-  align-items: center;
-  gap: clamp(var(--space-4), 0.6rem + 1.5vw, var(--space-6));
-  max-width: 100%;
+  align-self: stretch;
+  padding-block: clamp(var(--space-3), 0.33rem + 1.85vw, var(--space-5)) 0;
 }
 
 .project__intro {
@@ -326,16 +319,8 @@
 }
 
 .project__status .status__note {
-  color: var(--brand-ink-2);
+  color: var(--ink-2);
   font-size: var(--text-md);
-}
-
-/* On the band the featured marker is a terracotta pill, as the company's own buttons are. */
-.project__band .badge--accent {
-  padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
-  border-color: var(--mark);
-  background: var(--mark);
-  color: #ffffff;
 }
 
 /* The project's own statement, in the voice of the page. */
@@ -356,7 +341,7 @@
 }
 
 .project__intro > .lead {
-  color: var(--brand-ink-2);
+  color: var(--ink-2);
   font-size: clamp(var(--text-md), 0.897rem + 0.735vw, var(--text-lg));
 }
 

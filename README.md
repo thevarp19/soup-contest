@@ -77,8 +77,8 @@ Views and components receive only the normalised model; they never see raw JSON.
 
 ## Fonts
 
-Geist, the face of the company's own site, under the SIL Open Font License 1.1, self-hosted from the
-`@fontsource-variable/geist` package. The licence text ships in `dist/licenses/`.
+Geologica, under the SIL Open Font License 1.1, self-hosted from the
+`@fontsource-variable/geologica` package. The licence text ships in `dist/licenses/`.
 
 ## Notes
 
@@ -93,10 +93,10 @@ awkward or hostile values.
 - Raw JSON is normalised in one layer; views get a clean model.
 - Data reaches the DOM only as text and vetted attributes, never through `innerHTML`; only
   http, https and mailto links are clickable.
-- The first screen names the company and lists its projects with their status, so "what is
-  it, what can I use today" is answered before any scroll. Below, projects are grouped by
+- The first screen names the company and lists its projects with their status: "what is
+  it, what can I use today" before any scroll. Below, projects are grouped by
   status under plain-words headings.
-- The look follows the current site: near-black, bone and terracotta, Geist.
+- Each project gets a cover drawn from its id, so every project has a face, images or not.
 - A project page shows every present field with its literal value.
 - No request leaves the page origin; images on other sites are shown as links.
 - A Playwright suite replays the contest gate, also on hostile data.
@@ -106,8 +106,7 @@ shift when a project's image file is missing; add a filter by tag; try it with a
 and with readers outside IT.
 
 **AI tools.** I built the site by directing Claude Code, Anthropic's coding agent. I set the
-requirements and made the product and design decisions: the stack, a look built on the
-current site's own, and a review of screenshots at each stage.
+requirements and made the product and design decisions: the stack, my own look, and a review of screenshots at each stage.
 Claude agents wrote the spec, plan, code and tests; one implemented each task, another
 reviewed it. The process documents are in
 `docs/superpowers/`.

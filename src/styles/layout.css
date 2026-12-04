@@ -13,24 +13,6 @@
   padding-block-end: var(--section-gap);
 }
 
-/*
- * The band at the top of every view (the hero, the head of a project): near-black with a fine grid
- * and a warm light at its foot, as on the company's own site. Its text and focus ring are in its own ink.
- */
-.band {
-  --focus: var(--brand-ink);
-
-  border-block-end: 1px solid var(--line);
-  background-color: var(--brand);
-  background-image:
-    radial-gradient(ellipse 70% 55% at 72% 110%, var(--brand-glow), transparent 70%),
-    linear-gradient(var(--brand-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--brand-line) 1px, transparent 1px);
-  background-position: 0 0, -1px -1px, -1px -1px;
-  background-size: auto, 3rem 3rem, 3rem 3rem;
-  color: var(--brand-ink);
-}
-
 /* Centred column with side gutters. Views put it on their own sections. */
 .container {
   width: 100%;

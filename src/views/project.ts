@@ -1,4 +1,4 @@
-import { emblem } from '../components/emblem';
+import { cover } from '../components/cover';
 import { features } from '../components/features';
 import { highlights } from '../components/highlights';
 import { icon } from '../components/icons';
@@ -51,10 +51,7 @@ function head(project: Project): HTMLElement {
   const { name, tagline, summary, image } = project;
   return h('header', { class: 'project__head' },
     h('div', { class: 'project__intro' },
-      h('div', { class: 'project__title' },
-        emblem(project, 'l'),
-        text('h1', { class: 'project__name', tabIndex: -1, dataset: { scale: nameScale(name) }, attrs: { translate: 'no' } }, name),
-      ),
+      text('h1', { class: 'project__name', tabIndex: -1, dataset: { scale: nameScale(name) }, attrs: { translate: 'no' } }, name),
       h('div', { class: 'project__status' }, statusBadge(project.status), project.featured && featuredMarker()),
       tagline !== undefined && text('p', { class: 'project__tagline', dataset: { scale: tagline.length > 80 ? 's' : 'l' } }, tagline),
       summary !== undefined && text('p', { class: 'lead' }, summary),
@@ -143,11 +140,10 @@ export function projectView(site: Site, project: Project): View {
   return {
     title: `${project.name} — ${site.company.name}`,
     node: h('article', { class: 'project' },
-      h('div', { class: 'project__band band' },
-        h('div', { class: 'container' },
-          h('a', { class: 'back-link', href: '#/' }, icon('arrow-left'), 'All projects'),
-          head(project),
-        ),
+      h('div', { class: 'container project__top' },
+        h('a', { class: 'back-link', href: '#/' }, icon('arrow-left'), 'All projects'),
+        cover(project, 'poster'),
+        head(project),
       ),
       h('div', { class: 'container project__body' },
         highlights(project.highlights),

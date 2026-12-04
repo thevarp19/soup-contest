@@ -1,23 +1,18 @@
 /*
  * Design tokens — every visual value used by base, layout and component CSS.
  *
- * Colour   The palette of the company's own site: near-black, bone and terracotta.
- *          The top of every view is a near-black band (the brand); below it the page is
- *          paper in the light theme and stays near-black in the dark one. Two kinds of
- *          colour sit on it: terracotta, which marks the projects (their marks), what the
- *          reader can act on and what is put forward (featured); and the project statuses,
- *          which only ever mean "how ready is it". Never use one for the other's job.
+ * Colour   Quiet paper and ink, so that the colour on the page is the projects' own:
+ *          each project has a cover drawn from its id (components/cover.ts, cover.css).
+ *          Two other kinds of colour sit on the paper, each with one job: terracotta,
+ *          which marks what the reader can act on and what is put forward (featured);
+ *          and the project statuses, which only ever mean "how ready is it".
+ *          Never use one for another's job.
  *            --bg            page
  *            --surface       raised panel (cards, buttons)
  *            --fill          quiet fill (chips, code, hover)
  *            --ink           text            --ink-2  secondary text
  *            --ink-3         quiet text (still AA on bg, surface and fill)
  *            --line          hairline        --line-strong  control border (3:1)
- *            --brand         the band at the top of every view
- *            --mark          tile of a project's mark (white text on it, AA)
- *            --brand-ink     text on --brand (AA)   --brand-ink-2  quieter text on --brand (AA)
- *            --brand-line    hairline on --brand, and the grid drawn on the band
- *            --brand-glow    the warm light at the foot of the band
  *            --accent        fills and rules: primary button, link underline,
  *                            featured card border, focus ring (3:1 or better
  *                            on bg, surface and fill)
@@ -35,8 +30,8 @@
  *          to itself and its children as --status-fg, --status-bg, --status-line
  *          (see components/common.css); unknown values get the neutral "other" set.
  *
- * Type     --font-display  names, headings and key numbers: Geist, as all text, set tight and heavy
- *          --font-text     everything else (Geist)
+ * Type     --font-display  names, headings and key numbers: Geologica, as all text, set tight and heavy
+ *          --font-text     everything else (Geologica)
  *          --font-mono     commands and code (system monospace)
  *          --text-xs … --text-4xl: a modular scale; from xl up the steps are
  *          fluid between 360 px and 1440 px.
@@ -55,24 +50,18 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #f6f6f5;
+  --bg: #f5f5f3;
   --surface: #ffffff;
-  --fill: #eeeeec;
-  --ink: #141414;
-  --ink-2: #4a4a4a;
-  --ink-3: #666666;
-  --line: #e2e2df;
-  --line-strong: #85858a;
-  --brand: #0a0a0a;
-  --brand-ink: #e7e2da;
-  --brand-ink-2: #a8a8a8;
-  --brand-line: rgb(255 255 255 / 0.05);
-  --brand-glow: rgb(224 123 79 / 0.2);
-  --mark: #c0512d;
-  --accent: #c0512d;
-  --accent-hover: #a54220;
+  --fill: #ececea;
+  --ink: #17171a;
+  --ink-2: #4b4b52;
+  --ink-3: #64646c;
+  --line: #e3e3e0;
+  --line-strong: #84848c;
+  --accent: #b4492a;
+  --accent-hover: #9c3d22;
   --accent-ink: #ffffff;
-  --accent-text: #a54220;
+  --accent-text: #9c3d22;
   --accent-soft: #fbece5;
   --focus: var(--accent);
 
@@ -93,9 +82,9 @@
   --status-other-line: var(--line-strong);
 
   --shadow-1: 0 1px 2px rgb(10 10 10 / 0.06), 0 4px 12px -4px rgb(10 10 10 / 0.08);
-  --shadow-2: 0 6px 14px -4px rgb(0 0 0 / 0.3), 0 24px 48px -16px rgb(0 0 0 / 0.5);
+  --shadow-2: 0 6px 14px -4px rgb(23 23 26 / 0.1), 0 24px 48px -16px rgb(23 23 26 / 0.22);
 
-  --font-text: "Geist Variable", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+  --font-text: "Geologica Variable", "Geologica Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, "Noto Sans", "Geeza Pro", "Noto Sans Arabic", "PingFang SC", "Hiragino Sans", "Microsoft YaHei",
     "Noto Sans CJK SC", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   --font-display: var(--font-text);
@@ -137,25 +126,19 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a0a0a;
-    --surface: #121212;
-    --fill: #1c1c1c;
-    --ink: #ededed;
-    --ink-2: #a8a8a8;
-    --ink-3: #8f8f8f;
-    --line: #262626;
-    --line-strong: #6b6b6b;
-    --brand: #0a0a0a;
-    --brand-ink: #e7e2da;
-    --brand-ink-2: #a8a8a8;
-    --brand-line: rgb(255 255 255 / 0.05);
-    --brand-glow: rgb(224 123 79 / 0.16);
-    --mark: #c0512d;
-    --accent: #e07b4f;
-    --accent-hover: #e88a61;
-    --accent-ink: #0a0a0a;
-    --accent-text: #e8875c;
-    --accent-soft: #2a1a12;
+    --bg: #121214;
+    --surface: #1b1b1f;
+    --fill: #232328;
+    --ink: #ededef;
+    --ink-2: #a9a9b2;
+    --ink-3: #8e8e98;
+    --line: #2c2c32;
+    --line-strong: #6c6c76;
+    --accent: #e2805a;
+    --accent-hover: #ea9271;
+    --accent-ink: #121214;
+    --accent-text: #ea9271;
+    --accent-soft: #2b1d17;
 
     --status-released-fg: #6fdc9f;
     --status-released-bg: #0f2e1f;
@@ -176,25 +159,19 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #0a0a0a;
-  --surface: #121212;
-  --fill: #1c1c1c;
-  --ink: #ededed;
-  --ink-2: #a8a8a8;
-  --ink-3: #8f8f8f;
-  --line: #262626;
-  --line-strong: #6b6b6b;
-  --brand: #0a0a0a;
-  --brand-ink: #e7e2da;
-  --brand-ink-2: #a8a8a8;
-  --brand-line: rgb(255 255 255 / 0.05);
-  --brand-glow: rgb(224 123 79 / 0.16);
-  --mark: #c0512d;
-  --accent: #e07b4f;
-  --accent-hover: #e88a61;
-  --accent-ink: #0a0a0a;
-  --accent-text: #e8875c;
-  --accent-soft: #2a1a12;
+  --bg: #121214;
+  --surface: #1b1b1f;
+  --fill: #232328;
+  --ink: #ededef;
+  --ink-2: #a9a9b2;
+  --ink-3: #8e8e98;
+  --line: #2c2c32;
+  --line-strong: #6c6c76;
+  --accent: #e2805a;
+  --accent-hover: #ea9271;
+  --accent-ink: #121214;
+  --accent-text: #ea9271;
+  --accent-soft: #2b1d17;
 
   --status-released-fg: #6fdc9f;
   --status-released-bg: #0f2e1f;
